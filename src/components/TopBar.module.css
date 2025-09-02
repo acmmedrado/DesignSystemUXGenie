@@ -1,0 +1,235 @@
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 16px 30px 16px 40px;
+    background-color: #fff;
+    border-bottom: 1px solid var(--light-silver);
+    z-index: 2;
+    overflow: visible;
+}
+
+/* Logo */
+.logo {
+    width: 149px;
+    height: auto;
+    cursor: pointer;
+}
+
+/* cluster da direita */
+.right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Tokens locais */
+:root {
+    --topbar-item-h: 40px;
+    --topbar-radius: 10px;
+    --topbar-border: var(--platinum, #e7e7e7);
+    --topbar-bg: var(--ghost-white, #f9f9f9);
+}
+
+/* Botões de ícone */
+.iconBtn {
+    height: var(--topbar-item-h);
+    width: var(--topbar-item-h);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--topbar-bg);
+    border: 1px solid var(--topbar-border);
+    border-radius: var(--topbar-radius);
+    cursor: pointer;
+    transition: background-color .2s ease, box-shadow .2s ease, border-color .2s ease, transform .05s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.iconBtn:hover {
+    background-color: #fff;
+    box-shadow: 0 6px 10px rgba(0, 0, 0, .06);
+    border-color: var(--light-silver);
+}
+
+.iconBtn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--purple) 30%, transparent);
+}
+
+.iconBtn:active {
+    transform: translateY(.5px);
+}
+
+/* dá um respiro visual entre degradê e os ícones (evita “risquinho”) */
+.actionsInline> :global(.btn)+.iconBtn,
+.actionsInline .iconBtn+.iconBtn {
+    margin-left: 2px;
+}
+
+/* Cápsula do usuário */
+.user {
+    height: var(--topbar-item-h);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    background-color: var(--topbar-bg);
+    color: var(--independence);
+    border: 1px solid var(--topbar-border);
+    border-radius: var(--topbar-radius);
+    cursor: pointer;
+    transition: background-color .2s ease, box-shadow .2s ease, border-color .2s ease, transform .05s ease;
+}
+
+.user:hover {
+    background-color: #fff;
+    box-shadow: 0 6px 10px rgba(0, 0, 0, .06);
+    border-color: var(--light-silver);
+}
+
+.user:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--purple) 30%, transparent);
+}
+
+.user :global(.size-6) {
+    width: 24px;
+    height: 24px;
+}
+
+.userName {
+    color: var(--independence);
+}
+
+/* Ações (sem show/hide por CSS; isso é controlado no JSX) */
+.actionsInline {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.actionsMenu {
+    position: relative;
+    display: inline-flex;
+}
+
+/* Normaliza altura/raio dos .btn do DS dentro do topbar */
+.actionsInline :global(.btn),
+.actionsMenu :global(.btn) {
+    height: var(--topbar-item-h);
+    border-radius: var(--topbar-radius);
+}
+
+/* Dropdown */
+.dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 220px;
+    padding: 8px;
+    background: #fff;
+    border: 1px solid var(--topbar-border);
+    border-radius: var(--topbar-radius);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, .08);
+    z-index: 50;
+}
+
+.dropdownItem {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: transparent;
+    border: 0;
+    border-radius: calc(var(--topbar-radius) - 2px);
+    color: var(--independence);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color .15s ease, transform .05s ease;
+}
+
+.dropdownItem:hover {
+    background-color: var(--topbar-bg);
+    transform: translateY(-1px);
+}
+
+.dropdownItem:active {
+    transform: translateY(0);
+}
+
+.dropdownItemPrimary {
+    background: var(--degrade, linear-gradient(90deg, #9124FF 4.27%, #FF6682 63.34%, #F2E461 113.12%));
+    color: var(--on-primary, #101010);
+    justify-content: center;
+    margin-bottom: 6px;
+}
+
+.dropdownItemPrimary:hover {
+    filter: brightness(.98);
+}
+
+/* Responsivo de layout (empilha no mobile e esconde o nome para caber) */
+@media (max-width: 1024px) {
+    .topbar {
+        padding: 12px 20px;
+    }
+}
+
+@media (max-width: 768px) {
+    .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px 16px;
+    }
+
+    .right {
+        width: 100%;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .user {
+        margin-left: auto;
+    }
+
+    .userName {
+        display: none;
+    }
+}
+
+/* MOBILE: logo à esquerda, CTAs (Ações + avatar) à direita, na mesma linha */
+@media (max-width: 768px) {
+    .topbar {
+        flex-direction: row;
+        /* mantém em uma linha */
+        align-items: center;
+        justify-content: space-between;
+        gap: 0;
+        padding: 12px 16px;
+    }
+
+    /* cluster da direita fica colado à direita e não quebra linha */
+    .right {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: nowrap;
+        width: auto;
+        /* remove 100% que fazia quebrar */
+    }
+
+    /* não empurra o avatar sozinho para a direita */
+    .user {
+        margin-left: 0;
+    }
+
+    /* economiza espaço no mobile */
+    .userName {
+        display: none;
+    }
+}

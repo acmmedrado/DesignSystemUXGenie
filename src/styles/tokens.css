@@ -1,0 +1,78 @@
+/* ===== TOKENS ORIGINAIS ===== */
+:root {
+    --independence: #435565;
+    --verdigris: #52b1bb;
+    --tiffany-blue: #00b6c3;
+    --sea-serpent: #66c2c9;
+    --ghost-white: #f9f9f9;
+    --dark-charcoal: #323333;
+    --light-silver: #d9d9d9;
+    --purple: #9124ff;
+    --dim-gray: #696d6e;
+    --platinum: #e7e7e7;
+
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
+}
+
+/* ===== ALIASES SEMÂNTICOS ===== */
+:root {
+    /* Brand & neutros */
+    --color-brand-primary: var(--purple);
+    --color-brand-secondary: var(--verdigris);
+
+    --color-neutral-50: var(--ghost-white);
+    --color-neutral-300: var(--light-silver);
+    --color-neutral-700: var(--dim-gray);
+    --color-neutral-900: var(--dark-charcoal);
+
+    /* Gradiente oficial (Figma) */
+    --brand-gradient: linear-gradient(90deg,
+            var(--purple) 4.27%,
+            #ff6682 63.34%,
+            #f2e461 113.12%);
+
+    /* Tipografia */
+    --font-family-sans: Poppins, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    --font-size-body: 14px;
+    --font-weight-medium: 500;
+
+    /* tokens específicos para button */
+    --font-button-family: "Poppins", ui-sans-serif, system-ui;
+    --font-button-size: 14px;
+    --font-button-weight: 500;
+    --font-button-letter-spacing: 0.175px;
+    --font-button-lineheight: 1.15;
+    /* 115% evita cortar o “ç” */
+
+
+    /* Efeitos */
+    --shadow-elev-10: 0 10px 15px rgba(0, 0, 0, .10);
+    --focus-ring: 0 0 0 3px color-mix(in srgb, var(--color-brand-primary) 30%, transparent);
+
+    /* ===== ESCALA DE BOTÕES ===== */
+    --btn-gap: 8px;
+
+    /* Alturas/paddings por tamanho */
+    --btn-h-sm: 32px;
+    --btn-px-sm: 12px;
+    --btn-h-md: 40px;
+    --btn-px-md: 24px;
+    --btn-h-lg: 48px;
+    --btn-px-lg: 28px;
+
+    /* Formas */
+    --btn-radius-pill: 80px;
+    /* totalmente arredondado */
+    --btn-radius-rounded: 12px;
+    /* arredondado “retangular” */
+    /* Forma padrão (pode ser trocada por classe) */
+    --btn-radius: var(--btn-radius-pill);
+}
+
+/* Base tipográfica global (opcional) */
+html {
+    font-family: var(--font-family-sans);
+}
