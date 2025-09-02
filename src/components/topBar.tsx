@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMultiStepDialog } from "@/contexts/MultiStepDialogContext";
-import { LogoGenieUXColor } from "@/components/icons";
-import { ArrowDown2, Filter, Setting2 } from "iconsax-reactjs";
+import { LogoGenieUXColor, IcoArrowDown, IcoFilter, IcoSetting } from "@/components/icons";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 
 import "@/styles/index.css";
@@ -14,7 +13,6 @@ function useMediaQuery(query: string) {
     const m = window.matchMedia(query);
     const update = () => setMatches(m.matches);
     update();
-    // compat safari
     try {
       m.addEventListener("change", update);
     } catch {
@@ -40,19 +38,15 @@ export function TopBar() {
   const menuRef = useRef<HTMLDivElement | null>(null);
   const toggleRef = useRef<HTMLButtonElement | null>(null);
 
-  // fecha menu em clique fora / Esc
   useEffect(() => {
-    if (!isMobile) return; // menu só existe no mobile
+    if (!isMobile) return;
     function onClickOutside(e: MouseEvent) {
       if (!menuOpen) return;
       const t = e.target as Node;
       if (
-        menuRef.current &&
-        !menuRef.current.contains(t) &&
-        toggleRef.current &&
-        !toggleRef.current.contains(t)
-      )
-        setMenuOpen(false);
+        menuRef.current && !menuRef.current.contains(t) &&
+        toggleRef.current && !toggleRef.current.contains(t)
+      ) setMenuOpen(false);
     }
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") setMenuOpen(false);
@@ -92,7 +86,7 @@ export function TopBar() {
             <button
               type="button"
               className="btn btn--square btn--degrade"
-              onClick={openDialog}
+              onClick={handleStartStudy}
             >
               <span className="btn__label">Começar novo estudo</span>
             </button>
@@ -102,8 +96,9 @@ export function TopBar() {
               className={styles.iconBtn}
               aria-label="Filtros"
               onClick={handleFilters}
+              style={{ color: "var(--dark-charcoal)" }}
             >
-              <Filter size="20" color="var(--dark-charcoal)" variant="Bold" />
+              <IcoFilter size={20} aria-hidden="true" />
             </button>
 
             <button
@@ -111,8 +106,9 @@ export function TopBar() {
               className={styles.iconBtn}
               aria-label="Configurações"
               onClick={handleSettings}
+              style={{ color: "var(--dark-charcoal)" }}
             >
-              <Setting2 size="20" color="var(--dark-charcoal)" variant="Bold" />
+              <IcoSetting size={20} aria-hidden="true" />
             </button>
           </div>
         )}
@@ -126,9 +122,10 @@ export function TopBar() {
               aria-haspopup="menu"
               aria-expanded={menuOpen}
               aria-controls="topbar-menu"
-              onClick={() => setMenuOpen((o) => !o)}
+              onClick={() => setMenuOpen(o => !o)}
+              style={{ color: "var(--independence)" }}
             >
-              <ArrowDown2 size="20" color="var(--independence)" />
+              <IcoArrowDown size={20} aria-hidden="true" />
             </button>
 
             {menuOpen && (
@@ -143,12 +140,9 @@ export function TopBar() {
                   role="menuitem"
                   className={styles.dropdownItem}
                   onClick={handleFilters}
+                  style={{ color: "var(--independence)" }}
                 >
-                  <Filter
-                    size="18"
-                    color="var(--independence)"
-                    variant="Bold"
-                  />
+                  <IcoFilter size={18} aria-hidden="true" />
                   <span>Filtros</span>
                 </button>
 
@@ -157,12 +151,9 @@ export function TopBar() {
                   role="menuitem"
                   className={styles.dropdownItem}
                   onClick={handleSettings}
+                  style={{ color: "var(--independence)" }}
                 >
-                  <Setting2
-                    size="18"
-                    color="var(--independence)"
-                    variant="Bold"
-                  />
+                  <IcoSetting size={18} aria-hidden="true" />
                   <span>Configurações</span>
                 </button>
               </div>
@@ -179,7 +170,11 @@ export function TopBar() {
             <AvatarFallback>AN</AvatarFallback>
           </Avatar>
           <span className={`${styles.userName} typo-body-2`}>Ana Medrado</span>
-          {!isMobile && <ArrowDown2 size="20" color="var(--independence)" />}
+          {!isMobile && (
+            <span style={{ color: "var(--independence)" }}>
+              <IcoArrowDown size={20} aria-hidden="true" />
+            </span>
+          )}
         </div>
       </div>
     </div>
