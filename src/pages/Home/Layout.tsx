@@ -8,7 +8,7 @@ type LayoutProps = {
 
 export function Layout({ children }: LayoutProps) {
   return (
-    <div className="grid grid-rows-[auto_1fr] h-screen bg-[var(--ghost-white)]">
+    <div className="grid grid-rows-[auto_minmax(0,1fr)] h-dvh bg-[var(--ghost-white)]">
       <header>
         <TopBar />
       </header>
@@ -16,7 +16,9 @@ export function Layout({ children }: LayoutProps) {
         <nav className="flex-shrink-0 flex items-center !py-6">
           <SideMenu />
         </nav>
-        <main className="flex-1 overflow-auto p-4">{children}</main>
+        <main className="flex-1 min-h-0 overflow-auto overscroll-y-contain mt-5 ml-5 mr-4 p-4">
+          {children}
+        </main>
       </div>
     </div>
   );
