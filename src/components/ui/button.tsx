@@ -1,52 +1,53 @@
+// ui/button.tsx
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
-
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center cursor-pointer whitespace-nowrap max-h-10 transition-all typo-button disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+  "inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none ring-offset-background",
   {
     variants: {
       variant: {
-        "bg-gradient-light-rounded":
-          "bg-[linear-gradient(90deg,_#9124FF_4.27%,_#FF6682_63.34%,_#F2E461_113.12%)] flex gap-[8px] py-[10px] px-3 rounded-[12px] text-white h-10",
-        "bg-gradient-full-rounded":
-          "bg-[linear-gradient(90deg,_#9124FF_4.27%,_#FF6682_63.34%,_#F2E461_113.12%)] py-4 px-6 rounded-[80px] text-white",
-        "icon-rounded":
-          "bg-[var(--ghost-white)] flex items-center justify-center h-10 w-10 rounded-[80px]",
-        "icon-light-rounded":
-          "bg-[var(--sea-serpent)] flex items-center justify-center size-9 rounded-[4px]",
-        "bg-ghost-white":
-          "bg-[var(--ghost-white)] px-6 py-4 rounded-[80px] text-[var(--verdigris)]",
-        "bg-blue-with-border":
-          "bg-[var(--tiffany-blue)] pr-3 pl-4 py-[10px] rounded-[12px] text-white flex gap-[8px] border border-[var(--myrtle-green)]",
-        "bg-white-with-border":
-          "bg-white pr-4 pl-3 py-[10px] rounded-[12px] text-[var(--verdigris)] flex gap-[8px] border border-[var(--verdigris)]",
+        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        destructive:
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        outline:
+          "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+        secondary:
+          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        ghost: "hover:bg-accent hover:text-accent-foreground",
+        link: "text-primary underline-offset-4 hover:underline",
+      },
+      size: {
+        default: "h-10 px-4 py-2",
+        sm: "h-9 rounded-md px-3",
+        lg: "h-11 rounded-md px-8",
+        icon: "h-10 w-10",
       },
     },
+    defaultVariants: { variant: "default", size: "default" },
   }
 );
 
-function Button({
-  className,
-  variant,
-
-  asChild = false,
-  ...props
-}: React.ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & {
-    asChild?: boolean;
-  }) {
-  const Comp = asChild ? Slot : "button";
-
-  return (
-    <Comp
-      data-slot="button"
-      className={cn(buttonVariants({ variant, className }))}
-      {...props}
-    />
-  );
+export interface ButtonProps
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+    VariantProps<typeof buttonVariants> {
+  asChild?: boolean;
+  /** quando true, não aplica estilos do shadcn; só usa className */
+  unstyled?: boolean;
 }
+
+const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ className, variant, size, asChild = false, unstyled = false, ...props }, ref) => {
+    const Comp = asChild ? Slot : "button";
+    const classes = unstyled
+      ? className
+      : cn(buttonVariants({ variant, size }), className);
+
+    return <Comp ref={ref} className={classes} {...props} />;
+  }
+);
+Button.displayName = "Button";
 
 export { Button, buttonVariants };

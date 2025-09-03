@@ -10,7 +10,7 @@ import { Button } from "./ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormProvider, useForm } from "react-hook-form";
 import { PersonaDataStep } from "./CreatePersonaSteps/PersonaDataStep";
-import { ArrowLeft } from "iconsax-reactjs";
+import { IcoArrowLeftVariant } from "@/components/icons";
 import { CreatePersonaSchema } from "./CreatePersonaSteps/CreatePersonaSchema";
 import { PersonaBehaviorStep } from "./CreatePersonaSteps/PersonaBehaviorStep";
 import { Progress } from "./ui/progress";
@@ -92,7 +92,7 @@ interface CreatePersonaParams {
 }
 
 export function CreatePersonaMultiStepDialog() {
-  const { files } = useFilesContext();
+  const { files = [] } = useFilesContext();
 
   const {
     isOpen,
@@ -139,7 +139,7 @@ export function CreatePersonaMultiStepDialog() {
         "Especifique o principal resultado que a Persona deseja alcançar na interação, considerando suas motivações e necessidades.",
       Component: PersonaObjectiveStep,
     },
-  ];
+  ] as const;
 
   function handleDialogClose() {
     form.reset();
@@ -152,7 +152,6 @@ export function CreatePersonaMultiStepDialog() {
     ): Promise<PersonaResponse> => {
       const formData = new FormData();
 
-      // JSON em campos separados (o Nest agora lê como body + @UploadedFiles)
       formData.append("name", params.name);
       formData.append("age", String(params.age));
       formData.append("gender", params.gender);
@@ -162,8 +161,7 @@ export function CreatePersonaMultiStepDialog() {
       formData.append("frustration", params.frustration);
       formData.append("objective", params.objective);
 
-      // Arquivos
-      if (params.files && params.files.length > 0) {
+      if (params.files.length > 0) {
         params.files.forEach((file) => {
           formData.append("files", file);
         });
@@ -197,11 +195,10 @@ export function CreatePersonaMultiStepDialog() {
       motivation: formData.motivation,
       frustration: formData.frustration,
       objective: formData.objective,
-      files: files,
+      files,
     });
   });
 
-  const currentStep = steps[currentStepIndex];
   const CurrentComponent = steps[currentStepIndex].Component;
   const isLastStep = currentStepIndex === steps.length - 1;
   const isFirstStep = currentStepIndex === 0;
@@ -213,60 +210,103 @@ export function CreatePersonaMultiStepDialog() {
         <Dialog
           open={isOpen}
           onOpenChange={(open) => {
-            if (!open) {
-              handleDialogClose();
-            }
+            if (!open) handleDialogClose();
           }}
         >
-          <DialogContent className="flex flex-col bg-white px-[22px] pt-[42px] pb-3">
-            <DialogHeader>
-              <DialogTitle className="typo-h6 text-[var(--dark-charcoal)]">
-                {currentStep.title}
-              </DialogTitle>
-              <DialogDescription className="typo-subtitle-2 text-[var(--dark-charcoal)]">
-                {currentStep.subtitle}
-              </DialogDescription>
-            </DialogHeader>
-            <FormProvider {...form}>
-              <CurrentComponent />
-            </FormProvider>
-            <div className="flex flex-row items-center justify-between w-full">
-              {isFirstStep ? (
-                <DialogClose asChild>
-                  <Button variant={"bg-ghost-white"}>Cancelar</Button>
-                </DialogClose>
-              ) : (
-                <div className="flex flex-row gap-3 items-center">
-                  <Button variant={"icon-rounded"} onClick={handlePrevStep}>
-                    <ArrowLeft size="20" color="var(--verdigris)" />
-                  </Button>
-                  <DialogClose asChild>
-                    <Button variant={"bg-ghost-white"}>Cancelar</Button>
-                  </DialogClose>
-                </div>
-              )}
+          {/* esconde o X padrão do shadcn por seletor */}
+          <DialogContent className="p-0 border-0 bg-transparent [&_button.absolute.right-4.top-4]:hidden">
+            {/* borda em degradê */}
+            <div className="rounded-[12px] p-[1px] bg-[linear-gradient(90deg,_#9124FF_4.27%,_#FF6682_63.34%,_#F2E461_113.12%)]">
+              <div className="persona-modal flex flex-col items-start w-[722px] max-w-[calc(100vw-48px)] px-[22px] pt-[42px] pb-[12px] gap-[42px] rounded-[12px] bg-[var(--basic-ffffff,#FFF)]">
+                <DialogHeader className="w-full">
+                  <DialogTitle className="typo-h6 text-[var(--dark-charcoal)]">
+                    {steps[currentStepIndex].title}
+                  </DialogTitle>
+                  <DialogDescription className="typo-subtitle-2 text-[var(--dark-charcoal)]">
+                    {steps[currentStepIndex].subtitle}
+                  </DialogDescription>
+                </DialogHeader>
 
-              {isLastStep ? (
-                <Button
-                  variant={"bg-gradient-full-rounded"}
-                  type="submit"
-                  form="create-persona-form"
-                >
-                  Criar Persona
-                </Button>
-              ) : (
-                <Button
-                  variant={"bg-gradient-full-rounded"}
-                  onClick={handleNextStep}
-                >
-                  Continuar
-                </Button>
-              )}
+                <FormProvider {...form}>
+                  {/* força o conteúdo do step a ocupar toda a largura */}
+                  <div className="w-full">
+                    <CurrentComponent />
+                  </div>
+                </FormProvider>
+
+                <div className="flex w-full items-center justify-between">
+                  {isFirstStep ? (
+                    <DialogClose asChild>
+                      <Button
+                        unstyled
+                        type="button"
+                        className="btn btn--round btn--md btn--white btn--hover-teal-border"
+                        aria-label="Cancelar"
+                      >
+                        Cancelar
+                      </Button>
+                    </DialogClose>
+                  ) : (
+                    <div className="flex flex-row items-center gap-3">
+                      <Button
+                        unstyled
+                        type="button"
+                        aria-label="Voltar"
+                        onClick={handlePrevStep}
+                        className="btn btn--icon-only btn--white btn--hover-teal-border"
+                      >
+                        <IcoArrowLeftVariant size={20} color="currentColor" />
+                      </Button>
+
+                      <DialogClose asChild>
+                        <Button
+                          unstyled
+                          type="button"
+                          className="btn btn--round btn--md btn--white btn--hover-teal-border"
+                          aria-label="Cancelar"
+                        >
+                          Cancelar
+                        </Button>
+                      </DialogClose>
+                    </div>
+                  )}
+
+                  {isLastStep ? (
+                    <Button
+                      unstyled
+                      type="submit"
+                      form="create-persona-form"
+                      className="btn btn--round btn--md btn--degrade"
+                      aria-label="Criar Persona"
+                    >
+                      Criar Persona
+                    </Button>
+                  ) : (
+                    <Button
+                      unstyled
+                      type="button"
+                      className="btn btn--round btn--md btn--degrade"
+                      onClick={handleNextStep}
+                      aria-label="Continuar"
+                    >
+                      Continuar
+                    </Button>
+                  )}
+                </div>
+
+                <Progress
+                  className="w-full"
+                  value={progress}
+                  segments={5}
+                  size="md"
+                  color="teal"
+                />
+              </div>
             </div>
-            <Progress value={progress} />
           </DialogContent>
         </Dialog>
       </form>
+
       {isPending && (
         <LoadingOverlay text="Criando sua persona, por favor aguarde..." />
       )}

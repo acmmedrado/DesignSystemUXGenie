@@ -105,6 +105,35 @@
     border-radius: var(--btn-radius-square);
 }
 
+.btn--md {
+  /* 40px padrão */
+  padding: calc(10px + var(--btn-descender-fix)) 16px;
+  min-height: var(--btn-height);
+}
+
+.btn--sm {
+  /* exemplo menor */
+  padding: calc(8px + var(--btn-descender-fix)) 14px;
+  min-height: 32px;
+}
+
+.btn--lg {
+  /* exemplo maior */
+  padding: calc(12px + var(--btn-descender-fix)) 20px;
+  min-height: 48px;
+}
+
+/* Ajuste de ícone-only para garantir 40x40 */
+.btn--icon-only {
+  width: var(--btn-height);
+  height: var(--btn-height);
+  padding: 0;
+  border-radius: var(--btn-radius-round);
+  display: inline-grid;
+  place-items: center;
+}
+
+
 /* Ícones */
 .btn__icon {
     width: 20px;
@@ -187,7 +216,7 @@
 /* Branco (#F9F9F9) */
 .btn--white {
     background: var(--btn-white);
-    color: var(--btn-black);
+    color: var(--btn-teal, #00B6C3);
     border: 1px solid var(--btn-white);
 }
 
@@ -290,7 +319,7 @@
 
 .btn--white.is-loading::after,
 .btn--white[aria-busy="true"]::after {
-    color: var(--btn-black);
+    color: var(--btn-teal, #00B6C3);
 }
 
 /* Acessibilidade: foco */
@@ -312,3 +341,4 @@
         transform: rotate(360deg);
     }
 }
+

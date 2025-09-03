@@ -1,0 +1,73 @@
+/* Botões do modal – CSS module (segue Figma) */
+.btnPrimary {
+  display: inline-flex;
+  height: 40px !important;
+  padding: 10px 16px 10px 12px !important;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+
+  border: none;
+  border-radius: 12px !important;
+  background: var(--Degrade, linear-gradient(90deg, #9124FF 4.27%, #FF6682 63.34%, #F2E461 113.12%)) !important;
+  color: var(--basic-ffffff, #FFF);
+  font-family: var(--font-button-family, inherit);
+  font-size: var(--font-button-size, 14px);
+  font-weight: var(--font-button-weight, 600);
+  letter-spacing: var(--font-button-letter-spacing, 0);
+  line-height: var(--font-button-lineheight, 1.15);
+
+  transition: transform .06s ease, filter .15s ease, opacity .15s ease;
+}
+.btnPrimary:hover { filter: brightness(0.98); }
+.btnPrimary:active { transform: translateY(1px); }
+.btnPrimary:disabled,
+.btnPrimary[aria-disabled="true"] {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.btnTertiary {
+  display: inline-flex;
+  height: 40px !important;
+  padding: 10px 16px !important;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+
+  border: none;
+  border-radius: 12px !important;
+  background: var(--basic-f9f9f9, #F9F9F9) !important;
+  color: var(--dark-charcoal, #2A2A2A);
+  font-family: var(--font-button-family, inherit);
+  font-size: var(--font-button-size, 14px);
+  font-weight: var(--font-button-weight, 600);
+  line-height: var(--font-button-lineheight, 1.15);
+
+  transition: filter .15s ease, opacity .15s ease;
+}
+.btnTertiary:hover { filter: brightness(0.98); }
+
+.btnBackRound {
+  display: grid;
+  place-items: center;
+  width: 40px !important;
+  height: 40px !important;
+  padding: 0 !important;
+
+  border: none;
+  border-radius: 80px !important;
+  background: var(--basic-f9f9f9, #F9F9F9) !important;
+
+  transition: filter .15s ease;
+}
+.btnBackRound:hover { filter: brightness(0.98); }
+
+/* foco acessível */
+.btnPrimary:focus-visible,
+.btnTertiary:focus-visible,
+.btnBackRound:focus-visible {
+  outline: 2px solid var(--brand-primary, #9124FF);
+  outline-offset: 2px;
+}
