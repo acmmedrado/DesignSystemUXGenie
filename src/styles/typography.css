@@ -420,3 +420,15 @@
 .typo-stack>*+* {
   margin-top: .5rem;
 }
+
+.typo-body-1,
+.typo-body-2,
+.typo-caption,
+.typo-h4 {
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  hyphens: auto;
+  max-width: 100%;
+}
+

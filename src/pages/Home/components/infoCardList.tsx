@@ -1,8 +1,14 @@
 import { InfoCard } from "./infoCard";
 
-export function InfoCardList() {
+type InfoCardListProps = {
+  className?: string;
+};
+
+export function InfoCardList({ className }: InfoCardListProps) {
   return (
-    <div className="flex flex-col items-center gap-[6px] [@media_(max-height:768px)]:hidden">
+    <div
+      className={`flex flex-col items-center gap-[6px] [@media_(max-height:768px)]:hidden ${className || ""}`}
+    >
       <InfoCard />
       <InfoCard />
       <InfoCard />

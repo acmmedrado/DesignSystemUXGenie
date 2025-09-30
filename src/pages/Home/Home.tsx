@@ -13,12 +13,12 @@ type GetAllPersonasResponse = {
   name: string;
   info: string;
   mainObjective: string;
-  updatedAt: Date;
+  updatedAt: string;
 }[];
 
 export function Home() {
   const {
-    data: personas,
+    data: personas = [],
     isLoading,
     isError,
   } = useQuery<GetAllPersonasResponse>({
@@ -51,20 +51,25 @@ export function Home() {
 
   return (
     <Layout>
-      <div className="flex flex-row gap-6 items-start">
-        <div className="flex flex-col flex-1 gap-[19px] min-w-0">
-          <div className="flex flex-row items-start justify-between gap-4">
-            <ProjectHeader />
-            <InfoCardList />
-          </div>
+      <div className="flex flex-col lg:flex-row items-start w-full max-w-full gap-8 min-w-0">
+        {/* Coluna principal */}
+        <div className="flex flex-col flex-1 gap-6 min-w-0">
+         <div className="flex flex-col lg:flex-row items-start justify-between gap-4 min-w-0">
+  <ProjectHeader className="flex-1 min-w-0" />
+  <InfoCardList className="w-full lg:w-auto flex-shrink-0 min-w-0" />
+</div>
 
-          <PersonasSection personas={personas || []} />
+
+          <PersonasSection personas={personas} className="min-w-0" />
         </div>
-        <aside className="flex flex-col gap-6 w-[404px] flex-shrink-0">
+
+        {/* Aside */}
+        <aside className="flex flex-col gap-6 w-full lg:max-w-[420px] flex-shrink-0 min-w-0">
           <ExternalSources />
           <Notifications />
         </aside>
       </div>
+
       <Toaster richColors position="bottom-right" />
     </Layout>
   );
