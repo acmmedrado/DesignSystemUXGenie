@@ -7,7 +7,7 @@ type InfoCardListProps = {
 export function InfoCardList({ className }: InfoCardListProps) {
   return (
     <div
-      className={`flex flex-col items-center gap-[6px] [@media_(max-height:768px)]:hidden ${className || ""}`}
+      className={`pr-22 md:pr-0 flex flex-col items-center gap-[6px] [@media_(max-height:768px)]:hidden ${className || ""}`}
     >
       <InfoCard />
       <InfoCard />

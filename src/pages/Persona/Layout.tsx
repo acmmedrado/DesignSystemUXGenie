@@ -1,6 +1,6 @@
-import { SideMenu } from "@/components/sideMenu";
-import { TopBar } from "@/components/topBar";
-import { Button } from "@/components/ui/button";
+import { SideMenu } from "@/design-system/atoms/sideMenu";
+import { TopBar } from "@/design-system/atoms/topBar";
+import { Button } from "@/design-system/atoms/button";
 import { FolderAdd, Magicpen } from "iconsax-reactjs";
 import { type ReactNode } from "react";
 import { useNavigate } from "react-router";

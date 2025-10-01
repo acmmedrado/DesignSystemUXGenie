@@ -1,18 +1,18 @@
 import { Controller, useFormContext } from "react-hook-form";
 import type { CreatePersonaFormData } from "./CreatePersonaSchema";
-import { Textarea } from "../ui/textarea";
+import { Textarea } from "@/design-system/atoms/textarea";
 
-export function PersonaObjectiveStep() {
+export function PersonaBehaviorStep() {
   const { control } = useFormContext<CreatePersonaFormData>();
 
   return (
     <Controller
       control={control}
-      name="objective"
+      name="behavior"
       render={({ field }) => (
         <Textarea
           className="h-[203px]"
-          placeholder="Principal objetivo"
+          placeholder="Comportamento principal"
           value={field.value}
           onChange={field.onChange}
           autoCapitalize="words"

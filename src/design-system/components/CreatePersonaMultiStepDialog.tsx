@@ -5,15 +5,15 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "./ui/button";
+} from "@/design-system/atoms/dialog";
+import { Button } from "@/design-system/atoms/button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormProvider, useForm } from "react-hook-form";
 import { PersonaDataStep } from "./CreatePersonaSteps/PersonaDataStep";
-import { IcoArrowLeftVariant } from "@/components/icons";
+import IcoArrowLeftVariant from "@/design-system/icons/IcoArrowLeftVariant";
 import { CreatePersonaSchema } from "./CreatePersonaSteps/CreatePersonaSchema";
 import { PersonaBehaviorStep } from "./CreatePersonaSteps/PersonaBehaviorStep";
-import { Progress } from "./ui/progress";
+import { Progress } from "@/design-system/atoms/progress";
 import { PersonaMotivationStep } from "./CreatePersonaSteps/PersonaMotivationStep";
 import { PersonaFrustrationStep } from "./CreatePersonaSteps/PersonaFrustrationStep";
 import { PersonaObjectiveStep } from "./CreatePersonaSteps/PersonaObjectiveStep";
@@ -23,7 +23,7 @@ import { httpClient } from "@/services/httpClient";
 import { isAxiosError } from "axios";
 import { useFilesContext } from "@/contexts/FileContext";
 import { useNavigate } from "react-router";
-import { LoadingOverlay } from "./loadingOverlay";
+import { LoadingOverlay } from "@/design-system/atoms/loadingOverlay";
 
 export interface RadarChartData {
   usabilidade: number;

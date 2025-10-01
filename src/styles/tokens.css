@@ -1,7 +1,7 @@
 /* ===== TOKENS ORIGINAIS ===== */
 :root {
     --independence: #435565;
-    --verdigris: #52b1bb;
+    --verdigris: #52B1BB;
     --tiffany-blue: #00b6c3;
     --sea-serpent: #66c2c9;
     --ghost-white: #f9f9f9;
@@ -27,6 +27,20 @@
     --color-neutral-300: var(--light-silver);
     --color-neutral-700: var(--dim-gray);
     --color-neutral-900: var(--dark-charcoal);
+
+    /* Chekbox */
+    --checkbox-border: #9D9D9D;
+    --checkbox-bg: #FFFFFF;
+    --checkbox-checked-bg: var(--primary, #F7931A);
+    --on-primary: #FFFFFF;
+
+    /* Pagination */
+    --pagination-active-bg: var(--teal-500, #10C6D1);
+    --pagination-active-fg: #FFFFFF;
+    --platinum: #E7E7E7;
+    --grey-50: #F9F9F9;
+    --ink-900: #1c1c1c;
+    --ink-700: #435565;
 
     /* Gradiente oficial (Figma) */
     --brand-gradient: linear-gradient(90deg,

@@ -1,12 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMultiStepDialog } from "@/contexts/MultiStepDialogContext";
-import { LogoGenieUXColor, IcoArrowDown, IcoFilter, IcoSetting } from "@/components/icons";
-import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+
+// Ícones (cada arquivo direto no DS, sem barrel)
+import IcoArrowDown from "@/design-system/icons/IcoArrowDown";
+import IcoFilter from "@/design-system/icons/IcoFilter";
+import IcoSetting from "@/design-system/icons/IcoSetting";
+
+// Logo de marca
+import LogoGenieUXColor from "@/design-system/brand/LogoGenieUXColor";
+
+// Avatar direto do DS (sem barrel)
+import { Avatar, AvatarFallback, AvatarImage } from "@/design-system/atoms/avatar";
 
 import "@/styles/index.css";
 import styles from "./TopBar.module.css";
-
 function useMediaQuery(query: string) {
   const [matches, setMatches] = useState(false);
   useEffect(() => {
@@ -98,7 +106,7 @@ export function TopBar() {
               onClick={handleFilters}
               style={{ color: "var(--dark-charcoal)" }}
             >
-              <IcoFilter size={20} aria-hidden="true" />
+              <IcoFilter size={20} aria-hidden />
             </button>
 
             <button
@@ -108,7 +116,7 @@ export function TopBar() {
               onClick={handleSettings}
               style={{ color: "var(--dark-charcoal)" }}
             >
-              <IcoSetting size={20} aria-hidden="true" />
+              <IcoSetting size={20} aria-hidden />
             </button>
           </div>
         )}
@@ -125,7 +133,7 @@ export function TopBar() {
               onClick={() => setMenuOpen(o => !o)}
               style={{ color: "var(--independence)" }}
             >
-              <IcoArrowDown size={20} aria-hidden="true" />
+              <IcoArrowDown size={20} aria-hidden />
             </button>
 
             {menuOpen && (
@@ -142,7 +150,7 @@ export function TopBar() {
                   onClick={handleFilters}
                   style={{ color: "var(--independence)" }}
                 >
-                  <IcoFilter size={18} aria-hidden="true" />
+                  <IcoFilter size={18} aria-hidden />
                   <span>Filtros</span>
                 </button>
 
@@ -153,7 +161,7 @@ export function TopBar() {
                   onClick={handleSettings}
                   style={{ color: "var(--independence)" }}
                 >
-                  <IcoSetting size={18} aria-hidden="true" />
+                  <IcoSetting size={18} aria-hidden />
                   <span>Configurações</span>
                 </button>
               </div>
@@ -172,7 +180,7 @@ export function TopBar() {
           <span className={`${styles.userName} typo-body-2`}>Ana Medrado</span>
           {!isMobile && (
             <span style={{ color: "var(--independence)" }}>
-              <IcoArrowDown size={20} aria-hidden="true" />
+              <IcoArrowDown size={20} aria-hidden />
             </span>
           )}
         </div>

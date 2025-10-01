@@ -54,17 +54,16 @@ export function Home() {
       <div className="flex flex-col lg:flex-row items-start w-full max-w-full gap-8 min-w-0">
         {/* Coluna principal */}
         <div className="flex flex-col flex-1 gap-6 min-w-0">
-         <div className="flex flex-col lg:flex-row items-start justify-between gap-4 min-w-0">
-  <ProjectHeader className="flex-1 min-w-0" />
-  <InfoCardList className="w-full lg:w-auto flex-shrink-0 min-w-0" />
-</div>
-
+          <div className="flex flex-col lg:flex-row items-start justify-between gap-4 min-w-0">
+            <ProjectHeader className="flex-1 min-w-0" />
+            <InfoCardList className="w-full lg:w-auto flex-shrink-0 min-w-0" />
+          </div>
 
           <PersonasSection personas={personas} className="min-w-0" />
         </div>
 
-        {/* Aside */}
-        <aside className="flex flex-col gap-6 w-full lg:max-w-[420px] flex-shrink-0 min-w-0">
+        {/* Aside (mantém como estava) */}
+        <aside className="flex flex-col gap-6 w-full lg:max-w-[320px] flex-shrink-0 min-w-0">
           <ExternalSources />
           <Notifications />
         </aside>

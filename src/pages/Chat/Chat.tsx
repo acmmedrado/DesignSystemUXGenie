@@ -1,9 +1,9 @@
-import { Button } from "@/components/ui/button";
+import { Button }  from "@/design-system/atoms/button";
 import { Layout } from "./Layout";
 import { Broom, Send2 } from "iconsax-reactjs";
 import PersonaProfileImage from "@/assets/persona-profile-image.svg";
 import { Suggestions } from "./components/suggestions";
-import { Input } from "@/components/ui/input";
+import { Input }  from "@/design-system/atoms/input";
 import { Controller, useForm } from "react-hook-form";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -12,7 +12,7 @@ import { httpClient } from "@/services/httpClient";
 import { isAxiosError } from "axios";
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import type { PersonaResponse } from "@/components/CreatePersonaMultiStepDialog";
+import type { PersonaResponse } from "@/design-system/components/CreatePersonaMultiStepDialog";
 
 type Interaction = {
   id?: string;

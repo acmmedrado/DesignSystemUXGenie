@@ -1,6 +1,6 @@
 import { Controller, useFormContext } from "react-hook-form";
 
-import { Input } from "../ui/input";
+import { Input } from "@/design-system/atoms/input";
 
 import {
   Select,
@@ -9,8 +9,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "../ui/select";
-import { Textarea } from "../ui/textarea";
+} from "@/design-system/atoms/select";
+import { Textarea } from "@/design-system/atoms/textarea";
 import type { CreatePersonaFormData } from "./CreatePersonaSchema";
 
 export function PersonaDataStep() {

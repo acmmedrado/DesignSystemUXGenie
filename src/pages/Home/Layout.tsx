@@ -1,6 +1,6 @@
-import { SideMenu } from "@/components/sideMenu";
-import { BottomMenu } from "@/components/bottomMenu";
-import { TopBar } from "@/components/topBar";
+import { SideMenu } from "@/design-system/atoms/sideMenu";
+import { BottomMenu } from "@/design-system/atoms/bottomMenu";
+import { TopBar } from "@/design-system/atoms/topBar";
 import { type ReactNode } from "react";
 
 type LayoutProps = { children: ReactNode };
@@ -23,8 +23,8 @@ export function Layout({ children }: LayoutProps) {
           className="
             flex-1 min-h-0
             overflow-y-auto overflow-x-hidden overscroll-y-contain
-            px-5 sm:px-6 lg:px-12   /* laterais */
-            pt-6 lg:pt-10           /* topo */
+            px-5 sm:px-6 /* laterais */
+            pt-6 lg:pt-6           /* topo */
             pb-28 md:pb-24 lg:pb-16 /* fundo (respiro geral) */
             pb-safe                 /* + safe area/bottom menu */
           "

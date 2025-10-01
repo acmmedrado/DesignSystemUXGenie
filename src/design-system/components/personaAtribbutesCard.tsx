@@ -1,4 +1,4 @@
-import { Progress } from "./ui/progress";
+import { Progress } from "@/design-system/atoms/progress";
 
 type PersonaAtribbutesCardProps = {
   atribbuteName: string;

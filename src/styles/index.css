@@ -5,8 +5,8 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Importa tokens e estilos customizados */
 @import "./tokens.css";
 @import "./typography.css";
 @import "./components.css";
 @import "./buttons.css";
+@import "./table.css";

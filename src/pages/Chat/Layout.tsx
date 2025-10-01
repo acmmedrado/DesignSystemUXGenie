@@ -1,5 +1,5 @@
-import { SideMenu } from "@/components/sideMenu";
-import { TopBar } from "@/components/topBar";
+import { SideMenu } from "@/design-system/atoms/sideMenu";
+import { TopBar } from "@/design-system/atoms/topBar";
 import { type ReactNode } from "react";
 
 type LayoutProps = {

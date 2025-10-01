@@ -1,0 +1,254 @@
+/* ==========================================================================
+   Tabela – Design System (organizado como o de Botões)
+   ========================================================================== */
+
+/* ---------- Tokens locais ---------- */
+:root {
+  --tbl-header-font-size: 12px;
+  --tbl-header-line: 1.2;
+  --tbl-header-color: var(--independence, #555A65);
+  --tbl-header-weight: 500;
+
+  --tbl-row-height: 56px;
+  /* altura padrão da linha */
+  --tbl-head-height: 40px;
+  /* altura do thead */
+  --tbl-cell-pad-x: 16px;
+  --tbl-cell-pad-y: 12px;
+
+  --tbl-border: var(--platinum, #E7E7E7);
+  --tbl-zebra: var(--ghost-white, #F9F9F9);
+  --tbl-hover: rgba(0, 0, 0, .02);
+
+  --tbl-badge-bg: rgba(145, 36, 255, .12);
+  --tbl-badge-color: var(--purple, #9124FF);
+}
+
+/* ---------- Base ---------- */
+.tbl {
+  width: 100%;
+}
+
+.tbl__table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  /* evita jump e permite clamp */
+}
+
+.tbl__thead {
+  color: var(--tbl-header-color);
+  font-size: var(--tbl-header-font-size);
+  line-height: var(--tbl-header-line);
+  font-weight: var(--tbl-header-weight);
+  height: var(--tbl-head-height);
+}
+
+.tbl__thead th {
+  padding: 0 var(--tbl-cell-pad-x);
+  vertical-align: middle;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tbl__tbody td {
+  padding: var(--tbl-cell-pad-y) var(--tbl-cell-pad-x);
+  vertical-align: top;
+  color: var(--dark-charcoal, #2B2B2B);
+}
+
+.tbl__row {
+  border-bottom: 1px solid var(--tbl-border);
+  height: var(--tbl-row-height);
+}
+
+.tbl__row--zebra:nth-child(even) {
+  background: var(--tbl-zebra);
+}
+
+.tbl__row:hover {
+  background: var(--tbl-hover);
+}
+
+/* primeira coluna (checkbox) */
+.tbl__col--select {
+  width: 44px;
+  /* espaço pro checkbox */
+  padding-left: 12px;
+}
+
+/* ações (direita) */
+.tbl__col--actions {
+  width: 144px;
+  /* ajuste conforme teus ícones */
+  text-align: right;
+}
+
+/* ---------- Chips/Badges dentro da tabela ---------- */
+.tbl-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  background: var(--tbl-badge-bg);
+  color: var(--tbl-badge-color);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ---------- Utilitários ---------- */
+.ellipsis-2,
+.ellipsis-3,
+.clamp-name,
+.clamp-objective,
+.clamp-info {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ellipsis-2 {
+  -webkit-line-clamp: 2;
+}
+
+.ellipsis-3 {
+  -webkit-line-clamp: 3;
+}
+
+.no-hyphen {
+  hyphens: none;
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+
+.wrap {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Paginação (se usar depois) */
+.tbl-pagination {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 8px;
+  border-top: 1px solid var(--tbl-border);
+  background: #fff;
+}
+
+.tbl-page {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--tbl-border);
+  background: #fff;
+  color: var(--dark-charcoal, #2B2B2B);
+}
+
+.tbl-page--active {
+  background: var(--tiffany-blue, #37D6C0);
+  border-color: var(--tiffany-blue, #37D6C0);
+  color: #fff;
+}
+
+/* ---------- Persona (clamps por breakpoint) ---------- */
+/* desktop padrão (md+) */
+.tbl--persona .clamp-name {
+  -webkit-line-clamp: 1;
+}
+
+.tbl--persona .clamp-objective {
+  -webkit-line-clamp: 2;
+}
+
+.tbl--persona .clamp-info {
+  -webkit-line-clamp: 2;
+}
+
+/* mobile cards */
+.tbl--persona.is-mobile .clamp-name {
+  -webkit-line-clamp: 1;
+}
+
+.tbl--persona.is-mobile .clamp-objective {
+  -webkit-line-clamp: 2;
+}
+
+.tbl--persona.is-mobile .clamp-info {
+  -webkit-line-clamp: 3;
+}
+
+/* opcional: reduzir intenção para 1 linha no xl */
+@media (min-width: 1280px) {
+  .tbl--persona .clamp-objective {
+    -webkit-line-clamp: 1;
+  }
+}
+
+@layer components {
+  /* Cabeçalho */
+  .tbl-head {
+    font-size: 12px;
+    line-height: 1.2;
+    color: var(--independence, #555A65);
+    font-weight: 500;
+  }
+  .tbl-head-row { height: 40px; }
+  .tbl-head th {
+    padding-left: 12px;
+    padding-right: 12px;
+    vertical-align: middle;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  /* Larguras utilitárias */
+  .tbl-col-actions { width: 132px; text-align: right; }
+}
+
+@layer components {
+  /* Toolbar da tabela (igual ao protótipo) */
+  .tbl-toolbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:12px 22px;                 /* ← 12/22 do Figma */
+    background: var(--basic-f9f9f9, #F9F9F9);
+    border-radius:8px;                  /* se no protótipo tiver cantos */
+    box-sizing:border-box;              /* altura total = 64px */
+  }
+  .tbl-toolbar__search{ flex:1 1 auto; min-width:0; }
+
+  /* força altura/raio do campo de busca p/ 40px (caso o <Input> seja maior) */
+  .tbl-toolbar__search input{
+    height:40px;
+    border-radius:12px;
+  }
+
+}
+
+@layer components {
+  /* força a altura do ROW do cabeçalho (override do h-16 do átomo) */
+  [data-slot="table-row"].tbl-head-row {
+    height: var(--tbl-head-height) !important; /* você já setou 40px no :root */
+  }
+
+  /* força a altura das células do cabeçalho (override do h-12 do átomo) */
+  [data-slot="table-head"].tbl-head th {
+    height: var(--tbl-head-height) !important;
+    padding-top: 0;   /* opcional: reduz respiro vertical */
+    padding-bottom: 0;
+  }
+
+  /* opcional: se quiser que as LINHAS do corpo usem seu token (override do h-16) */
+  [data-slot="table-row"].tbl-row {
+    height: var(--tbl-row-height) !important; /* 56px por padrão */
+  }
+}
+

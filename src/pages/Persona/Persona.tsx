@@ -1,11 +1,11 @@
 import { Layout } from "../Persona/Layout";
 import PersonaImage from "@/assets/persona-image.svg";
-import ComportamentalTendencyChart from "@/components/comportamentalTendencyChart";
-import type { PersonaResponse } from "@/components/CreatePersonaMultiStepDialog";
-import { LoadingOverlay } from "@/components/loadingOverlay";
-import { PersonaAtribbutesCard } from "@/components/personaAtribbutesCard";
-import { PersonaInfoCard } from "@/components/personaInfoCard";
-import { Badge } from "@/components/ui/badge";
+import ComportamentalTendencyChart from "@/design-system/components/comportamentalTendencyChart";
+import type { PersonaResponse } from "@/design-system/components/CreatePersonaMultiStepDialog";
+import { LoadingOverlay } from "@/design-system/components/loadingOverlay";
+import { PersonaAtribbutesCard } from "@/design-system/components/personaAtribbutesCard";
+import { PersonaInfoCard } from "@/design-system/components/personaInfoCard";
+import { Badge } from "@/design-system/atoms/badge";
 import { httpClient } from "@/services/httpClient";
 import { useQuery } from "@tanstack/react-query";
 import { CloseSquare } from "iconsax-reactjs";

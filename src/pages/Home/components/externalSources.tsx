@@ -1,6 +1,6 @@
 import { Document, FolderAdd } from "iconsax-reactjs";
 import { useDropzone } from "react-dropzone";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/design-system/atoms/button";
 import { useFilesContext } from "@/contexts/FileContext";
 
 export function ExternalSources() {

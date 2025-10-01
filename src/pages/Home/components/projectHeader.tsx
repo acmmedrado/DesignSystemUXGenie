@@ -1,4 +1,4 @@
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/design-system/atoms/badge";
 
 type ProjectHeaderProps = {
   className?: string;
@@ -6,7 +6,9 @@ type ProjectHeaderProps = {
 
 export function ProjectHeader({ className }: ProjectHeaderProps) {
   return (
-    <div className={`flex flex-col items-start gap-3 w-full min-w-0 ${className || ""}`}>
+    <div
+      className={`pr-22 md:pr-0 flex flex-col items-start gap-3 w-full min-w-0 ${className || ""}`}
+    >
       <Badge className="bg-[var(--tiffany-blue)]">discovery</Badge>
 
       <h4 className="typo-h4 text-[var(--dark-charcoal)] w-full max-w-full lg:max-w-[513px] whitespace-normal break-words">
