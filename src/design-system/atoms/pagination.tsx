@@ -5,13 +5,13 @@ import { cn } from "@/lib/utils";
 type Size = "sm" | "md";
 
 type Props = {
-  currentPage: number;                 // 1-based
+  currentPage: number;
   totalItems: number;
   pageSize: number;
   onPageChange: (page: number) => void;
-  maxButtons?: number;                 // quantos números visíveis (padrão 5)
+  maxButtons?: number;
   className?: string;
-  size?: Size;                         // "sm" | "md"
+  size?: Size;
 };
 
 function buildPageRange(totalPages: number, current: number, maxButtons: number) {

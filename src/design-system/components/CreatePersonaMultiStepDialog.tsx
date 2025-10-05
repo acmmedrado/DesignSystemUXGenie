@@ -9,14 +9,14 @@ import {
 import { Button } from "@/design-system/atoms/button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormProvider, useForm } from "react-hook-form";
-import { PersonaDataStep } from "./CreatePersonaSteps/PersonaDataStep";
+import { PersonaDataStep } from "./create-persona/CreatePersonaSteps/PersonaDataStep";
 import IcoArrowLeftVariant from "@/design-system/icons/IcoArrowLeftVariant";
-import { CreatePersonaSchema } from "./CreatePersonaSteps/CreatePersonaSchema";
-import { PersonaBehaviorStep } from "./CreatePersonaSteps/PersonaBehaviorStep";
+import { CreatePersonaSchema } from "./create-persona/CreatePersonaSteps/CreatePersonaSchema";
+import { PersonaBehaviorStep } from "./create-persona/CreatePersonaSteps/PersonaBehaviorStep";
 import { Progress } from "@/design-system/atoms/progress";
-import { PersonaMotivationStep } from "./CreatePersonaSteps/PersonaMotivationStep";
-import { PersonaFrustrationStep } from "./CreatePersonaSteps/PersonaFrustrationStep";
-import { PersonaObjectiveStep } from "./CreatePersonaSteps/PersonaObjectiveStep";
+import { PersonaMotivationStep } from "./create-persona/CreatePersonaSteps/PersonaMotivationStep";
+import { PersonaFrustrationStep } from "./create-persona/CreatePersonaSteps/PersonaFrustrationStep";
+import { PersonaObjectiveStep } from "./create-persona/CreatePersonaSteps/PersonaObjectiveStep";
 import { useMultiStepDialog } from "@/contexts/MultiStepDialogContext";
 import { useMutation } from "@tanstack/react-query";
 import { httpClient } from "@/services/httpClient";
@@ -217,7 +217,7 @@ export function CreatePersonaMultiStepDialog() {
           <DialogContent className="p-0 border-0 bg-transparent [&_button.absolute.right-4.top-4]:hidden">
             {/* borda em degradê */}
             <div className="rounded-[12px] p-[1px] bg-[linear-gradient(90deg,_#9124FF_4.27%,_#FF6682_63.34%,_#F2E461_113.12%)]">
-              <div className="persona-modal flex flex-col items-start w-[722px] max-w-[calc(100vw-48px)] px-[22px] pt-[42px] pb-[12px] gap-[42px] rounded-[12px] bg-[var(--basic-ffffff,#FFF)]">
+              <div className="persona-modal flex flex-col items-start px-[22px] pt-[42px] pb-[12px] gap-[42px] rounded-[12px] bg-[var(--basic-ffffff,#FFF)]">
                 <DialogHeader className="w-full">
                   <DialogTitle className="typo-h6 text-[var(--dark-charcoal)]">
                     {steps[currentStepIndex].title}

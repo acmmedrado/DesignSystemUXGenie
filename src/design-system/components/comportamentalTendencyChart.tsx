@@ -92,7 +92,11 @@ const ComportamentalTendencyChart = ({ data }: ChartProps) => {
   }, [data]); // A option só será recalculada se a prop 'data' mudar
 
   return (
-    <ReactECharts option={option} style={{ height: "100%", width: "100%" }} />
+    <ReactECharts
+  option={option}
+  className="w-full h-full min-h-[220px] sm:min-h-[280px] md:min-h-[320px]"
+/>
+
   );
 };
 

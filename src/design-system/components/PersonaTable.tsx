@@ -36,6 +36,9 @@ import { useMultiStepDialog } from "@/contexts/MultiStepDialogContext";
 
 import { Pagination } from "@/design-system/atoms/pagination";
 
+// ✅ novo: modal de confirmação de exclusão
+import { ConfirmDeleteDialog } from "@/design-system/components/modals/ConfirmDeleteDialog";
+
 export type PersonaRow = {
   id: string;
   name: string;
@@ -112,7 +115,7 @@ function MobileList({
   rows: PersonaRow[];
   rowSelection: RowSelectionState;
   setRowSelection: React.Dispatch<React.SetStateAction<RowSelectionState>>;
-  onDelete: (id: string) => void;
+  onDelete: (id: string, name: string) => void; // 👈 inclui nome
   onOpen: (id: string) => void;
 }) {
   return (
@@ -123,10 +126,7 @@ function MobileList({
         const checked = !!rowSelection[p.id];
 
         return (
-          <div
-            key={p.id}
-            className="rounded-[8px] border border-[var(--platinum,#E7E7E7)] bg-white p-3"
-          >
+          <div key={p.id} className="rounded-[8px] bg-white p-3">
             <div className="flex items-center gap-2">
               <label
                 htmlFor={`mrow-${p.id}`}
@@ -191,7 +191,7 @@ function MobileList({
               <IconButton
                 Icon={IcoTrash}
                 title="Excluir"
-                onClick={() => onDelete(p.id)}
+                onClick={() => onDelete(p.id, p.name)}
               />
               <IconButton
                 Icon={IcoDownload}
@@ -217,7 +217,16 @@ export default function PersonaTable({ data, query = "" }: Props) {
   const { openDialog } = useMultiStepDialog();
   const queryClient = useQueryClient();
 
-  const { mutateAsync: deletePersona } = useMutation({
+  // alvo da exclusão (abre modal quando != null)
+  const [deleteTarget, setDeleteTarget] = React.useState<{
+    id: string;
+    name: string;
+  } | null>(null);
+
+  const {
+    mutateAsync: deletePersona,
+    isPending: isDeleting,
+  } = useMutation({
     mutationFn: async (id: string) =>
       (await httpClient.delete(`/persona/${id}`)).data,
     onSuccess: () => {
@@ -228,6 +237,9 @@ export default function PersonaTable({ data, query = "" }: Props) {
       if (isAxiosError(error))
         console.log(JSON.stringify(error.response?.data, null, 2));
       toast.error("Erro ao deletar persona. Tente novamente.");
+    },
+    onSettled: () => {
+      setDeleteTarget(null);
     },
   });
 
@@ -354,8 +366,8 @@ export default function PersonaTable({ data, query = "" }: Props) {
           );
         },
         meta: {
-          headerClassName: "w-[45%]",
-          cellClassName: "w-[45%]",
+          headerClassName: "w-[25%]",
+          cellClassName: "w-25%]",
         } as ColMeta,
       },
       {
@@ -370,8 +382,8 @@ export default function PersonaTable({ data, query = "" }: Props) {
           </p>
         ),
         meta: {
-          headerClassName: "w-[20%]",
-          cellClassName: "w-[20%] pr-3",
+          headerClassName: "w-[35%]",
+          cellClassName: "w-[35%] pr-3",
         } as ColMeta,
       },
       {
@@ -381,10 +393,11 @@ export default function PersonaTable({ data, query = "" }: Props) {
           const p = row.original;
           return (
             <div className="flex items-center gap-2 justify-end">
+              {/* ✅ Botão Excluir: abre o modal de confirmação */}
               <IconButton
                 Icon={IcoTrash}
                 title="Excluir"
-                onClick={() => handleDeletePersona(p.id)}
+                onClick={() => setDeleteTarget({ id: p.id, name: p.name })}
               />
               <IconButton
                 Icon={IcoDownload}
@@ -405,8 +418,7 @@ export default function PersonaTable({ data, query = "" }: Props) {
         } as ColMeta,
       },
     ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
+    [navigate]
   );
 
   const table = useReactTable({
@@ -432,11 +444,11 @@ export default function PersonaTable({ data, query = "" }: Props) {
             rows={pageData}
             rowSelection={rowSelection}
             setRowSelection={setRowSelection}
-            onDelete={(id) => deletePersona(id)}
+            onDelete={(id, name) => setDeleteTarget({ id, name })}
             onOpen={(id) => navigate(`/persona/${id}`)}
           />
         </div>
-        <div className="flex items-center justify-end px-3 py-3 bg-[var(--tbl-head-bg,#F7F7F8)] border-t border-[var(--platinum,#E7E7E7)]">
+        <div className="flex items-center justify-end px-3 py-3 bg-[var(--tbl-head-bg,#F7F7F8)]">
           <Pagination
             currentPage={page}
             totalItems={totalItems}
@@ -453,7 +465,6 @@ export default function PersonaTable({ data, query = "" }: Props) {
 
       {/* DESKTOP: tabela em container e footer cinza colado */}
       <div className="hidden md:block rounded-[12px] bg-white overflow-hidden">
-
         <Table className="table-fixed w-full tbl--persona">
           <TableHeader className="bg-[var(--tbl-head-bg,#F7F7F8)]">
             {table.getHeaderGroups().map((hg) => (
@@ -510,7 +521,7 @@ export default function PersonaTable({ data, query = "" }: Props) {
         </Table>
 
         {/* faixa cinza do rodapé (igual topo) */}
-        <div className="flex items-center justify-end px-4 py-3 bg-[var(--tbl-head-bg,#F7F7F8)] border-t border-[var(--platinum,#E7E7E7)]">
+        <div className="flex items-center justify-end px-4 py-3 bg-[var(--tbl-head-bg,#F7F7F8)]">
           <Pagination
             currentPage={page}
             totalItems={totalItems}
@@ -524,6 +535,23 @@ export default function PersonaTable({ data, query = "" }: Props) {
           />
         </div>
       </div>
+
+      {/* ✅ Modal de confirmação de exclusão */}
+      <ConfirmDeleteDialog
+        open={!!deleteTarget}
+        onOpenChange={(o) => {
+          if (!o) setDeleteTarget(null);
+        }}
+        onConfirm={() => deleteTarget && handleDeletePersona(deleteTarget.id)}
+        onCancel={() => setDeleteTarget(null)}
+        title={
+          deleteTarget ? `Excluir “${deleteTarget.name}” definitivamente?` : ""
+        }
+        description="Esta ação não pode ser desfeita. Tem certeza de que deseja excluir?"
+        confirmLabel={isDeleting ? "Excluindo…" : "Excluir"}
+        cancelLabel="Cancelar"
+        disabled={isDeleting}
+      />
     </div>
   );
 }

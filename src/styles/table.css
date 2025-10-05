@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tabela – Design System (organizado como o de Botões)
+   Tabela – Design System
    ========================================================================== */
 
 /* ---------- Tokens locais ---------- */
@@ -16,15 +16,18 @@
   --tbl-cell-pad-x: 16px;
   --tbl-cell-pad-y: 12px;
 
-  --tbl-border: var(--platinum, #E7E7E7);
-  --tbl-zebra: var(--ghost-white, #F9F9F9);
-  --tbl-hover: rgba(0, 0, 0, .02);
+  /* Cores de estado/efeito */
+  --tbl-row-odd-bg: #FFFFFF;
+  --tbl-row-even-bg: #FBFBFC;
+  --tbl-row-hover-bg: #F6F8FA;
+  --tbl-row-selected-bg: #EEF6FF;
 
+  /* Badge */
   --tbl-badge-bg: rgba(145, 36, 255, .12);
   --tbl-badge-color: var(--purple, #9124FF);
 }
 
-/* ---------- Base ---------- */
+/* ---------- Base (genérico) ---------- */
 .tbl {
   width: 100%;
 }
@@ -58,33 +61,10 @@
 }
 
 .tbl__row {
-  border-bottom: 1px solid var(--tbl-border);
   height: var(--tbl-row-height);
 }
 
-.tbl__row--zebra:nth-child(even) {
-  background: var(--tbl-zebra);
-}
-
-.tbl__row:hover {
-  background: var(--tbl-hover);
-}
-
-/* primeira coluna (checkbox) */
-.tbl__col--select {
-  width: 44px;
-  /* espaço pro checkbox */
-  padding-left: 12px;
-}
-
-/* ações (direita) */
-.tbl__col--actions {
-  width: 144px;
-  /* ajuste conforme teus ícones */
-  text-align: right;
-}
-
-/* ---------- Chips/Badges dentro da tabela ---------- */
+/* ---------- Chips/Badges ---------- */
 .tbl-chip {
   display: inline-flex;
   align-items: center;
@@ -130,34 +110,8 @@
   word-break: break-word;
 }
 
-/* Paginação (se usar depois) */
-.tbl-pagination {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 8px;
-  border-top: 1px solid var(--tbl-border);
-  background: #fff;
-}
-
-.tbl-page {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  border: 1px solid var(--tbl-border);
-  background: #fff;
-  color: var(--dark-charcoal, #2B2B2B);
-}
-
-.tbl-page--active {
-  background: var(--tiffany-blue, #37D6C0);
-  border-color: var(--tiffany-blue, #37D6C0);
-  color: #fff;
-}
-
 /* ---------- Persona (clamps por breakpoint) ---------- */
-/* desktop padrão (md+) */
+/* desktop (md+) */
 .tbl--persona .clamp-name {
   -webkit-line-clamp: 1;
 }
@@ -190,7 +144,9 @@
   }
 }
 
+/* ---------- Tailwind layers (overrides do átomo) ---------- */
 @layer components {
+
   /* Cabeçalho */
   .tbl-head {
     font-size: 12px;
@@ -198,7 +154,11 @@
     color: var(--independence, #555A65);
     font-weight: 500;
   }
-  .tbl-head-row { height: 40px; }
+
+  .tbl-head-row {
+    height: 40px;
+  }
+
   .tbl-head th {
     padding-left: 12px;
     padding-right: 12px;
@@ -207,48 +167,111 @@
     white-space: nowrap;
   }
 
-  /* Larguras utilitárias */
-  .tbl-col-actions { width: 132px; text-align: right; }
-}
+  /* Largura da coluna de ações (direita) */
+  .tbl-col-actions {
+    width: 132px;
+    text-align: right;
+  }
 
-@layer components {
-  /* Toolbar da tabela (igual ao protótipo) */
-  .tbl-toolbar{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:12px;
-    padding:12px 22px;                 /* ← 12/22 do Figma */
+  /* Toolbar da tabela (prototipo) */
+  .tbl-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 22px;
     background: var(--basic-f9f9f9, #F9F9F9);
-    border-radius:8px;                  /* se no protótipo tiver cantos */
-    box-sizing:border-box;              /* altura total = 64px */
-  }
-  .tbl-toolbar__search{ flex:1 1 auto; min-width:0; }
-
-  /* força altura/raio do campo de busca p/ 40px (caso o <Input> seja maior) */
-  .tbl-toolbar__search input{
-    height:40px;
-    border-radius:12px;
+    border-radius: 8px;
+    box-sizing: border-box;
   }
 
-}
+  .tbl-toolbar__search {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
 
-@layer components {
-  /* força a altura do ROW do cabeçalho (override do h-16 do átomo) */
+  .tbl-toolbar__search input {
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  /* Força alturas dos átomos */
   [data-slot="table-row"].tbl-head-row {
-    height: var(--tbl-head-height) !important; /* você já setou 40px no :root */
+    height: var(--tbl-head-height) !important;
   }
 
-  /* força a altura das células do cabeçalho (override do h-12 do átomo) */
   [data-slot="table-head"].tbl-head th {
     height: var(--tbl-head-height) !important;
-    padding-top: 0;   /* opcional: reduz respiro vertical */
+    padding-top: 0;
     padding-bottom: 0;
   }
 
-  /* opcional: se quiser que as LINHAS do corpo usem seu token (override do h-16) */
   [data-slot="table-row"].tbl-row {
-    height: var(--tbl-row-height) !important; /* 56px por padrão */
+    height: var(--tbl-row-height) !important;
   }
 }
 
+/* ==========================================================================
+   Zebra – Persona (sem alterar espaçamentos)
+   ========================================================================== */
+
+/* Resets suaves: deixam a zebra prevalecer */
+.tbl--persona table,
+.tbl--persona tbody tr {
+  background: transparent;
+}
+
+/* sem !important */
+.tbl--persona tbody td {
+  background: transparent !important;
+}
+
+/* garante zebra */
+
+/* Zebra apenas no corpo */
+.tbl--persona tbody tr:nth-child(odd) {
+  background: var(--tbl-row-odd-bg);
+}
+
+.tbl--persona tbody tr:nth-child(even) {
+  background: var(--tbl-row-even-bg);
+}
+
+/* Hover discreto */
+@media (hover: hover) {
+  .tbl--persona tbody tr:hover {
+    background: var(--tbl-row-hover-bg);
+  }
+}
+
+/* Seleção de linha (checkbox marcado) */
+.tbl--persona tbody tr:has(.check[data-state="checked"]),
+.tbl--persona tbody tr:has(.check[aria-checked="true"]) {
+  background: var(--tbl-row-selected-bg);
+}
+
+/* ==========================================================================
+   Paginação (se utilizar)
+   ========================================================================== */
+.tbl-pagination {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 8px;
+  background: #fff;
+}
+
+.tbl-page {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--dark-charcoal, #2B2B2B);
+}
+
+.tbl-page--active {
+  background: var(--tiffany-blue, #37D6C0);
+  border-color: var(--tiffany-blue, #37D6C0);
+  color: #fff;
+}

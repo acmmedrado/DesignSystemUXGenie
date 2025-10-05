@@ -1,105 +1,419 @@
-.custom-scrollbar {
-    scrollbar-width: thin;
-}
-
-.logo {
-    width: 149px;
-    height: auto;
-}
-
-.avatar {
-    border-radius: 50%;
-    overflow: hidden;
-}
-
 /* ==========================================================================
-   Topbar
+   COMPONENTS.CSS — Design System (Tema 1)
+   Unificado: Dialogs (overlay + container), Create Persona, Confirm Exit,
+   Inputs/Textareas, Checkbox, Helpers.
+   Depende de tokens globais (tokens.css): --brand-gradient, --ink-900 etc.
    ========================================================================== */
 
-.topbar {
-    position: relative;
-    /* ou fixed se quiser fixar no topo */
-    top: 0;
-    left: 0;
+/* ------------------------------- Tokens locais ---------------------------- */
+:root {
+  /* Breakpoints sem acoplar utilitários */
+  --mq-sm: 480px;
+  --mq-md: 768px;
 
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
+  /* Dialog */
+  --dlg-radius: var(--radius-xl, 12px);
+  --dlg-pad-x: clamp(16px, 4vw, 24px);
+  --dlg-pad-y: clamp(16px, 4vw, 24px);
+  --dlg-gap: 12px;
+  --dlg-maxw: 560px; /* leitura confortável */
+  --dlg-maxh: 92dvh; /* respeita barras móveis */
 
-    width: 100%;
-    /* ocupa 100% da tela */
-    margin: 0;
-    /* remove centralização */
-    max-width: none;
-    /* remove limite de largura */
+  /* Borda em degradê padrão */
+  --shell-shadow: var(--shadow-elev-10, 0 10px 15px rgba(0,0,0,.10));
 
-    padding: 16px 30px 16px 40px;
+  /* Campos */
+  --field-radius: 10px;
+  --field-px: 12px;
+  --field-py: 10px;
+  --field-border-w: 1.4px;
 
-    background-color: white;
-    border-bottom: 1px solid var(--light-silver);
-    z-index: 50;
-    /* garante que fique por cima de outros elementos */
+  /* Checkbox */
+  --checkbox-size: 18px;
 }
 
-.topbar-actions {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
+/* --------------------------- Dialog: overlay + shell ---------------------- */
+
+/* Overlay com blur suave e fallback de opacidade */
+.ds-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: color-mix(in srgb, black 20%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
-.topbar-icon-btn {
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    background-color: var(--ghost-white);
-    border-radius: 6px;
-    cursor: pointer;
+/* Container centralizado, com proteção de safe-area */
+.ds-dialog-container {
+  position: fixed;
+  inset: 0;
+  z-index: 51;
+  display: grid;
+  place-items: center;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + 16px)
+    calc(env(safe-area-inset-right, 0px) + 16px)
+    calc(env(safe-area-inset-bottom, 0px) + 16px)
+    calc(env(safe-area-inset-left, 0px) + 16px);
+  box-sizing: border-box;
 }
 
-.topbar-user {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
-
-    background-color: var(--ghost-white);
-    color: var(--independence);
-
-    border-radius: 6px;
-    padding: 8px 12px;
-    cursor: pointer;
+/* Casca com borda em degradê (reutilizável) */
+.ds-gradient-shell {
+  display: block;
+  padding: 1px; /* espessura da borda */
+  border-radius: var(--dlg-radius);
+  background: var(--brand-gradient,
+    linear-gradient(90deg,#9124ff 4.27%,#ff6682 63.34%,#f2e461 113.12%));
+  box-shadow: var(--shell-shadow);
+  max-width: min(var(--dlg-maxw), calc(100vw - 32px));
+  width: 100%;
+  box-sizing: border-box;
 }
 
-/* Tablets */
-@media (max-width: 1024px) {
-    .topbar {
-        padding: 12px 20px;
-    }
+/* Cartão interno padrão */
+.ds-card {
+  background: var(--basic-ffffff, #fff);
+  border-radius: var(--dlg-radius);
+  padding: var(--dlg-pad-y) var(--dlg-pad-x);
+  display: flex;
+  flex-direction: column;
+  gap: var(--dlg-gap);
+  box-sizing: border-box;
+  max-height: var(--dlg-maxh);
 }
 
-/* Mobile */
-@media (max-width: 768px) {
-    .topbar {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 12px;
-        padding: 12px 16px;
-    }
+/* Conteúdo rolável interno (evita “modal gigante”) */
+.modal-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
 
-    .topbar-actions {
-        flex-wrap: wrap;
-        width: 100%;
-        justify-content: flex-start;
-        gap: 8px;
-    }
+/* Variante: quando algum wrapper externo estica indevidamente */
+.ds-dialog-content--intrinsic {
+  width: auto !important;
+  max-width: none !important;
+}
 
-    .topbar-user {
-        width: 100%;
-        justify-content: space-between;
-    }
+/* Isolamento para performance sem alterar visual */
+.persona-modal { contain: layout paint; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-gradient-shell { box-shadow: none; }
+  .ds-dialog-overlay { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+/* ----------------------------- Create Persona ----------------------------- */
+/* Mantém o visual do protótipo; apenas garante responsividade e rolagem. */
+
+.persona-header {
+  text-align: left;
+  color: var(--ink-900, #1c1c1c);
+  font-weight: 600;
+  font-size: clamp(18px, 2.4vw, 22px);
+  line-height: 1.25;
+}
+
+.persona-subtitle {
+  margin-top: 4px;
+  color: var(--dark-charcoal, #323333);
+  font-size: 14px;
+  line-height: 1.4;
+  opacity: .9;
+}
+
+/* Grid dos campos — empilha no mobile e abre em 2 colunas no md */
+.persona-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .persona-form-grid.cols-2 {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+}
+
+/* Ações (Cancelar/Continuar) — responsivo */
+.persona-actions {
+  margin-top: 12px;
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+@media (max-width: 480px) {
+  .persona-actions { flex-direction: column; }
+  .persona-actions > * { width: 100%; }
+}
+
+
+/* ---------------------------- Confirm Exit Modal -------------------------- */
+/* Tema 1 (borda com gradiente) — mesmo comportamento do Create Persona. */
+
+.confirm-exit-shell {
+  display: block;
+  padding: 1px;
+  border-radius: var(--dlg-radius);
+  background: var(--brand-gradient,
+    linear-gradient(90deg,#9124ff 4.27%,#ff6682 63.34%,#f2e461 113.12%));
+  box-shadow: var(--shell-shadow);
+  max-width: min(var(--dlg-maxw), calc(100vw - 32px));
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.confirm-exit-modal {
+  width: 100%;
+  background: var(--basic-ffffff, #fff);
+  border-radius: var(--dlg-radius);
+  padding: var(--dlg-pad-y) var(--dlg-pad-x);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--dlg-gap);
+  max-height: var(--dlg-maxh);
+}
+
+.confirm-exit-illu {
+  width: 140px; height: 100px;
+  margin: 6px 0 2px;
+  opacity: .9;
+  display: grid; place-items: center;
+}
+.confirm-exit-title {
+  text-align: center;
+  color: var(--ink-900, #1c1c1c);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.25;
+}
+.confirm-exit-desc {
+  margin-top: 8px;
+  text-align: center;
+  color: var(--dark-charcoal, #323333);
+  font-size: 14px;
+  line-height: 1.4;
+  max-width: 460px;
+}
+.confirm-exit-actions {
+  margin-top: 18px;
+  display: flex; gap: 12px; width: 100%;
+  justify-content: center; flex-wrap: wrap;
+}
+.confirm-exit-btn {
+  min-width: 200px; height: 44px; justify-content: center;
+}
+@media (max-width: 480px) {
+  .confirm-exit-actions { flex-direction: column; }
+  .confirm-exit-btn { width: 100%; min-width: 0; }
+}
+
+/* ----------------------------- Inputs & Textareas ------------------------- */
+/* Estados: default, focus, invalid, disabled */
+
+.ds-input,
+.ds-textarea {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--field-radius);
+  background: var(--ghost-white, #f9f9f9);
+  color: var(--dark-charcoal, #323333);
+  outline: none;
+  font: inherit;
+  line-height: 1.3;
+  padding: var(--field-py) var(--field-px);
+  border: var(--field-border-w) solid transparent; /* evita “jump” no foco */
+  transition: color .15s ease, border-color .15s ease,
+              box-shadow .15s ease, background-color .15s ease;
+  box-sizing: border-box;
+}
+
+.ds-input::placeholder,
+.ds-textarea::placeholder {
+  color: color-mix(in srgb, var(--dark-charcoal, #323333) 55%, transparent);
+}
+
+.ds-input:focus-visible,
+.ds-textarea:focus-visible {
+  border-color: var(--color-brand-primary, #9124ff);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand-primary, #9124ff) 24%, transparent);
+}
+
+/* Erro (aria-invalid) */
+.ds-input[aria-invalid="true"],
+.ds-textarea[aria-invalid="true"] {
+  border-color: var(--destructive, #ef4444);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--destructive, #ef4444) 22%, transparent);
+}
+
+/* Disabled */
+.ds-input:disabled,
+.ds-textarea:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Textarea */
+.ds-textarea { resize: vertical; min-height: 42px; }
+
+/* Input type="file" — botão nativo */
+.ds-input[type="file"]::-webkit-file-upload-button,
+.ds-input[type="file"]::file-selector-button {
+  height: 28px; margin-right: 8px; border: 0;
+  background: transparent; color: inherit; font: inherit; cursor: pointer;
+}
+
+/* Mensagens auxiliares */
+.field-error {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--destructive, #e11d48);
+}
+.field-hint {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.2;
+  color: color-mix(in srgb, var(--dark-charcoal, #323333) 70%, white);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-input, .ds-textarea { transition: none; }
+}
+
+/* -------------------------------- Checkbox -------------------------------- */
+/* data-slot="checkbox" + data-state="checked|indeterminate" */
+
+.ds-checkbox {
+  display: inline-flex;
+  align-items: center; justify-content: center;
+  user-select: none; -webkit-user-select: none;
+  transition: background-color .15s, border-color .15s, box-shadow .15s, color .15s;
+  outline: none;
+  width: var(--checkbox-size); height: var(--checkbox-size);
+  border-radius: var(--checkbox-radius, var(--radius-md, 6px));
+  background: var(--checkbox-bg, #FFFFFF);
+  border: 1.4px solid var(--checkbox-border, var(--color-neutral-300, #D9D9D9));
+  color: inherit;
+}
+.ds-checkbox:disabled { cursor: not-allowed; opacity: .5; }
+
+.ds-checkbox[data-state="checked"],
+.ds-checkbox[data-state="indeterminate"] {
+  background: var(--checkbox-checked-bg, var(--color-brand-primary, #9124ff));
+  border-color: var(--checkbox-checked-bg, var(--color-brand-primary, #9124ff));
+  color: var(--on-primary, #FFFFFF);
+}
+.ds-checkbox:focus-visible {
+  box-shadow: var(--focus-ring, 0 0 0 3px color-mix(in srgb, var(--color-brand-primary, #9124ff) 30%, transparent));
+  border-color: var(--color-brand-primary, #9124ff);
+}
+.ds-checkbox[aria-invalid="true"] { border-color: var(--destructive, #EF4444); }
+.ds-checkbox[aria-invalid="true"]:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--destructive, #EF4444) 30%, transparent);
+}
+.ds-checkbox__indicator {
+  display: grid; place-items: center; line-height: 1; color: currentColor;
+}
+.ds-checkbox__indicator svg {
+  width: calc(var(--checkbox-size) * .75);
+  height: calc(var(--checkbox-size) * .75);
+  pointer-events: none; display: none;
+}
+.ds-checkbox[data-state="checked"] .ds-checkbox__indicator .icon-check { display: block; }
+.ds-checkbox[data-state="indeterminate"] .ds-checkbox__indicator .icon-minus { display: block; }
+
+/* --------------------------------- Helpers -------------------------------- */
+
+/* Oculta o "X" padrão do shadcn quando desejado */
+.ds-hide-dialog-x > button.absolute.right-4.top-4 { display: none !important; }
+
+/* Visually hidden compatível com qualquer stack */
+.ds-sr-only {
+  position: absolute !important;
+  width: 1px !important; height: 1px !important;
+  padding: 0 !important; margin: -1px !important;
+  overflow: hidden !important; clip: rect(0,0,0,0) !important;
+  white-space: nowrap !important; border: 0 !important;
+}
+
+
+/* --------------------------------- Persona Dialog -------------------------------- */
+
+.btnPrimary {
+  display: inline-flex;
+  height: 40px !important;
+  padding: 10px 16px 10px 12px !important;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+
+  border: none;
+  border-radius: 12px !important;
+  background: var(--Degrade, linear-gradient(90deg, #9124FF 4.27%, #FF6682 63.34%, #F2E461 113.12%)) !important;
+  color: var(--basic-ffffff, #FFF);
+  font-family: var(--font-button-family, inherit);
+  font-size: var(--font-button-size, 14px);
+  font-weight: var(--font-button-weight, 600);
+  letter-spacing: var(--font-button-letter-spacing, 0);
+  line-height: var(--font-button-lineheight, 1.15);
+
+  transition: transform .06s ease, filter .15s ease, opacity .15s ease;
+}
+.btnPrimary:hover { filter: brightness(0.98); }
+.btnPrimary:active { transform: translateY(1px); }
+.btnPrimary:disabled,
+.btnPrimary[aria-disabled="true"] {
+  opacity: .5;
+  cursor: not-allowed;
+}
+ 
+.btnTertiary {
+  display: inline-flex;
+  height: 40px !important;
+  padding: 10px 16px !important;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+
+  border: none;
+  border-radius: 12px !important;
+  background: var(--basic-f9f9f9, #F9F9F9) !important;
+  color: var(--dark-charcoal, #2A2A2A);
+  font-family: var(--font-button-family, inherit);
+  font-size: var(--font-button-size, 14px);
+  font-weight: var(--font-button-weight, 600);
+  line-height: var(--font-button-lineheight, 1.15);
+
+  transition: filter .15s ease, opacity .15s ease;
+}
+.btnTertiary:hover { filter: brightness(0.98); }
+
+.btnBackRound {
+  display: grid;
+  place-items: center;
+  width: 40px !important;
+  height: 40px !important;
+  padding: 0 !important;
+
+  border: none;
+  border-radius: 80px !important;
+  background: var(--basic-f9f9f9, #F9F9F9) !important;
+
+  transition: filter .15s ease;
+}
+.btnBackRound:hover { filter: brightness(0.98); }
+
+.btnPrimary:focus-visible,
+.btnTertiary:focus-visible,
+.btnBackRound:focus-visible {
+  outline: 2px solid var(--brand-primary, #9124FF);
+  outline-offset: 2px;
 }

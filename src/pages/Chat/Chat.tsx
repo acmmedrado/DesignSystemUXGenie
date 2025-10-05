@@ -12,7 +12,7 @@ import { httpClient } from "@/services/httpClient";
 import { isAxiosError } from "axios";
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import type { PersonaResponse } from "@/design-system/components/CreatePersonaMultiStepDialog";
+import type { PersonaResponse } from "@/design-system/components/CreatePersonaStepDialog";
 
 type Interaction = {
   id?: string;

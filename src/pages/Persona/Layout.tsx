@@ -1,7 +1,8 @@
 import { SideMenu } from "@/design-system/atoms/sideMenu";
+import { BottomMenu } from "@/design-system/atoms/bottomMenu";
 import { TopBar } from "@/design-system/atoms/topBar";
 import { Button } from "@/design-system/atoms/button";
-import { FolderAdd, Magicpen } from "iconsax-reactjs";
+import IcoMagicpen from "@/design-system/icons/IcoMagicpen";
 import { type ReactNode } from "react";
 import { useNavigate } from "react-router";
 
@@ -12,33 +13,82 @@ type LayoutProps = {
 
 export function Layout({ children, personaId }: LayoutProps) {
   const navigate = useNavigate();
+
   return (
-    <div className="grid grid-rows-[auto_1fr] h-screen bg-[var(--ghost-white)]">
-      <header>
+    <div
+      className="
+        grid grid-rows-[auto_minmax(0,1fr)]
+        h-dvh
+        bg-[var(--ghost-white)]
+        overflow-x-hidden
+      "
+    >
+      {/* TopBar fixa */}
+      <header className="sticky top-0 z-40">
         <TopBar />
       </header>
+
+      {/* Conteúdo principal */}
       <div className="flex flex-row overflow-hidden">
-        <nav className="flex-shrink-0 flex items-center !py-6">
+        {/* SideMenu apenas no desktop */}
+        <nav className="hidden lg:flex flex-shrink-0 items-center !py-6">
           <SideMenu />
         </nav>
-        <div className="flex flex-col gap-2 mr-4 mt-4 overflow-hidden">
-          <div className="flex flex-row gap-3 items-center justify-end">
-            <Button variant={"bg-blue-with-border"}>
-              Salvar estudo
-              <FolderAdd color="white" className="!size-5" />
-            </Button>
-            <Button
-              variant={"bg-gradient-light-rounded"}
-              onClick={() => navigate(`/persona/chat/${personaId}`)}
-            >
-              Entrevistar Persona
-              <Magicpen color="white" className="!size-5" />
-            </Button>
 
-            <Button variant={"bg-white-with-border"}>Aplicar estudo</Button>
+        {/* Área central responsiva */}
+        <div
+          className="
+            flex flex-col flex-1
+            overflow-hidden
+            px-4 sm:px-6 lg:px-8
+            pt-4 sm:pt-6 lg:pt-8
+            pb-24 md:pb-20 lg:pb-16
+            gap-4
+            min-w-0
+          "
+        >
+          {/* === BARRA DE BOTÕES === */}
+          <div
+            className="
+              flex flex-wrap
+              justify-end sm:justify-between md:justify-end
+              gap-3
+              sticky top-0 z-20
+              bg-[var(--ghost-white)]
+              py-2
+            "
+          >
+            <div className="flex flex-wrap gap-3 justify-end w-full sm:w-auto">
+              <button
+                type="button"
+                className="btn btn--square btn--degrade btn--icon-right"
+                onClick={() => navigate(`/persona/chat/${personaId}`)}
+              >
+                <span className="btn__label">Entrevistar Persona</span>
+                <span className="btn__icon">
+                  <IcoMagicpen size={20} color="currentColor" />
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className="btn btn--square btn--degrade btn--outline"
+              >
+                <span className="btn__label">Aplicar estudo</span>
+              </button>
+            </div>
           </div>
-          <main className="flex-1 overflow-auto p-4">{children}</main>
+
+          {/* === CONTEÚDO INTERNO === */}
+          <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-y-contain w-full grid">
+            {children}
+          </main>
         </div>
+      </div>
+
+      {/* BottomMenu no mobile */}
+      <div className="lg:hidden">
+        <BottomMenu />
       </div>
     </div>
   );

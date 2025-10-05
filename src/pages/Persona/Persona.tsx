@@ -28,7 +28,6 @@ export function Persona() {
   } = useQuery({
     queryKey: ["persona", personaId],
     queryFn: () => fetchPersonaById(personaId!),
-
     enabled: !!personaId,
   });
 
@@ -42,72 +41,127 @@ export function Persona() {
 
   return (
     <Layout personaId={persona?.id}>
-      <div className="flex flex-row gap-6">
-        <div className="flex flex-col flex-1 gap-[22px] min-w-[720px]">
-          <div className="flex flex-row items-center gap-[42px] mb-[10px]">
-            <img
-              src={PersonaImage}
-              className="size-[215px]"
-              alt="Ilustração da Persona"
-            />
-            <div className="flex flex-col gap-3">
-              <Badge className="bg-[var(--tiffany-blue)] w-fit">
-                {persona.rank}
-              </Badge>
-              <div className="flex flex-col">
-                <span className="typo-h4 text-[var(--dark-charcoal)]">
-                  {persona.name}
+      <div className="w-full overflow-x-hidden">
+        <div
+          className="
+            grid gap-6
+            grid-cols-1
+            md:grid-cols-2
+            lg:grid-cols-3
+          "
+        >
+          <div className="flex flex-col gap-[22px] min-w-0">
+            {/* Coluna 1 */}
+            <div
+              className="
+                flex flex-col xl:flex-row
+                items-center xl:items-start
+                gap-6 xl:gap-[42px]
+                mb-[10px]
+                w-full
+                max-w-full
+              "
+            >
+
+              <div
+                className="
+                  flex flex-col gap-3
+                  text-center xl:text-left
+                  w-full
+                  min-w-0
+                  max-w-[640px]
+                "
+              >
+                <Badge className="bg-[var(--tiffany-blue)] w-fit mx-auto xl:mx-0">
+                  {persona.rank}
+                </Badge>
+
+                <div className="flex flex-col">
+                  <span className="typo-h4 text-[var(--dark-charcoal)]">
+                    {persona.name}
+                  </span>
+                  <span className="typo-body-1 text-[var(--dark-charcoal)]">
+                    {persona.type}
+                  </span>
+                </div>
+
+                <div
+                  className="
+                    h-[2px]
+                    w-[180px] sm:w-[220px] lg:w-[253px]
+                    mx-auto xl:mx-0
+                    bg-[linear-gradient(90deg,_#9124FF_4.27%,_#FF6682_63.34%,_#F2E461_113.12%)]
+                  "
+                />
+
+                <span
+                  className="
+                    typo-body-2 text-[var(--dark-charcoal)]
+                    max-w-full xl:max-w-[480px]
+                    leading-snug
+                    break-words
+                  "
+                >
+                  {persona.info}
                 </span>
-                <span className="typo-body-1 text-[var(--dark-charcoal)]">
-                  {persona.type}
-                </span>
+
+                <Badge
+                  className="
+                    bg-white
+                    typo-label text-[var(--dark-charcoal)]
+                    !lowercase w-fit
+                    mx-auto xl:mx-0
+                  "
+                >
+                  {persona.quote}
+                </Badge>
               </div>
-              <div className="w-[253px] h-[2px] bg-[linear-gradient(90deg,_#9124FF_4.27%,_#FF6682_63.34%,_#F2E461_113.12%)]" />
-              <span className="typo-body-2 w-[482px] text-[var(--dark-charcoal)]">
-                {persona.info}
-              </span>
-              <Badge className="bg-white typo-label text-[var(--dark-charcoal)] !lowercase w-fit">
-                {persona.quote}
-              </Badge>
+            </div>
+
+            {/* Cartões informativos abaixo */}
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-[18px]">
+              <PersonaInfoCard
+                title="Comportamento Principal"
+                text={persona.mainBehavior}
+              />
+              <PersonaInfoCard
+                title="Motivação Principal"
+                text={persona.mainMotivation}
+              />
+              <PersonaInfoCard
+                title="Principal Dor ou Frustração"
+                text={persona.mainPainPoint}
+              />
+              <PersonaInfoCard
+                title="Objetivo Principal da Experiência"
+                text={persona.mainObjective}
+              />
+              <PersonaInfoCard
+                title="Barreiras Cognitivas ou Atencionais"
+                text={persona.cognitiveBarriers}
+              />
             </div>
           </div>
 
-          <PersonaInfoCard
-            title="Comportamento Principal"
-            text={persona.mainBehavior}
-          />
-          <PersonaInfoCard
-            title="Motivação Principal"
-            text={persona.mainMotivation}
-          />
-          <PersonaInfoCard
-            title="Principal Dor ou Frustração"
-            text={persona.mainPainPoint}
-          />
-          <PersonaInfoCard
-            title="Objetivo Principal da Experiência"
-            text={persona.mainObjective}
-          />
-          <PersonaInfoCard
-            title="Barreiras Cognitivas ou Atencionais"
-            text={persona.cognitiveBarriers}
-          />
-        </div>
-        <div className="flex flex-col w-[600px] rounded-[8px] gap-[22px] flex-shrink-0">
-          <div className="w-full h-[calc(100%-18px)] flex-col gap-6 bg-white rounded-[8px] flex items-center justify-center pt-[22px] px-[22px]">
-            <span className="typo-h6 text-[var(--dark-charcoal)]">
-              Tendência comportamental
-            </span>
-            <ComportamentalTendencyChart data={persona.radarChart} />
-          </div>
-          <div className="w-full h-full bg-transparent rounded-[8px] flex flex-col gap-6">
-            <div className="flex flex-col gap-6 items-start size-full bg-white rounded-[8px] p-[22px]">
+          {/* Coluna 2 */}
+          <div className="flex flex-col gap-[22px] min-w-0">
+            <div className="w-full bg-white rounded-[8px] flex flex-col items-center pt-[22px] px-[22px]">
+              <span className="typo-h6 text-[var(--dark-charcoal)]">
+                Tendência comportamental
+              </span>
+              <ComportamentalTendencyChart data={persona.radarChart} />
+            </div>
+
+            <div className="flex flex-col gap-6 bg-white rounded-[8px] p-[22px]">
               <span className="typo-h6 text-[var(--dark-charcoal)]">
                 Hashtags
               </span>
-              <div className="flex flex-row flex-wrap gap-[9px]">
-                {persona.hashtags?.map((tag, index) => (
-                  <Badge key={index} className="bg-[var(--tiffany-blue)]">
+              <div className="flex flex-wrap gap-[9px]">
+                {persona.hashtags?.map((tag, idx) => (
+                  <Badge
+                    key={idx}
+                    className="bg-[var(--tiffany-blue)] flex items-center gap-1"
+                  >
                     {tag}
                     <CloseSquare color="white" className="!size-4" />
                   </Badge>
@@ -115,115 +169,123 @@ export function Persona() {
               </div>
             </div>
 
-            <div className="flex flex-col bg-white p-[22px] items-start gap-3 rounded-[8px]">
+            <div className="bg-white rounded-[8px] p-[22px] flex flex-col gap-3">
               <span className="typo-h6 text-[var(--dark-charcoal)]">
                 {persona.rank}
               </span>
-              <span className="typo-body-2 text-[var(--dark-charcoal)] rounded-[8px]">
+              <span className="typo-body-2 text-[var(--dark-charcoal)]">
                 {persona.rankDescription}
               </span>
             </div>
 
-            <div className="flex flex-col bg-white p-[22px] items-start gap-3 rounded-[8px]">
+            <div className="bg-white rounded-[8px] p-[22px] flex flex-col gap-3">
               <span className="typo-h6 text-[var(--dark-charcoal)]">
                 Linguagem Preferida e Tom de Comunicação
               </span>
-              <span className="typo-body-2 text-[var(--dark-charcoal)] rounded-[8px]">
+              <span className="typo-body-2 text-[var(--dark-charcoal)]">
                 {persona.preferredLanguageTone}
               </span>
             </div>
           </div>
-        </div>
-        <div className="flex flex-col w-[600px] rounded-[8px] gap-[22px] flex-shrink-0">
-          <div className="flex flex-col items-start w-full h-auto bg-white rounded-[8px] p-[22px] gap-6">
-            <span className="typo-h6 text-[var(--dark-charcoal)]">
-              Localização
-            </span>
-            <div className="flex flex-col">
-              <span className="typo-city text-[var(--outer-space)]">
-                {persona.location.cidade}
+
+          {/* Coluna 3 */}
+          <div className="flex flex-col gap-[22px] min-w-0">
+            <div className="bg-white rounded-[8px] p-[22px] flex flex-col gap-6">
+              <span className="typo-h6 text-[var(--dark-charcoal)]">
+                Localização
               </span>
-              <span className="typo-roboto-label text-[var(--sonic-silver)]">
-                {persona.location.habitantes}
-              </span>
-            </div>
-            <span className="typo-roboto-label text-[var(--sonic-silver)]">
-              {persona.location.regiao}
-            </span>
-            <div className="flex flex-col gap-3">
-              <span className="typo-subtitle-1 text-[var(--dark-charcoal)]">
-                Conectividade
-              </span>
-              <span className="typo-roboto-label text-[var(--sonic-silver)]">
-                {persona.location.conectividade}
-              </span>
-            </div>
-            <div className="flex flex-col gap-3">
-              <span className="typo-subtitle-1 text-[var(--dark-charcoal)]">
-                Comportamento de Consumo
-              </span>
-              <span className="typo-roboto-label text-[var(--sonic-silver)]">
-                {persona.location.comportamento_consumo}
-              </span>
-            </div>
-            <div className="flex flex-col gap-3">
-              <span className="typo-subtitle-1 text-[var(--dark-charcoal)]">
-                Influências Locais
-              </span>
-              <span className="typo-roboto-label text-[var(--sonic-silver)]">
-                {persona.location.influencias_locais}
-              </span>
-            </div>
-          </div>
-          <div className="flex flex-col w-full h-full bg-white rounded-[8px] p-[22px] justify-between">
-            <div className="flex flex-row items-center justify-between w-full">
-              <span className="typo-h6 text-[var(--dark-charcoal)] w-[164px]">
-                Compatibilidade com o projeto
-              </span>
-              <div className="flex flex-row gap-3 items-center">
-                <span className="typo-roboto-label text-[var(--sonic-silver)] w-[106px]">
-                  Alinhamento com proposta de valor
+
+              <div className="flex flex-col">
+                <span className="typo-city text-[var(--outer-space)]">
+                  {persona.location.cidade}
                 </span>
-                <span className="project-compatibility-percentage text-[var(--outer-space)]">
-                  {persona.projectCompatibility.alinhamento_proposta_valor}%
+                <span className="typo-roboto-label text-[var(--sonic-silver)]">
+                  {persona.location.habitantes}
+                </span>
+              </div>
+
+              <span className="typo-roboto-label text-[var(--sonic-silver)]">
+                {persona.location.regiao}
+              </span>
+
+              <div className="flex flex-col gap-3">
+                <span className="typo-subtitle-1 text-[var(--dark-charcoal)]">
+                  Conectividade
+                </span>
+                <span className="typo-roboto-label text-[var(--sonic-silver)]">
+                  {persona.location.conectividade}
+                </span>
+              </div>
+
+              <div className="flex flex-col gap-3">
+                <span className="typo-subtitle-1 text-[var(--dark-charcoal)]">
+                  Comportamento de Consumo
+                </span>
+                <span className="typo-roboto-label text-[var(--sonic-silver)]">
+                  {persona.location.comportamento_consumo}
+                </span>
+              </div>
+
+              <div className="flex flex-col gap-3">
+                <span className="typo-subtitle-1 text-[var(--dark-charcoal)]">
+                  Influências Locais
+                </span>
+                <span className="typo-roboto-label text-[var(--sonic-silver)]">
+                  {persona.location.influencias_locais}
                 </span>
               </div>
             </div>
 
-            <div className="flex flex-col gap-6">
-              <PersonaAtribbutesCard
-                atribbuteName="Maturidade digital"
-                progressLevel={
-                  (persona.projectCompatibility.maturidade_digital / 5) * 100
-                }
-              />
-              <PersonaAtribbutesCard
-                atribbuteName="Agilidade no Uso"
-                progressLevel={
-                  (persona.projectCompatibility.agilidade_no_uso / 5) * 100
-                }
-              />
-              <PersonaAtribbutesCard
-                atribbuteName="Nível de Fricção Aceitável"
-                progressLevel={
-                  (persona.projectCompatibility.nivel_friccao_aceitavel / 5) *
-                  100
-                }
-              />
-              <PersonaAtribbutesCard
-                atribbuteName="Nível de Fricção Aceitável"
-                progressLevel={
-                  (persona.projectCompatibility.nivel_friccao_nao_aceitavel /
-                    5) *
-                  100
-                }
-              />
-              <PersonaAtribbutesCard
-                atribbuteName="Conexão com Marca"
-                progressLevel={
-                  (persona.projectCompatibility.conexao_com_marca / 5) * 100
-                }
-              />
+            <div className="bg-white rounded-[8px] p-[22px] flex flex-col gap-6">
+              <div className="flex justify-between items-center w-full">
+                <span className="typo-h6 text-[var(--dark-charcoal)] w-[164px]">
+                  Compatibilidade com o projeto
+                </span>
+                <div className="flex gap-3 items-center">
+                  <span className="typo-roboto-label text-[var(--sonic-silver)] w-[106px]">
+                    Alinhamento com proposta de valor
+                  </span>
+                  <span className="project-compatibility-percentage text-[var(--outer-space)]">
+                    {persona.projectCompatibility.alinhamento_proposta_valor}%
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-6">
+                <PersonaAtribbutesCard
+                  atribbuteName="Maturidade digital"
+                  progressLevel={
+                    (persona.projectCompatibility.maturidade_digital / 5) * 100
+                  }
+                />
+                <PersonaAtribbutesCard
+                  atribbuteName="Agilidade no Uso"
+                  progressLevel={
+                    (persona.projectCompatibility.agilidade_no_uso / 5) * 100
+                  }
+                />
+                <PersonaAtribbutesCard
+                  atribbuteName="Nível de Fricção Aceitável"
+                  progressLevel={
+                    (persona.projectCompatibility.nivel_friccao_aceitavel / 5) *
+                    100
+                  }
+                />
+                <PersonaAtribbutesCard
+                  atribbuteName="Nível de Fricção Não Aceitável"
+                  progressLevel={
+                    (persona.projectCompatibility.nivel_friccao_nao_aceitavel /
+                      5) *
+                    100
+                  }
+                />
+                <PersonaAtribbutesCard
+                  atribbuteName="Conexão com Marca"
+                  progressLevel={
+                    (persona.projectCompatibility.conexao_com_marca / 5) * 100
+                  }
+                />
+              </div>
             </div>
           </div>
         </div>

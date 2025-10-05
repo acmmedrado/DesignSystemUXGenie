@@ -16,15 +16,16 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
 
 function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
-    <thead
-      data-slot="table-header"
-      className={cn(
-        "sticky top-0 z-10 bg-[var(--ghost-white,#F9F9F9)]",
-        "[&>tr>th]:border-b [&>tr>th]:border-[var(--platinum,#E7E7E7)]",
-        className
-      )}
-      {...props}
-    />
+   <thead
+  data-slot="table-header"
+  className={cn(
+    "sticky top-0 z-10 bg-[var(--ghost-white,#F9F9F9)]",
+    "[&>tr>th]:border-b-0",               // ← zera a borda inferior
+    className
+  )}
+  {...props}
+/>
+
   );
 }
 

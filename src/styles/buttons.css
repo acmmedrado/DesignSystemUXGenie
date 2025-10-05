@@ -1,329 +1,296 @@
 /* ==========================================================================
-   Botões – Design System (revisado)
+   Botões – Design System (versão final revisada)
    ========================================================================== */
 
 /* ---------- Tokens locais (apontando para os globais) ---------- */
 :root {
-    /* Tipografia (usa tokens globais se existirem; senão Poppins) */
-    --font-button-family: var(--font-poppins, "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto);
-    --font-button-size: 14px;
-    --font-button-weight: 500;
-    --font-button-letter-spacing: 0.175px;
-    --font-button-lineheight: 1.15;
-    /* evita cortar ç/acentos em Safari */
+  /* Tipografia */
+  --font-button-family: var(--font-poppins, "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto);
+  --font-button-size: 14px;
+  --font-button-weight: 500;
+  --font-button-letter-spacing: 0.175px;
+  --font-button-lineheight: 1.15;
 
-    /* Map para os botões */
-    --btn-font-family: var(--font-button-family);
-    --btn-font-size: var(--font-button-size);
-    --btn-font-weight: var(--font-button-weight);
-    --btn-letter-spacing: var(--font-button-letter-spacing);
-    --btn-line-height: var(--font-button-lineheight);
+  /* Map de tokens */
+  --btn-font-family: var(--font-button-family);
+  --btn-font-size: var(--font-button-size);
+  --btn-font-weight: var(--font-button-weight);
+  --btn-letter-spacing: var(--font-button-letter-spacing);
+  --btn-line-height: var(--font-button-lineheight);
 
-    /* Dimensões */
-    --btn-height: 40px; /* altura mínima */
-    --btn-gap: var(--btn-gap, 8px); /* herda dos tokens globais se existirem */
+  /* Dimensões */
+  --btn-height: 40px;
+  --btn-gap: 8px;
 
-    --btn-radius-round: var(--btn-radius-pill, 80px);
-    --btn-radius-square: var(--btn-radius-rounded, 12px);
+  --btn-radius-round: var(--btn-radius-pill, 80px);
+  --btn-radius-square: var(--btn-radius-rounded, 12px);
 
-    /* Espaçamentos por formato */
-    --btn-pad-round-y: 16px;
-    --btn-pad-round-x: 24px;
-    --btn-pad-square-y: 10px;
-    --btn-pad-square-x: 12px;
+  /* Padding */
+  --btn-pad-round-y: 16px;
+  --btn-pad-round-x: 24px;
+  --btn-pad-square-y: 10px;
+  --btn-pad-square-x: 12px;
 
-    /* Micro fix para descendentes (ç, ğ, etc.) */
-    --btn-descender-fix: 1px;
+  /* Micro ajuste */
+  --btn-descender-fix: 1px;
 
-    /* Sombras */
-    --btn-shadow-hover: var(--shadow-elev-10, 0 10px 15px 0 rgba(0, 0, 0, .10));
-    --btn-shadow-none: none;
+  /* Sombras */
+  --btn-shadow-hover: var(--shadow-elev-10, 0 10px 15px 0 rgba(0, 0, 0, .10));
+  --btn-shadow-none: none;
 
-    /* Paleta (fallback para seus tokens existentes) */
-    --btn-grad: var(--brand-gradient, linear-gradient(90deg, #9124FF 4.27%, #FF6682 63.34%, #F2E461 113.12%));
-    --btn-grad-key: var(--color-brand-primary, #9124FF); /* para borda no hover/outline */
+  /* Paleta */
+  --btn-grad: var(--brand-gradient, linear-gradient(90deg, #9124FF 4.27%, #FF6682 63.34%, #F2E461 113.12%));
+  --btn-grad-key: var(--color-brand-primary, #9124FF);
 
-    --btn-teal: var(--tiffany-blue, #00B6C3);
-    --btn-teal-border: var(--dark-charcoal, #323333); /* apenas fallback para disabled anterior */
-    --btn-teal-border-disabled: var(--verdigris, #52B1BB);
+  --btn-teal: var(--tiffany-blue, #00B6C3);
+  --btn-teal-border: var(--dark-charcoal, #323333);
+  --btn-teal-border-disabled: var(--verdigris, #52B1BB);
 
-    --btn-white: var(--color-neutral-50, #F9F9F9);
-    --btn-black: var(--color-neutral-900, #111);
+  --btn-white: var(--color-neutral-50, #F9F9F9);
+  --btn-black: var(--color-neutral-900, #111);
 
-    --btn-text-on-fill: #FFF;
-    --btn-text-muted: var(--color-neutral-700, #8A8A8A);
-    --btn-disabled-bg: var(--color-neutral-300, #D9D9D9);
-    --btn-disabled-text: var(--color-neutral-50, #EEE);
+  --btn-text-on-fill: #FFF;
+  --btn-text-muted: var(--color-neutral-700, #8A8A8A);
+  --btn-disabled-bg: var(--color-neutral-300, #D9D9D9);
+  --btn-disabled-text: var(--color-neutral-50, #EEE);
 
-    /* Spinner */
-    --btn-spinner-size: 18px;
-    --btn-spinner-thickness: 2px;
+  /* Spinner */
+  --btn-spinner-size: 18px;
+  --btn-spinner-thickness: 2px;
 }
 
 /* ---------- Base ---------- */
 .btn {
-    box-sizing: border-box;
-    display: inline-flex;
-    min-height: var(--btn-height); /* evita “achatar” a linha */
-    align-items: center;
-    justify-content: center;
-    gap: var(--btn-gap);
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--btn-height);
+  gap: var(--btn-gap);
 
-    font-family: var(--btn-font-family);
-    font-weight: var(--btn-font-weight);
-    font-size: var(--btn-font-size);
-    letter-spacing: var(--btn-letter-spacing);
-    line-height: var(--btn-line-height);
+  font-family: var(--btn-font-family);
+  font-weight: var(--btn-font-weight);
+  font-size: var(--btn-font-size);
+  letter-spacing: var(--btn-letter-spacing);
+  line-height: var(--btn-line-height);
 
-    white-space: nowrap;
-    user-select: none;
-    position: relative;
-    text-decoration: none;
-    border: 0;
-    outline: 0;
-    cursor: pointer;
-    overflow: visible; /* garante que glifos não sejam clipados */
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
+  white-space: nowrap;
+  user-select: none;
+  position: relative;
+  text-decoration: none;
+  border: 0;
+  outline: 0;
+  cursor: pointer;
+  overflow: visible;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 
-    transition: filter .18s ease, box-shadow .18s ease, transform .02s ease,
-        background-color .18s ease, color .18s ease, border-color .18s ease;
+  transition: filter .18s ease, box-shadow .18s ease, transform .02s ease,
+    background-color .18s ease, color .18s ease, border-color .18s ease;
 }
 
-/* Formatos globais */
+/* ---------- Formatos ---------- */
 .btn--round {
-    padding: calc(var(--btn-pad-round-y) + var(--btn-descender-fix)) var(--btn-pad-round-x);
-    border-radius: var(--btn-radius-round);
+  padding: calc(var(--btn-pad-round-y) + var(--btn-descender-fix)) var(--btn-pad-round-x);
+  border-radius: var(--btn-radius-round);
 }
 
 .btn--square {
-    padding: calc(var(--btn-pad-square-y) + var(--btn-descender-fix)) var(--btn-pad-square-x);
-    border-radius: var(--btn-radius-square);
+  padding: calc(var(--btn-pad-square-y) + var(--btn-descender-fix)) var(--btn-pad-square-x);
+  border-radius: var(--btn-radius-square);
 }
 
-.btn--md { /* 40px padrão */
-    padding: calc(10px + var(--btn-descender-fix)) 16px;
-    min-height: var(--btn-height);
-}
+.btn--md { padding: calc(10px + var(--btn-descender-fix)) 16px; min-height: var(--btn-height); }
+.btn--sm { padding: calc(8px + var(--btn-descender-fix)) 14px; min-height: 32px; }
+.btn--lg { padding: calc(12px + var(--btn-descender-fix)) 20px; min-height: 48px; }
 
-.btn--sm { /* exemplo menor */
-    padding: calc(8px + var(--btn-descender-fix)) 14px;
-    min-height: 32px;
-}
-
-.btn--lg { /* exemplo maior */
-    padding: calc(12px + var(--btn-descender-fix)) 20px;
-    min-height: 48px;
-}
-
-/* Ajuste de ícone-only para garantir 40x40 */
+/* Ícone-only */
 .btn--icon-only {
-    width: var(--btn-height);
-    height: var(--btn-height);
-    padding: 0;
-    border-radius: var(--btn-radius-round);
-    display: inline-grid;
-    place-items: center;
+  width: var(--btn-height);
+  height: var(--btn-height);
+  padding: 0;
+  border-radius: var(--btn-radius-round);
+  display: inline-grid;
+  place-items: center;
 }
 
-/* Ícones */
+/* ---------- Ícones ---------- */
 .btn__icon {
-    width: 20px;
-    height: 20px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  transition: stroke 0.25s ease, color 0.25s ease;
 }
 
-.btn--icon-left .btn__icon {
-    order: 0;
-    margin-right: var(--btn-gap);
+.btn--icon-left .btn__icon { order: 0; margin-right: var(--btn-gap); }
+.btn--icon-right .btn__icon { order: 1; margin-left: var(--btn-gap); }
+.btn--icon-only { padding-left: 12px; padding-right: 12px; }
+
+.btn__icon svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor; /* segue sempre a cor do texto */
+  stroke-width: 1.5;
+  fill: none; /* sem preenchimento — remove a "borda" */
+  transition: stroke 0.25s ease;
 }
 
-.btn--icon-right .btn__icon {
-    order: 1;
-    margin-left: var(--btn-gap);
-}
+/* ==========================================================
+   VARIAÇÕES DE COR – Degradê revisadas
+   ========================================================== */
 
-.btn--icon-only {
-    padding-left: 12px;
-    padding-right: 12px;
-}
-
-/* ---------- Variações de cor ---------- */
-
-/* Degradê (Primary Default) */
+/* ---------- Degradê preenchido ---------- */
 .btn--degrade {
-    background: var(--btn-grad);
-    color: var(--btn-text-on-fill);
+  background: var(--btn-grad);
+  color: var(--btn-text-on-fill);
+  border: 1px solid var(--ghost-white);
 }
 
+/* Hover → branco + borda e texto/ícone roxos */
 .btn--degrade:hover:not(:disabled):not([aria-disabled="true"]):not(.is-loading) {
-    background: #FFF;
-    border: 1px solid var(--btn-grad-key);
-    box-shadow: var(--btn-shadow-hover);
-    color: var(--btn-grad-key);
+  background: #fff;
+  border: 1px solid var(--btn-grad-key);
+  box-shadow: var(--btn-shadow-hover);
+  color: var(--btn-grad-key);
 }
 
-.btn--degrade:active:not(:disabled):not([aria-disabled="true"]):not(.is-loading) {
-    filter: brightness(.96);
-    box-shadow: var(--btn-shadow-none);
-    transform: translateY(1px);
-}
-
-/* Degradê – Outline (para “primary icon right”) */
+/* ---------- Degradê Outline ---------- */
 .btn--degrade.btn--outline {
-    background: #FFF;
-    border: 1px solid var(--btn-grad-key);
-    color: var(--btn-grad-key);
+  background: #fff;
+  border: 1px solid var(--btn-grad-key);
+  color: var(--btn-grad-key);
 }
 
 .btn--degrade.btn--outline:hover:not(:disabled):not([aria-disabled="true"]):not(.is-loading) {
-    box-shadow: var(--btn-shadow-hover);
+  background: var(--btn-grad);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: var(--btn-shadow-hover);
 }
 
-.btn--degrade.btn--outline:active:not(:disabled):not([aria-disabled="true"]):not(.is-loading) {
-    transform: translateY(1px);
-}
-
-/* Teal – override pedido (usa tokens do :root global) */
+/* ---------- Outras variações existentes ---------- */
 .btn--teal {
-    display: flex;
-    align-items: center;
-    gap: var(--btn-gap); /* 8px */
-    background: var(--color-brand-secondary, var(--verdigris, #52B1BB));
-    color: var(--btn-text-on-fill, #FFF);
+  display: flex;
+  align-items: center;
+  gap: var(--btn-gap);
+  border-radius: var(--radius-sm, 4px);
+  background: var(--color-brand-secondary, var(--verdigris, #52B1BB));
+  color: var(--btn-text-on-fill, #FFF);
 }
-
-/* padding somente quando não for icon-only */
-.btn--teal:not(.btn--icon-only) {
-    padding: var(--btn-gap); /* 8px */
-}
-
+.btn--teal:not(.btn--icon-only) { padding: var(--btn-gap); }
 .btn--teal:hover:not(:disabled):not([aria-disabled="true"]):not(.is-loading) {
-    box-shadow: var(--btn-shadow-hover);
-    filter: brightness(.98);
+  box-shadow: var(--btn-shadow-hover);
+  filter: brightness(.98);
 }
-
 .btn--teal:active:not(:disabled):not([aria-disabled="true"]):not(.is-loading) {
-    filter: brightness(.95);
-    box-shadow: var(--btn-shadow-none);
-    transform: translateY(1px);
+  filter: brightness(.95);
+  box-shadow: var(--btn-shadow-none);
+  transform: translateY(1px);
 }
 
-/* Branco (#F9F9F9) */
+/* Branco */
 .btn--white {
-    background: var(--btn-white);
-    color: var(--btn-teal, #00B6C3);
-    border: 1px solid var(--btn-white);
+  background: var(--btn-white);
+  color: var(--btn-teal, #00B6C3);
+  border: 1px solid var(--btn-white);
 }
-
 .btn--white:hover:not(:disabled):not([aria-disabled="true"]):not(.is-loading) {
-    box-shadow: var(--btn-shadow-hover);
+  box-shadow: var(--btn-shadow-hover);
 }
-
 .btn--white:active:not(:disabled):not([aria-disabled="true"]):not(.is-loading) {
-    transform: translateY(1px);
-    box-shadow: var(--btn-shadow-none);
+  transform: translateY(1px);
+  box-shadow: var(--btn-shadow-none);
 }
 
-/* ---------- Estados globais ---------- */
+/* ==========================================================
+   ESTADOS GLOBAIS
+   ========================================================== */
 
-/* Disabled */
 .btn:disabled,
 .btn[aria-disabled="true"],
 .btn.is-disabled {
-    cursor: not-allowed;
-    pointer-events: none;
-    color: var(--btn-disabled-text);
+  cursor: not-allowed;
+  pointer-events: none;
+  color: var(--btn-disabled-text);
 }
 
-/* Disabled por variação */
 .btn--degrade:disabled,
 .btn--degrade[aria-disabled="true"],
 .btn--degrade.is-disabled {
-    background: var(--btn-disabled-bg);
+  background: var(--btn-disabled-bg);
 }
 
 .btn--degrade.btn--outline:disabled,
 .btn--degrade.btn--outline[aria-disabled="true"],
 .btn--degrade.btn--outline.is-disabled {
-    background: var(--btn-white);
-    border-color: var(--btn-white);
-    color: var(--btn-text-muted);
+  background: var(--btn-white);
+  border-color: var(--btn-white);
+  color: var(--btn-text-muted);
 }
 
 .btn--teal:disabled,
 .btn--teal[aria-disabled="true"],
 .btn--teal.is-disabled {
-    background: var(--btn-teal-border);
-    border-color: var(--btn-teal-border-disabled);
+  background: var(--btn-teal-border);
+  border-color: var(--btn-teal-border-disabled);
 }
 
 .btn--white:disabled,
 .btn--white[aria-disabled="true"],
 .btn--white.is-disabled {
-    background: var(--btn-white);
-    border-color: var(--btn-white);
-    color: var(--btn-text-muted);
+  background: var(--btn-white);
+  border-color: var(--btn-white);
+  color: var(--btn-text-muted);
 }
 
 /* Loading */
 .btn.is-loading,
 .btn[aria-busy="true"] {
-    pointer-events: none;
-    opacity: 0.96;
+  pointer-events: none;
+  opacity: 0.96;
 }
-
-.btn.is-loading .btn__label { opacity: 0; } /* esconde o texto mantendo largura */
-.btn.is-loading .btn__icon { opacity: 0; }  /* esconde ícone, se houver */
-
-/* Spinner padrão (aparece via pseudo-elemento) */
+.btn.is-loading .btn__label { opacity: 0; }
+.btn.is-loading .btn__icon { opacity: 0; }
 .btn.is-loading::after,
 .btn[aria-busy="true"]::after {
-    content: "";
-    position: absolute;
-    width: var(--btn-spinner-size);
-    height: var(--btn-spinner-size);
-    border-radius: 50%;
-    border: var(--btn-spinner-thickness) solid currentColor;
-    border-top-color: transparent;
-    animation: btn-spin .8s linear infinite;
+  content: "";
+  position: absolute;
+  width: var(--btn-spinner-size);
+  height: var(--btn-spinner-size);
+  border-radius: 50%;
+  border: var(--btn-spinner-thickness) solid currentColor;
+  border-top-color: transparent;
+  animation: btn-spin .8s linear infinite;
 }
-
-/* Cores do spinner por variação */
 .btn--degrade.is-loading::after,
 .btn--degrade[aria-busy="true"]::after { color: var(--btn-text-on-fill); }
-
 .btn--degrade.btn--outline.is-loading::after,
 .btn--degrade.btn--outline[aria-busy="true"]::after { color: var(--btn-grad-key); }
-
 .btn--teal.is-loading::after,
 .btn--teal[aria-busy="true"]::after { color: var(--btn-text-on-fill); }
-
 .btn--white.is-loading::after,
 .btn--white[aria-busy="true"]::after { color: var(--btn-teal, #00B6C3); }
 
-/* Acessibilidade: foco */
 .btn:focus-visible {
-    outline: 2px solid var(--focus-ring, rgba(145, 36, 255, .4));
-    outline-offset: 2px;
+  outline: 2px solid var(--focus-ring, rgba(145, 36, 255, .4));
+  outline-offset: 2px;
 }
 
-/* Utilitário para conter longos rótulos */
+/* Label */
 .btn__label {
-    display: inline-block;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  display: inline-block;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* Animação */
 @keyframes btn-spin {
-    to { transform: rotate(360deg); }
+  to { transform: rotate(360deg); }
 }
 
-/* Icon-only quadrado quando usado com --square (override do round) */
 .btn--square.btn--icon-only {
-  border-radius: var(--btn-radius-square) !important; /* 12px (ou o que estiver nos tokens) */
+  border-radius: var(--btn-radius-square) !important;
 }
+
