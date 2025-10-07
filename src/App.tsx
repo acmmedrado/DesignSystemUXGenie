@@ -6,6 +6,7 @@ import { Chat } from "./pages/Chat/Chat";
 import { CreatePersonaDialog } from "./design-system/components/create-persona/CreatePersonaDialog";
 import { FileProvider } from "./contexts/FileContext";
 import { BrowserRouter, Route, Routes } from "react-router";
+import { JourneyMap } from "@/pages/JourneyMap/JourneyMap";
 
 function App() {
   const queryClient = new QueryClient();
@@ -19,6 +20,7 @@ function App() {
               <Route index element={<Home />} />
               <Route path="persona/:personaId" element={<Persona />} />
               <Route path="persona/chat/:personaId" element={<Chat />} />
+              <Route path="/JourneyMap" element={<JourneyMap />} />
             </Routes>
 
             <CreatePersonaDialog />
