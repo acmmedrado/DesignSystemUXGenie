@@ -5,7 +5,10 @@
    Depende de tokens globais (tokens.css): --brand-gradient, --ink-900 etc.
    ========================================================================== */
 
-/* ------------------------------- Tokens locais ---------------------------- */
+/* =====================================
+   Tokens locais
+   ===================================== */
+
 :root {
   /* Breakpoints sem acoplar utilitários */
   --mq-sm: 480px;
@@ -32,7 +35,9 @@
   --checkbox-size: 18px;
 }
 
-/* --------------------------- Dialog: overlay + shell ---------------------- */
+/* =====================================
+   Dialog: overlay + shell
+   ===================================== */
 
 /* Overlay com blur suave e fallback de opacidade */
 .ds-dialog-overlay {
@@ -105,8 +110,9 @@
   .ds-dialog-overlay { backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 
-/* ----------------------------- Create Persona ----------------------------- */
-/* Mantém o visual do protótipo; apenas garante responsividade e rolagem. */
+/* =====================================
+   Create Persona
+   ===================================== */
 
 .persona-header {
   text-align: left;
@@ -150,9 +156,9 @@
   .persona-actions > * { width: 100%; }
 }
 
-
-/* ---------------------------- Confirm Exit Modal -------------------------- */
-/* Tema 1 (borda com gradiente) — mesmo comportamento do Create Persona. */
+/* =====================================
+   Confirm Exit Modal
+   ===================================== */
 
 .confirm-exit-shell {
   display: block;
@@ -212,8 +218,9 @@
   .confirm-exit-btn { width: 100%; min-width: 0; }
 }
 
-/* ----------------------------- Inputs & Textareas ------------------------- */
-/* Estados: default, focus, invalid, disabled */
+/* =====================================
+   Inputs & Textareas
+   ===================================== */
 
 .ds-input,
 .ds-textarea {
@@ -287,8 +294,47 @@
   .ds-input, .ds-textarea { transition: none; }
 }
 
-/* -------------------------------- Checkbox -------------------------------- */
-/* data-slot="checkbox" + data-state="checked|indeterminate" */
+@layer components {
+  .chat-input {
+    display: flex;
+    padding: 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    align-self: stretch;
+
+    width: 100%;
+    border-radius: 33px;
+    border: 1px solid var(--fl-platinum, #e7e7e7);
+    background: var(--fl-white, #fff);
+
+    color: var(--fl-dark-charcoal, #212121);
+    font-family: var(--fl-font-body, "Poppins", sans-serif);
+    font-size: 14px;
+    line-height: 1.5;
+
+    transition: all 0.2s ease;
+  }
+
+  .chat-input::placeholder {
+    color: var(--fl-philippine-grey, #9b9b9b);
+  }
+
+  .chat-input:focus {
+    outline: none;
+    border-color: var(--fl-verdigris, #52b1bb);
+    box-shadow: 0 0 0 2px rgba(82, 177, 187, 0.2);
+  }
+
+  .chat-input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+/* =====================================
+   Checkbox
+   ===================================== */
 
 .ds-checkbox {
   display: inline-flex;
@@ -329,7 +375,11 @@
 .ds-checkbox[data-state="checked"] .ds-checkbox__indicator .icon-check { display: block; }
 .ds-checkbox[data-state="indeterminate"] .ds-checkbox__indicator .icon-minus { display: block; }
 
-/* --------------------------------- Helpers -------------------------------- */
+
+
+/* =====================================
+   Helpers
+   ===================================== */
 
 /* Oculta o "X" padrão do shadcn quando desejado */
 .ds-hide-dialog-x > button.absolute.right-4.top-4 { display: none !important; }
@@ -344,7 +394,10 @@
 }
 
 
-/* --------------------------------- Persona Dialog -------------------------------- */
+
+/* =====================================
+   Persona Dialog
+   ===================================== */
 
 .btnPrimary {
   display: inline-flex;
@@ -417,3 +470,27 @@
   outline: 2px solid var(--brand-primary, #9124FF);
   outline-offset: 2px;
 }
+
+/* ===== Scrollbar do chat ===== 
+
+/* remove scrollbar do chat e de qualquer wrapper interno */
+.chatScrollArea,
+.messagesWrapper,
+.custom-scrollbar,
+.flex-1,
+.overflow-y-auto {
+  -ms-overflow-style: none !important; /* IE e Edge */
+  scrollbar-width: none !important; /* Firefox */
+}
+
+/* WebKit browsers (Chrome, Safari, Edge) */
+.chatScrollArea::-webkit-scrollbar,
+.messagesWrapper::-webkit-scrollbar,
+.custom-scrollbar::-webkit-scrollbar,
+.flex-1::-webkit-scrollbar,
+.overflow-y-auto::-webkit-scrollbar {
+  width: 0px !important;
+  height: 0px !important;
+  display: none !important;
+}
+

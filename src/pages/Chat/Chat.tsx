@@ -1,9 +1,7 @@
-import { Button }  from "@/design-system/atoms/button";
 import { Layout } from "./Layout";
-import { Broom, Send2 } from "iconsax-reactjs";
+import { Broom } from "iconsax-reactjs";
 import PersonaProfileImage from "@/assets/persona-profile-image.svg";
 import { Suggestions } from "./components/suggestions";
-import { Input }  from "@/design-system/atoms/input";
 import { Controller, useForm } from "react-hook-form";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -12,7 +10,11 @@ import { httpClient } from "@/services/httpClient";
 import { isAxiosError } from "axios";
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import type { PersonaResponse } from "@/design-system/components/CreatePersonaStepDialog";
+import type { PersonaResponse } from "@/design-system/components/CreatePersonaMultiStepDialog";
+import { ChatInput } from "@/design-system/atoms/ChatInput";
+import { ChatSendButton } from "@/design-system/atoms/ChatSendButton";
+import { ChatList } from "@/design-system/components/chat/ChatList";
+import type { ChatMessageType } from "@/design-system/components/chat/ChatMessage";
 
 type Interaction = {
   id?: string;
@@ -30,7 +32,6 @@ export const ChatInputSchema = z.object({
 
 export function Chat() {
   const { personaId } = useParams<{ personaId: string }>();
-
   const [interactions, setInteractions] = useState<Interaction[]>([]);
 
   const form = useForm({
@@ -66,9 +67,7 @@ export function Chat() {
     });
 
   useEffect(() => {
-    if (initialInteractions) {
-      setInteractions(initialInteractions);
-    }
+    if (initialInteractions) setInteractions(initialInteractions);
   }, [initialInteractions]);
 
   const { mutate: sendPrompt, isPending: isSendingMessage } = useMutation({
@@ -79,33 +78,23 @@ export function Chat() {
       return data;
     },
     onSuccess: (data, prompt) => {
-      const newInteraction: Interaction = {
-        prompt: prompt,
-        response: data.response,
-      };
-      setInteractions((prevState) => [...prevState, newInteraction]);
+      const newInteraction: Interaction = { prompt, response: data.response };
+      setInteractions((prev) => [...prev, newInteraction]);
       form.reset();
     },
     onError: (error) => {
-      if (isAxiosError(error))
-        console.error(
-          "Erro na API:",
-          JSON.stringify(error.response?.data, null, 2)
-        );
+      if (isAxiosError(error)) {
+        console.error("Erro na API:", JSON.stringify(error.response?.data, null, 2));
+      }
     },
   });
 
-  const handleSubmit = form.handleSubmit((formData) => {
-    sendPrompt(formData.prompt);
-  });
-
-  const handleSuggestionClick = (suggestionText: string) => {
-    setValue("prompt", suggestionText, { shouldValidate: true });
-  };
-
-  const handleClearChat = () => {
-    setInteractions([]);
-  };
+  const handleSubmit = form.handleSubmit((formData) =>
+    sendPrompt(formData.prompt)
+  );
+  const handleSuggestionClick = (text: string) =>
+    setValue("prompt", text, { shouldValidate: true });
+  const handleClearChat = () => setInteractions([]);
 
   if (isLoadingPersona || isLoadingInteractions) {
     return (
@@ -123,90 +112,96 @@ export function Chat() {
     );
   }
 
+  const messages: ChatMessageType[] = interactions.flatMap(
+    (interaction, index) => [
+      {
+        id: `${index}-user`,
+        sender: "Você",
+        text: interaction.prompt,
+        time: "12:00",
+        isOwn: true,
+      },
+      {
+        id: `${index}-persona`,
+        sender: persona.name,
+        text: interaction.response,
+        time: "12:00",
+        isOwn: false,
+      },
+    ]
+  );
+
   return (
     <Layout>
-      <div className="size-full flex flex-col items-center justify-between">
-        {interactions.length === 0 ? (
-          <div className="flex flex-col items-center max-w-[801px]">
-            <img
-              src={PersonaProfileImage}
-              className="mb-7"
-              alt={`Perfil de ${persona.name}`}
-            />
-            <span className="typo-h4 text-[var(--dark-charcoal)]">
-              {persona.name}
-            </span>
-            <span className="typo-body-1 text-[var(--dark-charcoal)] text-center">
-              {persona.characteristic}
-            </span>
-            <div className="w-[253px] h-[2px] my-3 bg-[linear-gradient(90deg,_#9124FF_4.27%,_#FF6682_63.34%,_#F2E461_113.12%)]" />
-            <span className="typo-body-2 text-[var(--dark-charcoal)] text-center w-[482px] mb-7">
-              {persona.info}
-            </span>
-            <Suggestions onSuggestionClick={handleSuggestionClick} />
-          </div>
-        ) : (
-          <div className="flex flex-col gap-4 overflow-y-auto pr-3 custom-scrollbar w-full max-w-[801px]">
-            {interactions.map((interaction, index) => (
-              <div
-                key={interaction.id || index}
-                className="bg-white rounded-[12px]"
-              >
-                <div className="m-1 p-4 rounded-t-[12px] bg-[var(--ghost-white)] text-[var(--dark-charcoal)] typo-body-2">
-                  {interaction.prompt}
-                </div>
-                <div className="p-4 text-[var(--dark-charcoal)] typo-body-2">
-                  {interaction.response}
-                </div>
+      <div className="flex flex-col h-full w-full items-center">
+        <div className="flex flex-col flex-1 w-full max-w-[801px] overflow-hidden">
+          {/* área rolável com o header da persona fixo */}
+          <div className="flex-1 overflow-y-auto custom-scrollbar px-2">
+            <div className="w-full max-w-[801px] mx-auto pb-4">
+              {/* cabeçalho fixo dentro do scroll */}
+              <div className="personaHeader flex flex-col items-center text-center bg-[var(--ghost-white)] pt-4 pb-4">
+                <span className="typo-h4 text-[var(--dark-charcoal)]">
+                  {persona.name}
+                </span>
+                <span className="typo-body-1 text-[var(--dark-charcoal)] mt-1">
+                  {persona.characteristic}
+                </span>
+                <div className="w-[200px] h-[2px] my-2 bg-[linear-gradient(90deg,_#9124FF_4.27%,_#FF6682_63.34%,_#F2E461_113.12%)]" />
+                <span className="typo-body-2 text-[var(--dark-charcoal)] max-w-[480px] mb-2">
+                  {persona.info}
+                </span>
+
+                {interactions.length === 0 && (
+                  <Suggestions onSuggestionClick={handleSuggestionClick} />
+                )}
               </div>
-            ))}
-            {isSendingMessage && (
-              <div className="text-center p-4">
-                <i>A persona está digitando...</i>
-              </div>
-            )}
-          </div>
-        )}
-        <form
-          onSubmit={handleSubmit}
-          className="w-full max-w-[801px] flex flex-col items-center gap-5 mt-4"
-        >
-          <div
-            onClick={handleClearChat}
-            className="flex flex-row items-center gap-[8px] self-end cursor-pointer"
-          >
-            <Broom color="#000" className="size-6" />
-            <span className="text-black typo-body-2">Limpar diálogo</span>
-          </div>
-          <div className="relative w-full">
-            <Controller
-              control={form.control}
-              name="prompt"
-              render={({ field }) => (
-                <Input
-                  {...field}
-                  placeholder="Converse com a persona..."
-                  className="bg-white py-4 rounded-[33px] pr-4 pl-[22px] text-[var(--dark-charcoal)] border border-[var(--platinum)]"
-                  disabled={isSendingMessage}
-                />
+
+              {/* lista de mensagens */}
+              {interactions.length > 0 && <ChatList messages={messages} />}
+              {isSendingMessage && (
+                <div className="text-center p-4">
+                  <i>A persona está digitando...</i>
+                </div>
               )}
-            />
-            <div className="absolute inset-y-0 right-0 flex items-center pr-3">
-              <Button
-                type="submit"
-                variant={"icon-rounded"}
-                className="bg-[var(--verdigris)] size-9"
-                disabled={isSendingMessage}
-              >
-                <Send2 color="white" className="size-5" />
-              </Button>
             </div>
           </div>
-          <span className="typo-label text-[var(--philippine-grey)]">
-            O UXGenie pode cometer erros. Considere verificar informações
-            importantes.
-          </span>
-        </form>
+
+          {/* área fixa inferior */}
+          <form
+            onSubmit={handleSubmit}
+            className="w-full max-w-[801px] flex flex-col items-center gap-5 mt-4 sticky bottom-0 bg-[var(--ghost-white)] pt-4 pb-6"
+          >
+            <div
+              onClick={handleClearChat}
+              className="flex flex-row items-center gap-[8px] self-end cursor-pointer"
+            >
+              <Broom color="#000" className="size-6" />
+              <span className="text-black typo-body-2">Limpar diálogo</span>
+            </div>
+
+            <div className="relative w-full">
+              <Controller
+                control={form.control}
+                name="prompt"
+                render={({ field }) => (
+                  <ChatInput
+                    {...field}
+                    placeholder="Converse com a persona..."
+                    disabled={isSendingMessage}
+                  />
+                )}
+              />
+              <div className="absolute inset-y-0 right-3 flex items-center">
+                <ChatSendButton isSending={isSendingMessage} />
+              </div>
+            </div>
+
+            <span className="typo-label text-[var(--philippine-grey)]">
+              O UXGenie pode cometer erros. Considere verificar informações
+              importantes.
+            </span>
+          </form>
+        </div>
       </div>
     </Layout>
   );

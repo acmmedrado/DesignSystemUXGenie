@@ -294,3 +294,38 @@
   border-radius: var(--btn-radius-square) !important;
 }
 
+/* ==========================================================
+   Button Chat
+   ========================================================== */
+
+@layer components {
+  .chat-send-button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+
+    border-radius: 80px;
+    background: var(--fl-primary, #52b1bb);
+
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+
+  .chat-send-button:hover {
+    filter: brightness(1.1);
+  }
+
+  .chat-send-button:active {
+    transform: scale(0.96);
+  }
+
+  .chat-send-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+

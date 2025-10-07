@@ -1,0 +1,128 @@
+.messageWrapper {
+  display: flex;
+  flex-direction: column;
+  max-width: 80%;
+}
+
+/* Alinhamento das bolhas */
+.sent {
+  align-self: flex-end;
+}
+
+.received {
+  align-self: flex-start;
+}
+
+/* Bolha principal */
+.messageBubble {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 20px 20px;
+  border-radius: var(--radius-xl);
+  word-wrap: break-word;
+  line-height: 1.5;
+  box-sizing: border-box;
+  font-family: var(--font-family-sans);
+}
+
+/* Mensagem recebida (persona) */
+.received .messageBubble {
+  background: var(--tiffany-blue);
+  color: var(--on-primary);
+  border-radius: var(--radius-xl) var(--radius-xl) var(--radius-xl) var(--radius-sm);
+}
+
+/* Mensagem enviada (usuário) */
+.sent .messageBubble {
+  background: var(--on-primary);
+  color: var(--color-neutral-900);
+  border-radius: var(--radius-xl) var(--radius-xl) var(--radius-sm) var(--radius-xl);
+  border: 1px solid var(--platinum);
+}
+
+/* Nome dentro da bolha (apenas em persona) */
+.sender {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  color: var(--on-primary);
+  margin-bottom: 2px;
+  opacity: 0.9;
+}
+
+/* Texto da mensagem */
+.text {
+  margin: 0;
+  font-size: calc(var(--font-size-body) + 1px);
+  line-height: 1.55;
+  color: inherit;
+}
+
+/* Hora */
+.time {
+  align-self: flex-end;
+  font-size: 12px;
+  opacity: 0.85;
+  margin-top: 6px;
+}
+
+/* Área de mensagens rolável */
+.messagesWrapper {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Espaçamento entre mensagens */
+.messageWrapper + .messageWrapper {
+  margin-top: 16px;
+}
+
+/* Container principal do chat */
+.chatRoot {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 801px;
+  width: 100%;
+  margin: 0 auto;
+  background: transparent;
+  overflow: hidden; /* evita scroll duplo */
+}
+
+/* Área de mensagens que rola */
+.chatScrollArea {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  scroll-behavior: smooth;
+}
+
+/* Input fixo inferior */
+.inputWrapper {
+  position: sticky;
+  bottom: 0;
+  background: var(--color-neutral-50);
+  border-top: 1px solid var(--platinum);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--btn-gap);
+  padding: 16px 20px;
+  z-index: 2;
+}
+
+/* Scrollbar personalizada */
+.chatScrollArea::-webkit-scrollbar {
+  width: 8px;
+}
+
+.chatScrollArea::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--ink-900) 20%, transparent);
+  border-radius: 4px;
+}
+
+
