@@ -1,4 +1,6 @@
-import { PainPointsCard } from "../cards/PainPointsCard"
+import { PainPointsCard } from "../cards/PainPointsCard";
+
+import styles from "../JourneyGrid.module.css";
 
 type PainCellProps = {
   cards: {
@@ -8,19 +10,10 @@ type PainCellProps = {
 
 export function PainCell({ cards }: PainCellProps) {
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "row", // 👉 lado a lado (como StageCell)
-        alignItems: "stretch",
-        justifyContent: "flex-start",
-        width: "fit-content",
-        boxSizing: "border-box",
-      }}
-    >
+    <div className={styles.cardRow}>
       {cards.map((card, i) => (
         <PainPointsCard key={i} items={card.items} />
       ))}
     </div>
-  )
+  );
 }

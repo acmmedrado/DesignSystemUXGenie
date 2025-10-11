@@ -1,8 +1,14 @@
+import type { ReactElement } from "react";
+
 import IcoArrowDown from "@/design-system/icons/IcoArrowDown";
 import IcoCart from "@/design-system/icons/IcoMagicpen";
 import IcoRocket from "@/design-system/icons/IcoMagicpen";
 import IcoUsers from "@/design-system/icons/IcoMagicpen";
 import IcoChat from "@/design-system/icons/IcoMagicpen";
+
+import { cn } from "@/lib/utils";
+
+import styles from "./JourneyGrid.module.css";
 
 import { LabelCell } from "./cells/LabelCell";
 import { PhaseCardCell } from "./cells/PhaseCardCell";
@@ -349,20 +355,13 @@ export const emotionData = [
 export function JourneyGrid() {
   return (
     <div
-      className="w-full flex-1 overflow-x-auto overflow-y-hidden scroll-smooth bg-white"
-      style={{
-        borderRadius: "12px",
-        border: "1px solid #00B6C3",
-        background: "var(--basic-ffffff, #FFF)",
-      }}
+      className={cn(
+        "w-full flex-1 overflow-x-auto overflow-y-hidden scroll-smooth bg-white",
+        styles.journeyGridWrapper,
+      )}
     >
       <div
-        className="grid text-xs sm:text-sm md:text-base"
-        style={{
-          gridTemplateColumns: "106.769px repeat(5, auto)", // 👈 cada coluna ajusta à largura do conteúdo
-          borderCollapse: "collapse",
-          width: "fit-content", // 👈 o grid só ocupa o espaço necessário
-        }}
+        className={cn("grid text-xs sm:text-sm md:text-base", styles.journeyGrid)}
       >
         {/* =============================== */}
         {/* LINHA 1 – FASE */}
@@ -402,7 +401,7 @@ export function JourneyGrid() {
           <LabelCell label="Sentimento" variant="sentiment" sticky />
 
           {(() => {
-            type Acc = { elements: JSX.Element[]; lastEnd: number };
+            type Acc = { elements: ReactElement[]; lastEnd: number };
 
             const { elements } = emotionData.reduce<Acc>(
               (acc, phase, i) => {
