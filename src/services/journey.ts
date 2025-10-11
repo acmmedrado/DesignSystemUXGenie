@@ -36,7 +36,8 @@ export type JourneyRecord = {
 
 export async function createJourney(personaId: string): Promise<JourneyRecord> {
   const { data } = await httpClient.post<JourneyRecord>(
-    `/persona/${personaId}/journey`
+    `/persona/${personaId}/journey`,
+    {}
   );
 
   return data;
