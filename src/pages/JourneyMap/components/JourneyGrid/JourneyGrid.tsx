@@ -1,6 +1,5 @@
 import type { ReactElement } from "react";
 
-import IcoArrowDown from "@/design-system/icons/IcoArrowDown";
 import IcoCart from "@/design-system/icons/IcoMagicpen";
 import IcoRocket from "@/design-system/icons/IcoMagicpen";
 import IcoUsers from "@/design-system/icons/IcoMagicpen";
@@ -11,11 +10,11 @@ import { cn } from "@/lib/utils";
 import styles from "./JourneyGrid.module.css";
 
 import { LabelCell } from "./cells/LabelCell";
+import { OpportunityCell } from "./cells/OpportunityCell";
 import { PhaseCardCell } from "./cells/PhaseCardCell";
 import { StageCell } from "./cells/StageCell";
 import { SentimentCell } from "./cells/SentimentCell";
 import { PainCell } from "./cells/PainCell";
-import { OpportunityCell } from "./cells/OpportunityCell";
 
 export const stageData = [
   [
