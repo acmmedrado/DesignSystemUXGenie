@@ -1,4 +1,6 @@
-import { StageInfoCard } from '../cards/StageInfoCard'
+import { StageInfoCard } from "../cards/StageInfoCard";
+
+import styles from "../JourneyGrid.module.css";
 
 type StageCellProps = {
   cards: {
@@ -10,16 +12,7 @@ type StageCellProps = {
 
 export function StageCell({ cards }: StageCellProps) {
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'row', // 👈 lado a lado
-        alignItems: 'stretch',
-        justifyContent: 'flex-start',
-        width: 'fit-content', // 👈 define a largura da coluna conforme conteúdo
-        boxSizing: 'border-box',
-      }}
-    >
+    <div className={styles.cardRow}>
       {cards.map((card, i) => (
         <StageInfoCard
           key={i}
@@ -29,5 +22,5 @@ export function StageCell({ cards }: StageCellProps) {
         />
       ))}
     </div>
-  )
+  );
 }

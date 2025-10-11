@@ -1,4 +1,8 @@
-import React from "react"
+import React, { type CSSProperties } from "react";
+
+import { cn } from "@/lib/utils";
+
+import styles from "../JourneyGrid.module.css";
 
 type EmotionCardProps = {
   start: number
@@ -103,22 +107,19 @@ export function EmotionCard({
   const leftPercent = (markerX / width) * 100
   const topPercent  = (lineTopY / height) * 100
 
+  const cardStyle: CSSProperties = { height: `${height}px` }
+  const textStyle: (CSSProperties & Record<"--emotion-gap", string>) = {
+    top: `${topPercent}%`,
+    left: `${leftPercent}%`,
+    "--emotion-gap": `${H_GAP}px`,
+  }
+
   return (
-    <div
-      style={{
-        position: "relative",
-        flex: "1 1 auto",
-        minWidth: "280px",
-        height: `${height}px`,
-        background: "linear-gradient(180deg, #FFFFFF 0%, #F0FAFB 100%)",
-        overflow: "visible",
-        boxSizing: "border-box",
-      }}
-    >
+    <div className={styles.emotionCard} style={cardStyle}>
       <svg
         viewBox={`0 0 ${width} ${height}`}
         preserveAspectRatio="none"
-        style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
+        className={styles.emotionCardSvg}
       >
         <path
           d={path}
@@ -153,47 +154,19 @@ export function EmotionCard({
 
       {/* texto ao lado, alinhado ao topo do risco */}
       <div
-        style={{
-          position: "absolute",
-          top: `${topPercent}%`,
-          left: `${leftPercent}%`,
-          transform: goesRight
-            ? `translate(${H_GAP}px, -2px)`
-            : `translate(calc(-100% - ${H_GAP}px), -2px)`,
-          maxWidth: `${TEXT_MAX_W}px`,
-          width: "max-content",
-          minWidth: "160px",
-          wordBreak: "normal",
-          overflowWrap: "anywhere",
-          zIndex: 1,
-        }}
+        className={cn(
+          styles.emotionTextContainer,
+          goesRight ? styles.emotionTextRight : styles.emotionTextLeft,
+        )}
+        style={textStyle}
       >
-        <p
-          style={{
-            fontFamily: "Poppins, sans-serif",
-            fontWeight: 600,
-            fontSize: 12,
-            color: "#00B6C3",
-            margin: 0,
-            lineHeight: "16px",
-            letterSpacing: 0.2,
-          }}
-        >
+        <p className={styles.emotionTitle}>
           {title}
         </p>
-        <p
-          style={{
-            fontFamily: "Poppins, sans-serif",
-            fontWeight: 400,
-            fontSize: 11,
-            color: "#333",
-            margin: "2px 0 0 0",
-            lineHeight: "16px",
-          }}
-        >
+        <p className={styles.emotionQuote}>
           “{quote}”
         </p>
       </div>
     </div>
-  )
+  );
 }

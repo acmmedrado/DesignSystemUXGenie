@@ -1,4 +1,6 @@
-import { OpportunityCard } from "../cards/OpportunityCard"
+import { OpportunityCard } from "../cards/OpportunityCard";
+
+import styles from "../JourneyGrid.module.css";
 
 type OpportunityCellProps = {
   cards: (
@@ -9,25 +11,16 @@ type OpportunityCellProps = {
 
 export function OpportunityCell({ cards }: OpportunityCellProps) {
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'row', // 👈 lado a lado
-        alignItems: 'stretch',
-        justifyContent: 'flex-start',
-        width: 'fit-content', // 👈 define a largura da coluna conforme conteúdo
-        boxSizing: 'border-box',
-      }}
-    >
+    <div className={styles.cardRow}>
       {cards.map((card, i) => {
         // compatibilidade automática com os dois formatos:
         const opportunities =
           "opportunities" in card
             ? card.opportunities
-            : card.items.map(item => ({ text: item, tag: "now" }))
+            : card.items.map(item => ({ text: item, tag: "now" }));
 
-        return <OpportunityCard key={i} opportunities={opportunities} />
+        return <OpportunityCard key={i} opportunities={opportunities} />;
       })}
     </div>
-  )
+  );
 }

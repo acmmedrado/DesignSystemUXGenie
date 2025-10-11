@@ -1,0 +1,313 @@
+.journeyGridWrapper {
+  border-radius: 12px;
+  border: 1px solid #00b6c3;
+  background: var(--basic-ffffff, #fff);
+}
+
+.journeyGrid {
+  grid-template-columns: 106.769px repeat(5, auto);
+  border-collapse: collapse;
+  width: fit-content;
+}
+
+.labelCell {
+  --label-border-color: var(--Base-White, #fff);
+  --label-bg: var(--Grey-Grey-1, #f9f9f9);
+  --label-color: var(--colors-system-00-b-6-c-3, #00b6c3);
+  --label-letter-spacing: 0.12px;
+  --label-min-height: clamp(50px, 6vh, 90px);
+
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 10.677px;
+  border: none;
+  border-bottom: 1px solid var(--label-border-color);
+  background: var(--label-bg);
+  color: var(--label-color);
+  font-family: Poppins, sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 140%;
+  letter-spacing: var(--label-letter-spacing);
+  align-self: stretch;
+  min-height: var(--label-min-height);
+  box-sizing: border-box;
+  margin-top: 0;
+  text-align: left;
+}
+
+.labelCellHeader {
+  --label-border-color: var(--primary-286-d-72, #286d72);
+  --label-bg: var(--primary-286-d-72, #286d72);
+  --label-color: var(--Base-White, #fff);
+  --label-letter-spacing: 0.035px;
+  font-size: 14px;
+}
+
+.labelCellHeaderFirst {
+  border-top-left-radius: 12px;
+}
+
+.labelCellSentiment {
+  flex-direction: column;
+  --label-min-height: clamp(180px, 18vh, 400px);
+}
+
+.labelCellSticky {
+  position: sticky;
+  left: 0;
+  z-index: 10;
+}
+
+.labelCellLast {
+  border-bottom: none;
+}
+
+.labelCellContent {
+  display: inline-block;
+}
+
+.labelCellContentSentiment {
+  margin-bottom: 12px;
+}
+
+.labelCellImageWrapper {
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.phaseCardCell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10.677px;
+  border-right: 0.534px solid var(--Base-White, #fff);
+  background: var(--colors-system-00-b-6-c-3, #00b6c3);
+  color: var(--Base-White, #fff);
+  font-family: Poppins, sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 140%;
+  letter-spacing: 0.035px;
+  min-height: clamp(50px, 10%, 120px);
+  justify-content: flex-start;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.phaseCardCellLast {
+  border-right: none;
+}
+
+.cardRow {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: flex-start;
+  width: fit-content;
+  box-sizing: border-box;
+}
+
+.sentimentCell {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0;
+  background: #fff;
+}
+
+.stageInfoCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 0.534px solid var(--Grey-Grey-1, #f9f9f9);
+  background: var(--Base-White, #fff);
+  padding: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 280px;
+  max-width: 380px;
+}
+
+.stageInfoStage {
+  color: var(--Base-Black, #323333);
+  font-family: Poppins, sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 100%;
+  letter-spacing: 0.175px;
+}
+
+.stageInfoSubtitle {
+  color: var(--Base-Black, #323333);
+  font-family: Poppins, sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 170%;
+  letter-spacing: 0.12px;
+}
+
+.stageInfoDescription {
+  color: var(--Base-Black, #323333);
+  font-family: Poppins, sans-serif;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 140%;
+  letter-spacing: 0.04px;
+  opacity: 0.8;
+}
+
+.opportunityCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 0.534px solid var(--Grey-Grey-1, #f9f9f9);
+  background: var(--Base-White, #fff);
+  padding: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 280px;
+  max-width: 380px;
+}
+
+.opportunityItemCard {
+  background: var(--Base-White, #fff);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  box-sizing: border-box;
+  font-family: Poppins, sans-serif;
+  color: var(--Base-Black, #000);
+}
+
+.opportunityItemHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 150%;
+}
+
+.opportunityItemIcon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.opportunityItemText {
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0.12px;
+  line-height: 150%;
+  text-align: left;
+}
+
+.painPointsCard {
+  background: var(--Base-White, #fff);
+  border: 0.534px solid var(--Grey-Grey-1, #f9f9f9);
+  padding: 4.271px 8.542px;
+  display: flex;
+  gap: 12px;
+  flex-direction: column;
+  min-width: 280px;
+  box-sizing: border-box;
+}
+
+.painPointsItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-family: Poppins, sans-serif;
+  font-size: 12px;
+  color: var(--Base-Black, #323333);
+  line-height: 150%;
+}
+
+.painPointsArrow {
+  color: #323333;
+}
+
+.contentCell {
+  background: #fff8e1;
+  border: 1px solid #00b6c3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: clamp(50px, 10%, 120px);
+  color: #333;
+}
+
+.phaseHeaderCell {
+  display: flex;
+  width: 106.769px;
+  height: 53.385px;
+  padding: 10.677px;
+  justify-content: center;
+  align-items: center;
+  background: #286d72;
+  color: #fff;
+  font-weight: 600;
+}
+
+.emotionCard {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 280px;
+  background: linear-gradient(180deg, #ffffff 0%, #f0fafb 100%);
+  overflow: visible;
+  box-sizing: border-box;
+}
+
+.emotionCardSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.emotionTextContainer {
+  --emotion-gap: 10px;
+  position: absolute;
+  max-width: 240px;
+  width: max-content;
+  min-width: 160px;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  z-index: 1;
+}
+
+.emotionTextRight {
+  transform: translate(var(--emotion-gap), -2px);
+}
+
+.emotionTextLeft {
+  transform: translate(calc(-100% - var(--emotion-gap)), -2px);
+}
+
+.emotionTitle {
+  font-family: Poppins, sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+  color: #00b6c3;
+  margin: 0;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+}
+
+.emotionQuote {
+  font-family: Poppins, sans-serif;
+  font-weight: 400;
+  font-size: 11px;
+  color: #333;
+  margin: 2px 0 0 0;
+  line-height: 16px;
+}
