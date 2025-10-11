@@ -1,6 +1,22 @@
 import { Badge } from "@/design-system/atoms/badge";
+import type { PersonaResponse } from "@/design-system/components/CreatePersonaMultiStepDialog";
 
-export function JourneyHeader() {
+type JourneyHeaderProps = {
+  persona?: PersonaResponse | null;
+  context?: string | null;
+};
+
+export function JourneyHeader({ persona, context }: JourneyHeaderProps) {
+  const personaRank = persona?.rank ?? "Persona";
+  const personaName = persona?.name ?? "Nome da Persona";
+  const personaType = persona?.type ?? "Tipo da persona";
+  const personaInfo =
+    persona?.info ?? "Informações da persona não disponíveis no momento.";
+  const personaQuote =
+    persona?.quote ?? "Nenhuma citação disponível para esta persona.";
+  const scenarioText =
+    context ?? "O contexto da jornada não foi informado para esta persona.";
+
   return (
     <header
       className="
@@ -34,16 +50,16 @@ export function JourneyHeader() {
           >
             {/* Badge */}
             <Badge className="bg-[var(--tiffany-blue)] w-fit mx-auto xl:mx-0">
-              Persona Primária
+              {personaRank}
             </Badge>
 
             {/* Nome e tipo */}
             <div className="flex flex-col">
               <span className="typo-h4 text-[var(--dark-charcoal)]">
-                Nome da Persona
+                {personaName}
               </span>
               <span className="typo-body-1 text-[var(--dark-charcoal)]">
-                Usuário impulsivo de E-commerce
+                {personaType}
               </span>
             </div>
 
@@ -66,8 +82,7 @@ export function JourneyHeader() {
                 break-words
               "
             >
-              26 anos | Feminina | Dispositivo preferido: Smartphone <br />
-              Analista de Mídias Digitais | Startup de tecnologia em São Paulo (SP)
+              {personaInfo}
             </span>
 
             {/* Citação */}
@@ -80,7 +95,7 @@ export function JourneyHeader() {
                 text-center xl:text-left
               "
             >
-              “Se tiver que preencher mais de dois campos, eu desisto.”
+              {personaQuote}
             </Badge>
           </div>
         </div>
@@ -113,12 +128,7 @@ export function JourneyHeader() {
               max-w-full break-words
             "
           >
-            Usuária jovem, impulsiva e digitalmente exigente acessa um anúncio
-            de produto no Instagram durante uma pausa no trabalho. Motivada
-            pela curiosidade e desejo imediato, inicia uma jornada de compra em
-            um app de e-commerce pelo celular. Sua decisão depende diretamente
-            da fluidez da experiência, clareza das informações e confiança visual
-            transmitida nos primeiros segundos.
+            {scenarioText}
           </p>
         </div>
       </div>

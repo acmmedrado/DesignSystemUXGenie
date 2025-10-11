@@ -6,6 +6,7 @@ import { type ReactNode } from "react";
 
 type LayoutProps = {
   children: ReactNode;
+  header?: ReactNode;
 };
 
 /**
@@ -13,7 +14,7 @@ type LayoutProps = {
  * - Mantém espaçamento e estrutura
  * - Remove qualquer cor de fundo das divisões internas
  */
-export function Layout({ children }: LayoutProps) {
+export function Layout({ children, header }: LayoutProps) {
   return (
     <div
       className="
@@ -48,9 +49,7 @@ export function Layout({ children }: LayoutProps) {
           "
         >
           {/* === CABEÇALHO (SEM FUNDO) === */}
-          <div className="flex-shrink-0">
-            <JourneyHeader />
-          </div>
+          <div className="flex-shrink-0">{header ?? <JourneyHeader />}</div>
 
           {/* === ÁREA DE CONTEÚDO (SEM FUNDO) === */}
           <main className="flex-1 min-h-0 overflow-hidden">{children}</main>

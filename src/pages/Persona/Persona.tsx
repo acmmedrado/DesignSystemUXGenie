@@ -6,17 +6,10 @@ import { LoadingOverlay } from "@/design-system/components/loadingOverlay";
 import { PersonaAtribbutesCard } from "@/design-system/components/personaAtribbutesCard";
 import { PersonaInfoCard } from "@/design-system/components/personaInfoCard";
 import { Badge } from "@/design-system/atoms/badge";
-import { httpClient } from "@/services/httpClient";
+import { fetchPersonaById } from "@/services/persona";
 import { useQuery } from "@tanstack/react-query";
 import { CloseSquare } from "iconsax-reactjs";
 import { useParams } from "react-router";
-
-const fetchPersonaById = async (
-  personaId: string
-): Promise<PersonaResponse> => {
-  const { data } = await httpClient.get(`/persona/${personaId}`);
-  return data;
-};
 
 export function Persona() {
   const { personaId } = useParams();

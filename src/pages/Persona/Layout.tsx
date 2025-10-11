@@ -1,10 +1,12 @@
 import { SideMenu } from "@/design-system/atoms/sideMenu";
 import { BottomMenu } from "@/design-system/atoms/bottomMenu";
 import { TopBar } from "@/design-system/atoms/topBar";
-import { Button } from "@/design-system/atoms/button";
 import IcoMagicpen from "@/design-system/icons/IcoMagicpen";
 import { type ReactNode } from "react";
 import { useNavigate } from "react-router";
+import { useMutation } from "@tanstack/react-query";
+import { createJourney } from "@/services/journey";
+import { toast, Toaster } from "sonner";
 
 type LayoutProps = {
   children: ReactNode;
@@ -13,6 +15,20 @@ type LayoutProps = {
 
 export function Layout({ children, personaId }: LayoutProps) {
   const navigate = useNavigate();
+
+  const { mutateAsync: applyJourneyStudy, isPending } = useMutation({
+    mutationFn: () => createJourney(personaId),
+  });
+
+  async function handleApplyStudy() {
+    try {
+      await applyJourneyStudy();
+      navigate(`/persona/${personaId}/journey`);
+    } catch (error) {
+      console.error(error);
+      toast.error("Não foi possível aplicar o estudo. Tente novamente.");
+    }
+  }
 
   return (
     <div
@@ -73,8 +89,13 @@ export function Layout({ children, personaId }: LayoutProps) {
               <button
                 type="button"
                 className="btn btn--square btn--degrade btn--outline"
+                onClick={handleApplyStudy}
+                disabled={isPending}
+                aria-busy={isPending}
               >
-                <span className="btn__label">Aplicar estudo</span>
+                <span className="btn__label">
+                  {isPending ? "Aplicando estudo..." : "Aplicar estudo"}
+                </span>
               </button>
             </div>
           </div>
@@ -90,6 +111,8 @@ export function Layout({ children, personaId }: LayoutProps) {
       <div className="lg:hidden">
         <BottomMenu />
       </div>
+
+      <Toaster richColors position="bottom-right" />
     </div>
   );
 }
