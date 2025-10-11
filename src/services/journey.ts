@@ -29,10 +29,30 @@ export type JourneyRecord = {
   stageData: JourneyStage[][];
   painData: JourneyPainPoints[][];
   opportunityData: JourneyOpportunity[][];
+  /**
+   * The backend might return this collection either as `emotionData` or `sentimentData`.
+   * We normalise the response so the rest of the app can rely on `emotionData` only.
+   */
   emotionData?: JourneyEmotion[][];
+  sentimentData?: JourneyEmotion[][];
   context?: string;
   createdAt: string;
 };
+
+function normalizeJourneyRecord(record: JourneyRecord): JourneyRecord {
+  if (record.emotionData && record.emotionData.length > 0) {
+    return record;
+  }
+
+  if (record.sentimentData && record.sentimentData.length > 0) {
+    return {
+      ...record,
+      emotionData: record.sentimentData,
+    };
+  }
+
+  return record;
+}
 
 export async function createJourney(personaId: string): Promise<JourneyRecord> {
   const { data } = await httpClient.post<JourneyRecord>(
@@ -40,7 +60,7 @@ export async function createJourney(personaId: string): Promise<JourneyRecord> {
     {}
   );
 
-  return data;
+  return normalizeJourneyRecord(data);
 }
 
 export async function fetchJourney(personaId: string): Promise<JourneyRecord[]> {
@@ -48,5 +68,5 @@ export async function fetchJourney(personaId: string): Promise<JourneyRecord[]> 
     `/persona/${personaId}/journey`
   );
 
-  return data;
+  return data.map(normalizeJourneyRecord);
 }
