@@ -16,7 +16,7 @@
     "paths": {
       "@/*": ["src/*"],
       "@ds": ["src/design-system"],
-      "@ds/*": ["src/design-system/*"]
+      "@ds/*": ["src/design-system/*"],
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx"],

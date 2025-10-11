@@ -175,7 +175,7 @@ export function Chat() {
               onClick={handleClearChat}
               className="flex flex-row items-center gap-[8px] self-end cursor-pointer"
             >
-              <Broom color="#000" className="size-6" />
+              <Broom color="#323333" className="size-6" />
               <span className="text-black typo-body-2">Limpar diálogo</span>
             </div>
 
