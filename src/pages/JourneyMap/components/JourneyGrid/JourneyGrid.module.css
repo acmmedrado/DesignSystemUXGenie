@@ -107,23 +107,17 @@
 
 .cardRow {
   --journey-card-gap: 12px;
-  --journey-card-min-width: 280px;
 
   display: grid;
   grid-template-columns: repeat(
     var(--journey-card-count, 1),
-    minmax(var(--journey-card-min-width), 1fr)
+    minmax(0, 1fr)
   );
   gap: var(--journey-card-gap);
   align-items: stretch;
   justify-items: stretch;
-  min-width: 100%;
-  width: max-content;
+  width: 100%;
   box-sizing: border-box;
-}
-
-.cardRow > * {
-  min-width: var(--journey-card-min-width);
 }
 
 .sentimentCell {
@@ -132,7 +126,6 @@
   align-items: stretch;
   gap: 0;
   background: #fff;
-  width: 100%;
 }
 
 .stageInfoCard {
