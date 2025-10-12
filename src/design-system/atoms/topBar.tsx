@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { useMultiStepDialog } from "@/contexts/MultiStepDialogContext";
 
@@ -82,11 +83,8 @@ export function TopBar() {
 
   return (
     <div className={styles.topbar}>
-      <LogoGenieUXColor
-        className={styles.logo}
-        onClick={() => navigate("/")}
-        aria-label="Ir para a página inicial"
-      />
+      <Link to="/" aria-label="Ir para a página inicial"> <LogoGenieUXColor className={styles.logo} /> </Link>
+
 
       <div className={styles.right}>
         {!isMobile && (

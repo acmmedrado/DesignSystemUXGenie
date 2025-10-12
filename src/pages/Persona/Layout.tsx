@@ -1,10 +1,12 @@
 import { SideMenu } from "@/design-system/atoms/sideMenu";
 import { BottomMenu } from "@/design-system/atoms/bottomMenu";
 import { TopBar } from "@/design-system/atoms/topBar";
-import { Button } from "@/design-system/atoms/button";
 import IcoMagicpen from "@/design-system/icons/IcoMagicpen";
 import { type ReactNode } from "react";
 import { useNavigate } from "react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { createJourney, fetchJourney, type JourneyRecord } from "@/services/journey";
+import { toast, Toaster } from "sonner";
 
 type LayoutProps = {
   children: ReactNode;
@@ -13,6 +15,42 @@ type LayoutProps = {
 
 export function Layout({ children, personaId }: LayoutProps) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const { data: journeys = [], isFetching: isFetchingJourneys } = useQuery({
+    queryKey: ["journey", personaId],
+    queryFn: () => fetchJourney(personaId),
+    enabled: !!personaId,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const { mutateAsync: applyJourneyStudy, isPending } = useMutation({
+    mutationFn: () => createJourney(personaId),
+  });
+
+  async function handleApplyStudy() {
+    if (journeys.length > 0) {
+      navigate(`/persona/${personaId}/journey`);
+      return;
+    }
+
+    try {
+      const journey = await applyJourneyStudy();
+
+      queryClient.setQueryData<JourneyRecord[]>(
+        ["journey", personaId],
+        (previous = []) => {
+          const withoutDuplicate = previous.filter((item) => item.id !== journey.id);
+          return [journey, ...withoutDuplicate];
+        }
+      );
+
+      navigate(`/persona/${personaId}/journey`);
+    } catch (error) {
+      console.error(error);
+      toast.error("Não foi possível aplicar o estudo. Tente novamente.");
+    }
+  }
 
   return (
     <div
@@ -73,8 +111,17 @@ export function Layout({ children, personaId }: LayoutProps) {
               <button
                 type="button"
                 className="btn btn--square btn--degrade btn--outline"
+                onClick={handleApplyStudy}
+                disabled={isPending || isFetchingJourneys}
+                aria-busy={isPending || isFetchingJourneys}
               >
-                <span className="btn__label">Aplicar estudo</span>
+                <span className="btn__label">
+                  {isPending
+                    ? "Aplicando estudo..."
+                    : isFetchingJourneys
+                      ? "Verificando estudo..."
+                      : "Aplicar estudo"}
+                </span>
               </button>
             </div>
           </div>
@@ -90,6 +137,8 @@ export function Layout({ children, personaId }: LayoutProps) {
       <div className="lg:hidden">
         <BottomMenu />
       </div>
+
+      <Toaster richColors position="bottom-right" />
     </div>
   );
 }

@@ -20,7 +20,10 @@ function App() {
               <Route index element={<Home />} />
               <Route path="persona/:personaId" element={<Persona />} />
               <Route path="persona/chat/:personaId" element={<Chat />} />
-              <Route path="/JourneyMap" element={<JourneyMap />} />
+              <Route
+                path="persona/:personaId/journey"
+                element={<JourneyMap />}
+              />
             </Routes>
 
             <CreatePersonaDialog />

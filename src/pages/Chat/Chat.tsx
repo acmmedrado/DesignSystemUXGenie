@@ -11,6 +11,7 @@ import { isAxiosError } from "axios";
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import type { PersonaResponse } from "@/design-system/components/CreatePersonaMultiStepDialog";
+import { fetchPersonaById } from "@/services/persona";
 import { ChatInput } from "@/design-system/atoms/ChatInput";
 import { ChatSendButton } from "@/design-system/atoms/ChatSendButton";
 import { ChatList } from "@/design-system/components/chat/ChatList";
@@ -47,10 +48,7 @@ export function Chat() {
     isError,
   } = useQuery<PersonaResponse>({
     queryKey: ["persona", personaId],
-    queryFn: async () => {
-      const { data } = await httpClient.get(`/persona/${personaId}`);
-      return data;
-    },
+    queryFn: async () => fetchPersonaById(personaId!),
     enabled: !!personaId,
   });
 
