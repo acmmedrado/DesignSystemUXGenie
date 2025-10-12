@@ -106,13 +106,12 @@
 }
 
 .cardRow {
-  --journey-card-min-width: clamp(220px, 45%, 320px);
   --journey-card-gap: 12px;
 
   display: grid;
   grid-template-columns: repeat(
-    auto-fit,
-    minmax(var(--journey-card-min-width), 1fr)
+    var(--journey-card-count, 1),
+    minmax(0, 1fr)
   );
   gap: var(--journey-card-gap);
   align-items: stretch;

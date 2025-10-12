@@ -68,7 +68,37 @@ export function JourneyGrid({
   const hasEmotionData =
     normalizedEmotionData?.some((phase) => phase.length > 0) ?? false;
 
-  const gridTemplateColumns = `106.769px repeat(${phaseCount}, minmax(280px, 1fr))`;
+  const baseColumnMinWidth = 280;
+  const baseCardMinWidth = 220;
+  const cardGap = 12;
+
+  const columnCardCounts = Array.from({ length: phaseCount }, (_, index) => {
+    const counts = [
+      normalizedStageData[index]?.length ?? 0,
+      normalizedPainData[index]?.length ?? 0,
+      normalizedOpportunityData[index]?.length ?? 0,
+    ];
+
+    if (normalizedEmotionData) {
+      counts.push(normalizedEmotionData[index]?.length ?? 0);
+    }
+
+    return Math.max(...counts, 0);
+  });
+
+  const gridTemplateColumns = [
+    "106.769px",
+    ...columnCardCounts.map((count) => {
+      if (count <= 1) {
+        return `minmax(${baseColumnMinWidth}px, 1fr)`;
+      }
+
+      const minWidth =
+        count * baseCardMinWidth + (count - 1) * cardGap;
+
+      return `minmax(${Math.max(baseColumnMinWidth, minWidth)}px, 1fr)`;
+    }),
+  ].join(" ");
 
   return (
     <div
