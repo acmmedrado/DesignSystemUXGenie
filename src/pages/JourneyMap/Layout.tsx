@@ -25,10 +25,11 @@ export function Layout({ children, header }: LayoutProps) {
       "
     >
       {/* === TOPBAR FIXA === */}
-      <header className="sticky top-0 z-40">
-        <TopBar />
+      <header className="relative z-40 h-[64px]">
+        <div className="fixed inset-x-0 top-0 z-50 bg-[var(--ghost-white)]">
+          <TopBar />
+        </div>
       </header>
-
       {/* === CONTEÚDO PRINCIPAL === */}
       <div className="flex flex-row flex-1 min-h-0">
         {/* === SIDEMENU (DESKTOP) === */}

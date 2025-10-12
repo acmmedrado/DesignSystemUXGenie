@@ -69,7 +69,7 @@ export function JourneyGrid({
     normalizedEmotionData?.some((phase) => phase.length > 0) ?? false;
 
   const baseColumnMinWidth = 280;
-  const baseCardMinWidth = 220;
+  const baseCardMinWidth = 280;
   const cardGap = 12;
 
   const columnCardCounts = Array.from({ length: phaseCount }, (_, index) => {

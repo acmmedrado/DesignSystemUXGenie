@@ -106,8 +106,6 @@
 }
 
 .cardRow {
-  --journey-card-gap: 12px;
-
   display: grid;
   grid-template-columns: repeat(
     var(--journey-card-count, 1),
@@ -192,6 +190,11 @@
   box-sizing: border-box;
   font-family: Poppins, sans-serif;
   color: var(--Base-Black, #000);
+  padding: 8px 8px 8px 6px;
+  border-radius: 6px;
+  border: 1.068px solid var(--colors-system-00-b-6-c-3, #00B6C3);
+  background: var(--basic-ffffff, #FFF);
+  box-shadow: 2.135px 2.135px 4.271px 0 rgba(0, 0, 0, 0.15);
 }
 
 .opportunityItemHeader {
@@ -313,6 +316,7 @@
   font-weight: 400;
   font-size: 11px;
   color: #333;
+  max-width: 200px;
   margin: 2px 0 0 0;
   line-height: 16px;
 }
