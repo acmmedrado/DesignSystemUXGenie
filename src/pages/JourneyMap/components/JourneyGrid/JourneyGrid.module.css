@@ -106,7 +106,7 @@
 }
 
 .cardRow {
-  --journey-card-min-width: min(100%, 280px);
+  --journey-card-min-width: clamp(220px, 45%, 320px);
   --journey-card-gap: 12px;
 
   display: grid;
