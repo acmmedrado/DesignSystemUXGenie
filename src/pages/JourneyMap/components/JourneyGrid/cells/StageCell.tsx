@@ -6,13 +6,18 @@ import styles from "../JourneyGrid.module.css";
 
 type StageCellProps = {
   cards: {
-    stage: string
-    subtitle: string
-    description: string
-  }[]
-}
+    stage: string;
+    subtitle: string;
+    description: string;
+  }[];
+  onCardClick?: (card: {
+    stage: string;
+    subtitle: string;
+    description: string;
+  }, cardIndex: number) => void;
+};
 
-export function StageCell({ cards }: StageCellProps) {
+export function StageCell({ cards, onCardClick }: StageCellProps) {
   const cardCount = Math.max(cards.length, 1);
 
   return (
@@ -28,6 +33,7 @@ export function StageCell({ cards }: StageCellProps) {
           stage={card.stage}
           subtitle={card.subtitle}
           description={card.description}
+          onClick={() => onCardClick?.(card, i)}
         />
       ))}
     </div>
