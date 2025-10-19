@@ -290,15 +290,13 @@ export function JourneyCardEditDialog({
   return (
     <div className="fixed inset-0 z-50">
       <div
-        className="absolute inset-0 bg-slate-950/40 backdrop-blur-sm"
+        className="absolute inset-0 bg-slate-950/40 backdrop-blur-[2px]"
         aria-hidden="true"
       />
       <form
         ref={formRef}
         className={cn(
-          "absolute z-10 flex max-w-full flex-col gap-3",
-          "rounded-3xl border border-white/40 bg-white/90 p-4 shadow-2xl",
-          "ring-1 ring-black/10 backdrop-blur-sm",
+          "absolute z-10 flex max-w-full flex-col",
         )}
         style={editorStyle}
         onSubmit={handleSubmit}
