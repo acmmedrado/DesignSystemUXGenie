@@ -7,6 +7,8 @@ import {
   type FormEvent,
 } from "react";
 
+import { cn } from "@/lib/utils";
+
 import { ChatSendButton } from "@/design-system/atoms/ChatSendButton";
 import type {
   JourneyEmotion,
@@ -95,7 +97,15 @@ const ariaLabelByType: Record<JourneyCardSelection["type"], string> = {
   emotion: "Relato do sentimento",
 };
 
-const ESTIMATED_EDITOR_HEIGHT = 220;
+const dialogLabelByType: Record<JourneyCardSelection["type"], string> = {
+  stage: "Editar estágio da jornada",
+  pain: "Editar ponto de dor",
+  opportunity: "Editar oportunidade",
+  emotion: "Editar sentimento",
+};
+
+const ESTIMATED_EDITOR_HEIGHT = 360;
+const MIN_TEXTAREA_HEIGHT = 160;
 
 export function JourneyCardEditDialog({
   selection,
@@ -165,6 +175,25 @@ export function JourneyCardEditDialog({
     textarea.setSelectionRange(length, length);
   }, [selection]);
 
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    const viewportHeight =
+      typeof window !== "undefined" ? window.innerHeight : 720;
+    const maxHeight = Math.max(
+      MIN_TEXTAREA_HEIGHT,
+      Math.min(viewportHeight * 0.6, viewportHeight - 160),
+    );
+
+    textarea.style.height = "auto";
+    const nextHeight = Math.max(
+      MIN_TEXTAREA_HEIGHT,
+      Math.min(textarea.scrollHeight, maxHeight),
+    );
+    textarea.style.height = `${nextHeight}px`;
+  }, [value, selection]);
+
   const isSubmitDisabled = value.trim().length === 0;
 
   const editorStyle = useMemo<CSSProperties | undefined>(() => {
@@ -180,7 +209,7 @@ export function JourneyCardEditDialog({
         ? window.innerHeight
         : anchorRect.top + anchorRect.height;
 
-    const maxWidth = Math.min(420, viewportWidth - 32);
+    const maxWidth = Math.min(480, viewportWidth - 32);
     const width = Math.max(
       280,
       Math.min(maxWidth, anchorRect.width + 80),
@@ -199,6 +228,8 @@ export function JourneyCardEditDialog({
       top,
       left,
       width,
+      maxWidth,
+      maxHeight: viewportHeight - 32,
     };
   }, [selection]);
 
@@ -208,6 +239,7 @@ export function JourneyCardEditDialog({
 
   const placeholder = placeholderByType[selection.type];
   const ariaLabel = ariaLabelByType[selection.type];
+  const dialogLabel = dialogLabelByType[selection.type];
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -256,30 +288,49 @@ export function JourneyCardEditDialog({
   }
 
   return (
-    <form
-      ref={formRef}
-      className="fixed z-50 flex max-w-full flex-col"
-      style={editorStyle}
-      onSubmit={handleSubmit}
-    >
-      <div className="relative w-full">
-        <textarea
-          ref={textareaRef}
-          className="chat-input w-full min-h-[160px] resize-none pr-16"
-          autoFocus
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-          placeholder={placeholder}
-          aria-label={ariaLabel}
-        />
-        <div className="absolute inset-y-0 right-3 flex items-center">
-          <ChatSendButton
-            disabled={isSubmitDisabled}
-            aria-label="Salvar conteúdo"
-            className="pointer-events-auto"
+    <div className="fixed inset-0 z-50">
+      <div
+        className="absolute inset-0 bg-slate-950/40 backdrop-blur-sm"
+        aria-hidden="true"
+      />
+      <form
+        ref={formRef}
+        className={cn(
+          "absolute z-10 flex max-w-full flex-col gap-3",
+          "rounded-3xl border border-white/40 bg-white/90 p-4 shadow-2xl",
+          "ring-1 ring-black/10 backdrop-blur-sm",
+        )}
+        style={editorStyle}
+        onSubmit={handleSubmit}
+        role="dialog"
+        aria-modal="true"
+        aria-label={dialogLabel}
+      >
+        <div className="relative w-full">
+          <textarea
+            ref={textareaRef}
+            className="chat-input w-full resize-none text-sm leading-relaxed text-neutral-900 sm:text-base"
+            style={{
+              minHeight: MIN_TEXTAREA_HEIGHT,
+              paddingRight: "72px",
+              paddingBottom: "72px",
+            }}
+            autoFocus
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            placeholder={placeholder}
+            aria-label={ariaLabel}
           />
+          <div className="pointer-events-none absolute inset-0">
+            <div className="pointer-events-auto absolute bottom-3 right-3">
+              <ChatSendButton
+                disabled={isSubmitDisabled}
+                aria-label="Salvar conteúdo"
+              />
+            </div>
+          </div>
         </div>
-      </div>
-    </form>
+      </form>
+    </div>
   );
 }
