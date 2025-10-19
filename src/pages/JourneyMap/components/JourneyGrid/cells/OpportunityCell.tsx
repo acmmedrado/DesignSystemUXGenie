@@ -12,7 +12,8 @@ type OpportunityCellProps = {
   onItemClick?: (
     opportunity: { text: string; tag: string },
     cardIndex: number,
-    itemIndex: number
+    itemIndex: number,
+    target: HTMLButtonElement,
   ) => void;
 };
 
@@ -37,8 +38,8 @@ export function OpportunityCell({ cards, onItemClick }: OpportunityCellProps) {
           <OpportunityCard
             key={i}
             opportunities={opportunities}
-            onItemClick={(item, itemIndex) =>
-              onItemClick?.(item, i, itemIndex)
+            onItemClick={(item, itemIndex, target) =>
+              onItemClick?.(item, i, itemIndex, target)
             }
           />
         );

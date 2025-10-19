@@ -1,8 +1,14 @@
+import type { MouseEvent } from "react";
+
 import styles from "../JourneyGrid.module.css";
 
 type PainPointsCardProps = {
   items: string[];
-  onItemClick?: (text: string, itemIndex: number) => void;
+  onItemClick?: (
+    text: string,
+    itemIndex: number,
+    target: HTMLButtonElement,
+  ) => void;
 };
 
 export function PainPointsCard({ items, onItemClick }: PainPointsCardProps) {
@@ -13,7 +19,9 @@ export function PainPointsCard({ items, onItemClick }: PainPointsCardProps) {
           key={i}
           type="button"
           className={`${styles.cardButton} ${styles.painPointsItem}`}
-          onClick={() => onItemClick?.(text, i)}
+          onClick={(event: MouseEvent<HTMLButtonElement>) =>
+            onItemClick?.(text, i, event.currentTarget)
+          }
           aria-label={`Editar ponto de dor: ${text}`}
         >
           <span className={styles.painPointsArrow}>→</span>

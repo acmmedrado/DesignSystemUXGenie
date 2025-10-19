@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, MouseEvent } from "react";
 
 import { StageInfoCard } from "../cards/StageInfoCard";
 
@@ -10,11 +10,15 @@ type StageCellProps = {
     subtitle: string;
     description: string;
   }[];
-  onCardClick?: (card: {
-    stage: string;
-    subtitle: string;
-    description: string;
-  }, cardIndex: number) => void;
+  onCardClick?: (
+    target: HTMLButtonElement,
+    card: {
+      stage: string;
+      subtitle: string;
+      description: string;
+    },
+    cardIndex: number,
+  ) => void;
 };
 
 export function StageCell({ cards, onCardClick }: StageCellProps) {
@@ -33,7 +37,9 @@ export function StageCell({ cards, onCardClick }: StageCellProps) {
           stage={card.stage}
           subtitle={card.subtitle}
           description={card.description}
-          onClick={() => onCardClick?.(card, i)}
+          onClick={(event: MouseEvent<HTMLButtonElement>) =>
+            onCardClick?.(event.currentTarget, card, i)
+          }
         />
       ))}
     </div>

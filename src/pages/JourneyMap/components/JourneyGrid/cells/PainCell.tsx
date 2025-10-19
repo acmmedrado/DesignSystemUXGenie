@@ -8,7 +8,12 @@ type PainCellProps = {
   cards: {
     items: string[];
   }[];
-  onItemClick?: (value: string, cardIndex: number, itemIndex: number) => void;
+  onItemClick?: (
+    value: string,
+    cardIndex: number,
+    itemIndex: number,
+    target: HTMLButtonElement,
+  ) => void;
 };
 
 export function PainCell({ cards, onItemClick }: PainCellProps) {
@@ -25,8 +30,8 @@ export function PainCell({ cards, onItemClick }: PainCellProps) {
         <PainPointsCard
           key={i}
           items={card.items}
-          onItemClick={(value, itemIndex) =>
-            onItemClick?.(value, i, itemIndex)
+          onItemClick={(value, itemIndex, target) =>
+            onItemClick?.(value, i, itemIndex, target)
           }
         />
       ))}

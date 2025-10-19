@@ -17,6 +17,7 @@ import { SentimentCell } from "./cells/SentimentCell";
 import { PainCell } from "./cells/PainCell";
 import {
   JourneyCardEditDialog,
+  type JourneyCardAnchorRect,
   type JourneyCardEditPayload,
   type JourneyCardSelection,
 } from "./JourneyCardEditDialog";
@@ -57,6 +58,17 @@ type JourneyGridProps = {
   opportunityData: JourneyOpportunity[][];
   emotionData?: JourneyEmotion[][];
 };
+
+function computeAnchorRect(element: HTMLElement): JourneyCardAnchorRect {
+  const rect = element.getBoundingClientRect();
+
+  return {
+    top: rect.top,
+    left: rect.left,
+    width: rect.width,
+    height: rect.height,
+  };
+}
 
 export function JourneyGrid({
   stageData,
@@ -193,7 +205,9 @@ export function JourneyGrid({
             if (phaseIndex !== payload.phaseIndex) return phase;
 
             return phase.map((card, cardIndex) =>
-              cardIndex === payload.cardIndex ? { ...payload.value } : card,
+              cardIndex === payload.cardIndex
+                ? { ...card, description: payload.value }
+                : card,
             );
           }),
         );
@@ -224,7 +238,9 @@ export function JourneyGrid({
               if (cardIndex !== payload.cardIndex) return card;
 
               const opportunities = card.opportunities.map((item, itemIndex) =>
-                itemIndex === payload.itemIndex ? payload.value : item,
+                itemIndex === payload.itemIndex
+                  ? { ...item, text: payload.value }
+                  : item,
               );
 
               return { opportunities };
@@ -238,7 +254,9 @@ export function JourneyGrid({
             if (phaseIndex !== payload.phaseIndex) return phase;
 
             return phase.map((card, cardIndex) =>
-              cardIndex === payload.cardIndex ? { ...payload.value } : card,
+              cardIndex === payload.cardIndex
+                ? { ...card, quote: payload.value }
+                : card,
             );
           }),
         );
@@ -283,12 +301,13 @@ export function JourneyGrid({
             <StageCell
               key={i}
               cards={cards}
-              onCardClick={(card, cardIndex) =>
+              onCardClick={(target, card, cardIndex) =>
                 setEditingCard({
                   type: "stage",
                   phaseIndex: i,
                   cardIndex,
                   data: { ...card },
+                  anchorRect: computeAnchorRect(target),
                 })
               }
             />
@@ -313,13 +332,14 @@ export function JourneyGrid({
                       key={i}
                       cards={phase}
                       previousEnd={previousEnd}
-                      onCardClick={(card, cardIndex) => {
+                      onCardClick={(card, cardIndex, target) => {
                         const selected = phase[cardIndex] ?? card;
                         setEditingCard({
                           type: "emotion",
                           phaseIndex: i,
                           cardIndex,
                           data: { ...selected },
+                          anchorRect: computeAnchorRect(target),
                         });
                       }}
                     />
@@ -352,13 +372,14 @@ export function JourneyGrid({
             <PainCell
               key={i}
               cards={cards}
-              onItemClick={(value, cardIndex, itemIndex) =>
+              onItemClick={(value, cardIndex, itemIndex, target) =>
                 setEditingCard({
                   type: "pain",
                   phaseIndex: i,
                   cardIndex,
                   itemIndex,
                   data: value,
+                  anchorRect: computeAnchorRect(target),
                 })
               }
             />
@@ -374,13 +395,14 @@ export function JourneyGrid({
             <OpportunityCell
               key={i}
               cards={cards}
-              onItemClick={(item, cardIndex, itemIndex) =>
+              onItemClick={(item, cardIndex, itemIndex, target) =>
                 setEditingCard({
                   type: "opportunity",
                   phaseIndex: i,
                   cardIndex,
                   itemIndex,
                   data: { ...item },
+                  anchorRect: computeAnchorRect(target),
                 })
               }
             />

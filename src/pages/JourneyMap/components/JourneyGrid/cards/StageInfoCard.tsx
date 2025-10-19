@@ -1,10 +1,12 @@
+import type { MouseEvent } from "react";
+
 import styles from "../JourneyGrid.module.css";
 
 type StageInfoCardProps = {
   stage: string;
   subtitle: string;
   description: string;
-  onClick?: () => void;
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
 };
 
 export function StageInfoCard({

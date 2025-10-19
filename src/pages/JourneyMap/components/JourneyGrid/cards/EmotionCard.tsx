@@ -1,4 +1,4 @@
-import React, { type CSSProperties } from "react";
+import React, { type CSSProperties, type MouseEvent } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -15,7 +15,7 @@ type EmotionCardProps = {
   headroom?: number         // px: empurra a curva para baixo (default 0)
   heightPx?: number         // px: altura do card (default 150)
   topSpace?: number         // px: força topo absoluto do risco (opcional)
-  onClick?: () => void
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void
 }
 
 export function EmotionCard({

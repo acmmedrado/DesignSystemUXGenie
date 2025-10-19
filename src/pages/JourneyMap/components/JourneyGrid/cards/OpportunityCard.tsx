@@ -1,3 +1,5 @@
+import type { MouseEvent } from "react";
+
 import { OpportunityItemCard } from "./OpportunityItemCard";
 
 import styles from "../JourneyGrid.module.css";
@@ -12,7 +14,8 @@ type OpportunityCardProps = {
       text: string;
       tag: string;
     },
-    itemIndex: number
+    itemIndex: number,
+    target: HTMLButtonElement,
   ) => void;
 };
 
@@ -23,7 +26,9 @@ export function OpportunityCard({ opportunities, onItemClick }: OpportunityCardP
         <OpportunityItemCard
           key={i}
           text={opp.text}
-          onClick={() => onItemClick?.(opp, i)}
+          onClick={(event: MouseEvent<HTMLButtonElement>) =>
+            onItemClick?.(opp, i, event.currentTarget)
+          }
         />
       ))}
     </div>

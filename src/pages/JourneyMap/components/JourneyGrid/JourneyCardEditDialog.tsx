@@ -1,14 +1,12 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
-
-import { Button } from "@/design-system/atoms/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/design-system/atoms/dialog";
-import { ChatInput } from "@/design-system/atoms/ChatInput";
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+} from "react";
+
 import { ChatSendButton } from "@/design-system/atoms/ChatSendButton";
 import type {
   JourneyEmotion,
@@ -16,11 +14,17 @@ import type {
   JourneyStage,
 } from "@/services/journey";
 
-type JourneyOpportunityItem = JourneyOpportunity["opportunities"][number];
+export type JourneyCardAnchorRect = {
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+};
 
 type BaseSelection = {
   phaseIndex: number;
   cardIndex: number;
+  anchorRect: JourneyCardAnchorRect;
 };
 
 type StageSelection = BaseSelection & {
@@ -33,6 +37,8 @@ type PainSelection = BaseSelection & {
   itemIndex: number;
   data: string;
 };
+
+type JourneyOpportunityItem = JourneyOpportunity["opportunities"][number];
 
 type OpportunitySelection = BaseSelection & {
   type: "opportunity";
@@ -52,13 +58,22 @@ export type JourneyCardSelection =
   | EmotionSelection;
 
 export type JourneyCardEditPayload =
-  | { type: "stage" } & BaseSelection & { value: JourneyStage }
-  | { type: "pain" } & BaseSelection & { itemIndex: number; value: string }
-  | { type: "opportunity" } & BaseSelection & {
+  | { type: "stage"; phaseIndex: number; cardIndex: number; value: string }
+  | {
+      type: "pain";
+      phaseIndex: number;
+      cardIndex: number;
       itemIndex: number;
-      value: JourneyOpportunityItem;
+      value: string;
     }
-  | { type: "emotion" } & BaseSelection & { value: JourneyEmotion };
+  | {
+      type: "opportunity";
+      phaseIndex: number;
+      cardIndex: number;
+      itemIndex: number;
+      value: string;
+    }
+  | { type: "emotion"; phaseIndex: number; cardIndex: number; value: string };
 
 type JourneyCardEditDialogProps = {
   selection: JourneyCardSelection | null;
@@ -66,102 +81,139 @@ type JourneyCardEditDialogProps = {
   onSave: (payload: JourneyCardEditPayload) => void;
 };
 
-const dialogTitleByType: Record<JourneyCardSelection["type"], string> = {
-  stage: "Editar estágio",
-  pain: "Editar ponto de dor",
-  opportunity: "Editar oportunidade",
-  emotion: "Editar sentimento",
+const placeholderByType: Record<JourneyCardSelection["type"], string> = {
+  stage: "Edite a descrição deste estágio...",
+  pain: "Atualize o ponto de dor...",
+  opportunity: "Refine a oportunidade selecionada...",
+  emotion: "Edite o relato deste sentimento...",
 };
 
-const dialogDescriptionByType: Record<JourneyCardSelection["type"], string> = {
-  stage: "Atualize os detalhes exibidos para este estágio da jornada.",
-  pain: "Refine o texto apresentado como ponto de dor desta fase.",
-  opportunity: "Ajuste a oportunidade mostrada para a fase selecionada.",
-  emotion: "Personalize o sentimento e o relato associados a este momento.",
+const ariaLabelByType: Record<JourneyCardSelection["type"], string> = {
+  stage: "Descrição do estágio",
+  pain: "Texto do ponto de dor",
+  opportunity: "Texto da oportunidade",
+  emotion: "Relato do sentimento",
 };
+
+const ESTIMATED_EDITOR_HEIGHT = 220;
 
 export function JourneyCardEditDialog({
   selection,
   onClose,
   onSave,
 }: JourneyCardEditDialogProps) {
-  const [stageName, setStageName] = useState("");
-  const [stageSubtitle, setStageSubtitle] = useState("");
-  const [stageDescription, setStageDescription] = useState("");
+  const [value, setValue] = useState("");
+  const formRef = useRef<HTMLFormElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
-  const [painText, setPainText] = useState("");
-
-  const [opportunityText, setOpportunityText] = useState("");
-
-  const [emotionTitle, setEmotionTitle] = useState("");
-  const [emotionQuote, setEmotionQuote] = useState("");
-
-  const isSubmitDisabled = useMemo(() => {
-    if (!selection) return true;
+  useEffect(() => {
+    if (!selection) {
+      setValue("");
+      return;
+    }
 
     switch (selection.type) {
       case "stage":
-        return (
-          stageName.trim().length === 0 || stageDescription.trim().length === 0
-        );
+        setValue(selection.data.description ?? "");
+        break;
       case "pain":
-        return painText.trim().length === 0;
+        setValue(selection.data ?? "");
+        break;
       case "opportunity":
-        return opportunityText.trim().length === 0;
+        setValue(selection.data.text ?? "");
+        break;
       case "emotion":
-        return (
-          emotionTitle.trim().length === 0 ||
-          emotionQuote.trim().length === 0
-        );
+        setValue(selection.data.quote ?? "");
+        break;
     }
-  }, [
-    emotionQuote,
-    emotionTitle,
-    opportunityText,
-    painText,
-    selection,
-    stageDescription,
-    stageName,
-  ]);
+  }, [selection]);
 
   useEffect(() => {
     if (!selection) return;
 
-    switch (selection.type) {
-      case "stage":
-        setStageName(selection.data.stage);
-        setStageSubtitle(selection.data.subtitle);
-        setStageDescription(selection.data.description);
-        break;
-      case "pain":
-        setPainText(selection.data);
-        break;
-      case "opportunity":
-        setOpportunityText(selection.data.text);
-        break;
-      case "emotion":
-        setEmotionTitle(selection.data.title);
-        setEmotionQuote(selection.data.quote);
-        break;
+    const handlePointerDown = (event: PointerEvent) => {
+      const node = formRef.current;
+      if (!node) return;
+      if (!node.contains(event.target as Node)) {
+        onClose();
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [selection, onClose]);
+
+  useEffect(() => {
+    if (!selection) return;
+
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    textarea.focus({ preventScroll: true });
+    const length = textarea.value.length;
+    textarea.setSelectionRange(length, length);
+  }, [selection]);
+
+  const isSubmitDisabled = value.trim().length === 0;
+
+  const editorStyle = useMemo<CSSProperties | undefined>(() => {
+    if (!selection) return undefined;
+
+    const { anchorRect } = selection;
+    const viewportWidth =
+      typeof window !== "undefined"
+        ? window.innerWidth
+        : anchorRect.left + anchorRect.width;
+    const viewportHeight =
+      typeof window !== "undefined"
+        ? window.innerHeight
+        : anchorRect.top + anchorRect.height;
+
+    const maxWidth = Math.min(420, viewportWidth - 32);
+    const width = Math.max(
+      280,
+      Math.min(maxWidth, anchorRect.width + 80),
+    );
+
+    const baseLeft = anchorRect.left + anchorRect.width / 2 - width / 2;
+    const left = Math.max(16, Math.min(baseLeft, viewportWidth - width - 16));
+
+    const baseTop = anchorRect.top + anchorRect.height + 8;
+    let top = baseTop;
+    if (baseTop + ESTIMATED_EDITOR_HEIGHT > viewportHeight - 16) {
+      top = Math.max(16, anchorRect.top - ESTIMATED_EDITOR_HEIGHT - 8);
     }
+
+    return {
+      top,
+      left,
+      width,
+    };
   }, [selection]);
 
-  const dialogTitle = useMemo(() => {
-    if (!selection) return "";
-    return dialogTitleByType[selection.type];
-  }, [selection]);
-
-  const dialogDescription = useMemo(() => {
-    if (!selection) return "";
-    return dialogDescriptionByType[selection.type];
-  }, [selection]);
-
-  if (!selection) {
+  if (!selection || !editorStyle) {
     return null;
   }
 
+  const placeholder = placeholderByType[selection.type];
+  const ariaLabel = ariaLabelByType[selection.type];
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSubmitDisabled) return;
+
+    const trimmed = value.trim();
 
     switch (selection.type) {
       case "stage":
@@ -169,12 +221,7 @@ export function JourneyCardEditDialog({
           type: "stage",
           phaseIndex: selection.phaseIndex,
           cardIndex: selection.cardIndex,
-          value: {
-            ...selection.data,
-            stage: stageName,
-            subtitle: stageSubtitle,
-            description: stageDescription,
-          },
+          value: trimmed,
         });
         break;
       case "pain":
@@ -183,7 +230,7 @@ export function JourneyCardEditDialog({
           phaseIndex: selection.phaseIndex,
           cardIndex: selection.cardIndex,
           itemIndex: selection.itemIndex,
-          value: painText,
+          value: trimmed,
         });
         break;
       case "opportunity":
@@ -192,10 +239,7 @@ export function JourneyCardEditDialog({
           phaseIndex: selection.phaseIndex,
           cardIndex: selection.cardIndex,
           itemIndex: selection.itemIndex,
-          value: {
-            ...selection.data,
-            text: opportunityText,
-          },
+          value: trimmed,
         });
         break;
       case "emotion":
@@ -203,194 +247,39 @@ export function JourneyCardEditDialog({
           type: "emotion",
           phaseIndex: selection.phaseIndex,
           cardIndex: selection.cardIndex,
-          value: {
-            ...selection.data,
-            title: emotionTitle,
-            quote: emotionQuote,
-          },
+          value: trimmed,
         });
         break;
     }
+
+    onClose();
   }
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-xl">
-        <DialogHeader>
-          <DialogTitle>{dialogTitle}</DialogTitle>
-          <DialogDescription>{dialogDescription}</DialogDescription>
-        </DialogHeader>
-
-        <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
-          {selection.type === "stage" ? (
-            <>
-              <div className="flex flex-col gap-2">
-                <label
-                  htmlFor="journey-stage-title"
-                  className="text-sm font-medium text-[var(--Base-Black,#323333)]"
-                >
-                  Nome do estágio
-                </label>
-                <div className="relative w-full">
-                  <ChatInput
-                    id="journey-stage-title"
-                    value={stageName}
-                    onChange={(event) => setStageName(event.target.value)}
-                    autoFocus
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <label
-                  htmlFor="journey-stage-subtitle"
-                  className="text-sm font-medium text-[var(--Base-Black,#323333)]"
-                >
-                  Subtítulo
-                </label>
-                <div className="relative w-full">
-                  <ChatInput
-                    id="journey-stage-subtitle"
-                    value={stageSubtitle}
-                    onChange={(event) => setStageSubtitle(event.target.value)}
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <label
-                  htmlFor="journey-stage-description"
-                  className="text-sm font-medium text-[var(--Base-Black,#323333)]"
-                >
-                  Descrição
-                </label>
-                <div className="relative w-full">
-                  <textarea
-                    id="journey-stage-description"
-                    value={stageDescription}
-                    onChange={(event) =>
-                      setStageDescription(event.target.value)
-                    }
-                    className="chat-input min-h-[140px] pr-16"
-                  />
-                  <div className="absolute inset-y-0 right-3 flex items-center">
-                    <ChatSendButton
-                      type="submit"
-                      disabled={isSubmitDisabled}
-                      aria-label="Salvar alterações do estágio"
-                    />
-                  </div>
-                </div>
-              </div>
-            </>
-          ) : null}
-
-          {selection.type === "pain" ? (
-            <div className="flex flex-col gap-2">
-              <label
-                htmlFor="journey-pain-text"
-                className="text-sm font-medium text-[var(--Base-Black,#323333)]"
-              >
-                Texto
-              </label>
-              <div className="relative w-full">
-                <textarea
-                  id="journey-pain-text"
-                  value={painText}
-                  onChange={(event) => setPainText(event.target.value)}
-                  className="chat-input min-h-[120px] pr-16"
-                  autoFocus
-                />
-                <div className="absolute inset-y-0 right-3 flex items-center">
-                  <ChatSendButton
-                    type="submit"
-                    disabled={isSubmitDisabled}
-                    aria-label="Salvar ponto de dor"
-                  />
-                </div>
-              </div>
-            </div>
-          ) : null}
-
-          {selection.type === "opportunity" ? (
-            <div className="flex flex-col gap-2">
-              <label
-                htmlFor="journey-opportunity-text"
-                className="text-sm font-medium text-[var(--Base-Black,#323333)]"
-              >
-                Texto
-              </label>
-              <div className="relative w-full">
-                <textarea
-                  id="journey-opportunity-text"
-                  value={opportunityText}
-                  onChange={(event) => setOpportunityText(event.target.value)}
-                  className="chat-input min-h-[120px] pr-16"
-                  autoFocus
-                />
-                <div className="absolute inset-y-0 right-3 flex items-center">
-                  <ChatSendButton
-                    type="submit"
-                    disabled={isSubmitDisabled}
-                    aria-label="Salvar oportunidade"
-                  />
-                </div>
-              </div>
-            </div>
-          ) : null}
-
-          {selection.type === "emotion" ? (
-            <>
-              <div className="flex flex-col gap-2">
-                <label
-                  htmlFor="journey-emotion-title"
-                  className="text-sm font-medium text-[var(--Base-Black,#323333)]"
-                >
-                  Título
-                </label>
-                <div className="relative w-full">
-                  <ChatInput
-                    id="journey-emotion-title"
-                    value={emotionTitle}
-                    onChange={(event) => setEmotionTitle(event.target.value)}
-                    autoFocus
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <label
-                  htmlFor="journey-emotion-quote"
-                  className="text-sm font-medium text-[var(--Base-Black,#323333)]"
-                >
-                  Relato
-                </label>
-                <div className="relative w-full">
-                  <textarea
-                    id="journey-emotion-quote"
-                    value={emotionQuote}
-                    onChange={(event) => setEmotionQuote(event.target.value)}
-                    className="chat-input min-h-[140px] pr-16"
-                  />
-                  <div className="absolute inset-y-0 right-3 flex items-center">
-                    <ChatSendButton
-                      type="submit"
-                      disabled={isSubmitDisabled}
-                      aria-label="Salvar sentimento"
-                    />
-                  </div>
-                </div>
-              </div>
-            </>
-          ) : null}
-        </form>
-
-        <div className="mt-3 flex justify-end">
-          <Button type="button" variant="ghost" onClick={onClose}>
-            Cancelar
-          </Button>
+    <form
+      ref={formRef}
+      className="fixed z-50 flex max-w-full flex-col"
+      style={editorStyle}
+      onSubmit={handleSubmit}
+    >
+      <div className="relative w-full">
+        <textarea
+          ref={textareaRef}
+          className="chat-input w-full min-h-[160px] resize-none pr-16"
+          autoFocus
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          placeholder={placeholder}
+          aria-label={ariaLabel}
+        />
+        <div className="absolute inset-y-0 right-3 flex items-center">
+          <ChatSendButton
+            disabled={isSubmitDisabled}
+            aria-label="Salvar conteúdo"
+            className="pointer-events-auto"
+          />
         </div>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </form>
   );
 }

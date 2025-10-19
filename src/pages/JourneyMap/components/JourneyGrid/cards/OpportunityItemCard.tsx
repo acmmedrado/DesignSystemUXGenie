@@ -1,10 +1,12 @@
+import type { MouseEvent } from "react";
+
 import IcoLamp from "@/design-system/icons/IcoLamp";
 
 import styles from "../JourneyGrid.module.css";
 
 type OpportunityItemCardProps = {
   text: string;
-  onClick?: () => void;
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
 };
 
 export function OpportunityItemCard({ text, onClick }: OpportunityItemCardProps) {
