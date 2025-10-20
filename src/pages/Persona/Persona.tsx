@@ -58,7 +58,7 @@ function getValueFromPath(persona: PersonaResponse, path: PersonaFieldPath) {
 function applyPersonaFieldUpdate(
   persona: PersonaResponse,
   path: PersonaFieldPath,
-  value: string | number,
+  value: string | number
 ): PersonaResponse {
   const next: PersonaResponse = {
     ...persona,
@@ -100,9 +100,8 @@ export function Persona() {
     enabled: !!personaId,
   });
 
-  const [editablePersona, setEditablePersona] = useState<PersonaResponse | null>(
-    null,
-  );
+  const [editablePersona, setEditablePersona] =
+    useState<PersonaResponse | null>(null);
   const [fieldSelection, setFieldSelection] =
     useState<PersonaFieldSelection | null>(null);
 
@@ -127,7 +126,7 @@ export function Persona() {
         return applyPersonaFieldUpdate(base, payload.path, payload.value);
       });
     },
-    [persona],
+    [persona]
   );
 
   const handleFieldEdit = useCallback(
@@ -156,13 +155,13 @@ export function Persona() {
         parse: config.parse,
       });
     },
-    [editablePersona, persona],
+    [editablePersona, persona]
   );
 
   const createFieldHandler = useCallback(
-    (config: PersonaFieldConfig) =>
-      (event: MouseEvent<HTMLElement>) => handleFieldEdit(event, config),
-    [handleFieldEdit],
+    (config: PersonaFieldConfig) => (event: MouseEvent<HTMLElement>) =>
+      handleFieldEdit(event, config),
+    [handleFieldEdit]
   );
 
   if (isLoading) {
@@ -192,28 +191,24 @@ export function Persona() {
             {/* Coluna 1 */}
             <div
               className="
-                flex flex-col xl:flex-row
-                items-center xl:items-start
-                gap-6 xl:gap-[42px]
-                mb-[10px]
-                w-full
-                max-w-full
-              "
+      flex flex-col xl:flex-row
+      items-center xl:items-start
+      text-center xl:text-left
+      gap-6 xl:gap-[42px]
+      mb-[10px]
+      w-full
+      max-w-full
+    "
             >
-              <img
-                src={PersonaImage}
-                alt="Foto ilustrativa da persona"
-                className="w-full max-w-[250px] xl:max-w-[320px]"
-              />
-
               <div
                 className="
-                  flex flex-col gap-3
-                  text-center xl:text-left
-                  w-full
-                  min-w-0
-                  max-w-[640px]
-                "
+        flex flex-col gap-3
+        items-center xl:items-start
+        text-center xl:text-left
+        w-full
+        min-w-0
+        max-w-[640px]
+      "
               >
                 <Badge
                   className="bg-[var(--tiffany-blue)] w-fit mx-auto xl:mx-0"
@@ -226,16 +221,16 @@ export function Persona() {
                       label: "Rank da persona",
                       placeholder: "Atualize o rank desta persona...",
                     })}
-                    className="inline-flex w-full items-center justify-center"
+                    className="inline-flex items-center justify-center"
                   >
                     {personaData.rank}
                   </button>
                 </Badge>
 
-                <div className="flex flex-col">
+                <div className="flex flex-col items-center xl:items-start">
                   <button
                     type="button"
-                    className={`typo-h4 text-[var(--dark-charcoal)] ${focusRingClass} text-left`}
+                    className={`typo-h4 text-[var(--dark-charcoal)] ${focusRingClass} text-center xl:text-left`}
                     onClick={createFieldHandler({
                       path: ["name"],
                       label: "Nome da persona",
@@ -246,7 +241,7 @@ export function Persona() {
                   </button>
                   <button
                     type="button"
-                    className={`typo-body-1 text-[var(--dark-charcoal)] ${focusRingClass} text-left`}
+                    className={`typo-body-1 text-[var(--dark-charcoal)] ${focusRingClass} text-center xl:text-left`}
                     onClick={createFieldHandler({
                       path: ["type"],
                       label: "Tipo da persona",
@@ -259,16 +254,16 @@ export function Persona() {
 
                 <div
                   className="
-                    h-[2px]
-                    w-[180px] sm:w-[220px] lg:w-[253px]
-                    mx-auto xl:mx-0
-                    bg-[linear-gradient(90deg,_#9124FF_4.27%,_#FF6682_63.34%,_#F2E461_113.12%)]
-                  "
+          h-[2px]
+          w-[180px] sm:w-[220px] lg:w-[253px]
+          mx-auto xl:mx-0
+          bg-[linear-gradient(90deg,_#9124FF_4.27%,_#FF6682_63.34%,_#F2E461_113.12%)]
+        "
                 />
 
                 <button
                   type="button"
-                  className={`typo-body-2 text-[var(--dark-charcoal)] ${focusRingClass} max-w-full xl:max-w-[480px] leading-snug text-left`}
+                  className={`typo-body-2 text-[var(--dark-charcoal)] ${focusRingClass} max-w-full xl:max-w-[480px] leading-snug text-center xl:text-left`}
                   onClick={createFieldHandler({
                     path: ["info"],
                     label: "Descrição da persona",
@@ -280,11 +275,11 @@ export function Persona() {
 
                 <Badge
                   className="
-                    bg-white
-                    typo-label text-[var(--dark-charcoal)]
-                    !lowercase w-fit
-                    mx-auto xl:mx-0
-                  "
+          bg-white
+          typo-label text-[var(--dark-charcoal)]
+          !lowercase w-fit
+          mx-auto xl:mx-0
+        "
                   asChild
                 >
                   <button
@@ -294,7 +289,7 @@ export function Persona() {
                       label: "Citação da persona",
                       placeholder: "Edite a citação marcante da persona...",
                     })}
-                    className="inline-flex w-full items-center justify-center"
+                    className="inline-flex items-center justify-center"
                   >
                     {personaData.quote}
                   </button>
@@ -541,15 +536,24 @@ export function Persona() {
                     type="button"
                     className={`project-compatibility-percentage text-[var(--outer-space)] ${focusRingClass}`}
                     onClick={createFieldHandler({
-                      path: ["projectCompatibility", "alinhamento_proposta_valor"],
+                      path: [
+                        "projectCompatibility",
+                        "alinhamento_proposta_valor",
+                      ],
                       label: "Alinhamento com proposta de valor",
                       placeholder: "Informe o percentual de alinhamento...",
                       formatValue: (data) =>
-                        String(data.projectCompatibility.alinhamento_proposta_valor),
+                        String(
+                          data.projectCompatibility.alinhamento_proposta_valor
+                        ),
                       parse: parseNumber,
                     })}
                   >
-                    {personaData.projectCompatibility.alinhamento_proposta_valor}%
+                    {
+                      personaData.projectCompatibility
+                        .alinhamento_proposta_valor
+                    }
+                    %
                   </button>
                 </div>
               </div>
@@ -558,12 +562,14 @@ export function Persona() {
                 <PersonaAtribbutesCard
                   atribbuteName="Maturidade digital"
                   progressLevel={
-                    (personaData.projectCompatibility.maturidade_digital / 5) * 100
+                    (personaData.projectCompatibility.maturidade_digital / 5) *
+                    100
                   }
                   onClick={createFieldHandler({
                     path: ["projectCompatibility", "maturidade_digital"],
                     label: "Maturidade digital",
-                    placeholder: "Defina um valor de 0 a 5 para maturidade digital...",
+                    placeholder:
+                      "Defina um valor de 0 a 5 para maturidade digital...",
                     formatValue: (data) =>
                       String(data.projectCompatibility.maturidade_digital),
                     parse: parseNumber,
@@ -572,12 +578,14 @@ export function Persona() {
                 <PersonaAtribbutesCard
                   atribbuteName="Agilidade no Uso"
                   progressLevel={
-                    (personaData.projectCompatibility.agilidade_no_uso / 5) * 100
+                    (personaData.projectCompatibility.agilidade_no_uso / 5) *
+                    100
                   }
                   onClick={createFieldHandler({
                     path: ["projectCompatibility", "agilidade_no_uso"],
                     label: "Agilidade no uso",
-                    placeholder: "Defina um valor de 0 a 5 para agilidade no uso...",
+                    placeholder:
+                      "Defina um valor de 0 a 5 para agilidade no uso...",
                     formatValue: (data) =>
                       String(data.projectCompatibility.agilidade_no_uso),
                     parse: parseNumber,
@@ -586,13 +594,15 @@ export function Persona() {
                 <PersonaAtribbutesCard
                   atribbuteName="Nível de Fricção Aceitável"
                   progressLevel={
-                    (personaData.projectCompatibility.nivel_friccao_aceitavel / 5) *
+                    (personaData.projectCompatibility.nivel_friccao_aceitavel /
+                      5) *
                     100
                   }
                   onClick={createFieldHandler({
                     path: ["projectCompatibility", "nivel_friccao_aceitavel"],
                     label: "Nível de fricção aceitável",
-                    placeholder: "Defina um valor de 0 a 5 para a fricção aceitável...",
+                    placeholder:
+                      "Defina um valor de 0 a 5 para a fricção aceitável...",
                     formatValue: (data) =>
                       String(data.projectCompatibility.nivel_friccao_aceitavel),
                     parse: parseNumber,
@@ -601,27 +611,37 @@ export function Persona() {
                 <PersonaAtribbutesCard
                   atribbuteName="Nível de Fricção Não Aceitável"
                   progressLevel={
-                    (personaData.projectCompatibility.nivel_friccao_nao_aceitavel / 5) *
+                    (personaData.projectCompatibility
+                      .nivel_friccao_nao_aceitavel /
+                      5) *
                     100
                   }
                   onClick={createFieldHandler({
-                    path: ["projectCompatibility", "nivel_friccao_nao_aceitavel"],
+                    path: [
+                      "projectCompatibility",
+                      "nivel_friccao_nao_aceitavel",
+                    ],
                     label: "Nível de fricção não aceitável",
-                    placeholder: "Defina um valor de 0 a 5 para a fricção não aceitável...",
+                    placeholder:
+                      "Defina um valor de 0 a 5 para a fricção não aceitável...",
                     formatValue: (data) =>
-                      String(data.projectCompatibility.nivel_friccao_nao_aceitavel),
+                      String(
+                        data.projectCompatibility.nivel_friccao_nao_aceitavel
+                      ),
                     parse: parseNumber,
                   })}
                 />
                 <PersonaAtribbutesCard
                   atribbuteName="Conexão com Marca"
                   progressLevel={
-                    (personaData.projectCompatibility.conexao_com_marca / 5) * 100
+                    (personaData.projectCompatibility.conexao_com_marca / 5) *
+                    100
                   }
                   onClick={createFieldHandler({
                     path: ["projectCompatibility", "conexao_com_marca"],
                     label: "Conexão com marca",
-                    placeholder: "Defina um valor de 0 a 5 para conexão com a marca...",
+                    placeholder:
+                      "Defina um valor de 0 a 5 para conexão com a marca...",
                     formatValue: (data) =>
                       String(data.projectCompatibility.conexao_com_marca),
                     parse: parseNumber,
