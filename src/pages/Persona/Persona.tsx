@@ -37,6 +37,24 @@ const parseNumber = (input: string) => {
   return Number.isFinite(parsed) ? parsed : null;
 };
 
+const clampPercentage = (value: number) => {
+  if (!Number.isFinite(value)) {
+    return 0;
+  }
+
+  return Math.min(100, Math.max(0, value));
+};
+
+const fivePointScaleToPercent = (value: unknown) => {
+  const numeric = Number(value);
+
+  if (!Number.isFinite(numeric)) {
+    return 0;
+  }
+
+  return clampPercentage((numeric / 5) * 100);
+};
+
 function getValueFromPath(persona: PersonaResponse, path: PersonaFieldPath) {
   let current: unknown = persona;
 
@@ -176,6 +194,127 @@ export function Persona() {
     return null;
   }
 
+  const alignmentPercent = clampPercentage(
+    Number(personaData.projectCompatibility.alinhamento_proposta_valor ?? 0),
+  );
+
+  const compatibilityMetrics = [
+    {
+      key: "maturidade_digital",
+      path: ["projectCompatibility", "maturidade_digital"] as PersonaFieldPath,
+      label: "Maturidade digital",
+      placeholder: "Defina um valor de 0 a 5 para maturidade digital...",
+      formatValue: (data: PersonaResponse) =>
+        String(data.projectCompatibility.maturidade_digital),
+      parse: parseNumber,
+      percent: fivePointScaleToPercent(
+        personaData.projectCompatibility.maturidade_digital,
+      ),
+    },
+    {
+      key: "agilidade_no_uso",
+      path: ["projectCompatibility", "agilidade_no_uso"] as PersonaFieldPath,
+      label: "Agilidade no uso",
+      placeholder: "Defina um valor de 0 a 5 para agilidade no uso...",
+      formatValue: (data: PersonaResponse) =>
+        String(data.projectCompatibility.agilidade_no_uso),
+      parse: parseNumber,
+      percent: fivePointScaleToPercent(
+        personaData.projectCompatibility.agilidade_no_uso,
+      ),
+    },
+    {
+      key: "nivel_friccao_aceitavel",
+      path: ["projectCompatibility", "nivel_friccao_aceitavel"] as PersonaFieldPath,
+      label: "Nível de fricção aceitável",
+      placeholder: "Defina um valor de 0 a 5 para a fricção aceitável...",
+      formatValue: (data: PersonaResponse) =>
+        String(data.projectCompatibility.nivel_friccao_aceitavel),
+      parse: parseNumber,
+      percent: fivePointScaleToPercent(
+        personaData.projectCompatibility.nivel_friccao_aceitavel,
+      ),
+    },
+    {
+      key: "nivel_friccao_nao_aceitavel",
+      path: [
+        "projectCompatibility",
+        "nivel_friccao_nao_aceitavel",
+      ] as PersonaFieldPath,
+      label: "Nível de fricção não aceitável",
+      placeholder:
+        "Defina um valor de 0 a 5 para a fricção não aceitável...",
+      formatValue: (data: PersonaResponse) =>
+        String(data.projectCompatibility.nivel_friccao_nao_aceitavel),
+      parse: parseNumber,
+      percent: fivePointScaleToPercent(
+        personaData.projectCompatibility.nivel_friccao_nao_aceitavel,
+      ),
+    },
+    {
+      key: "conexao_com_marca",
+      path: ["projectCompatibility", "conexao_com_marca"] as PersonaFieldPath,
+      label: "Conexão com marca",
+      placeholder: "Defina um valor de 0 a 5 para conexão com a marca...",
+      formatValue: (data: PersonaResponse) =>
+        String(data.projectCompatibility.conexao_com_marca),
+      parse: parseNumber,
+      percent: fivePointScaleToPercent(
+        personaData.projectCompatibility.conexao_com_marca,
+      ),
+    },
+  ];
+
+  const compatibilityAverage = Math.round(
+    (alignmentPercent +
+      compatibilityMetrics.reduce(
+        (total, metric) => total + metric.percent,
+        0,
+      )) /
+      (compatibilityMetrics.length + 1),
+  );
+
+  const locationMetaChips = [
+    {
+      key: "habitantes",
+      label: "Habitantes",
+      value: personaData.location.habitantes,
+      path: ["location", "habitantes"] as PersonaFieldPath,
+      placeholder: "Descreva informações sobre os habitantes...",
+    },
+    {
+      key: "regiao",
+      label: "Região",
+      value: personaData.location.regiao,
+      path: ["location", "regiao"] as PersonaFieldPath,
+      placeholder: "Atualize a região da persona...",
+    },
+  ];
+
+  const locationInsights = [
+    {
+      key: "conectividade",
+      title: "Conectividade",
+      value: personaData.location.conectividade,
+      path: ["location", "conectividade"] as PersonaFieldPath,
+      placeholder: "Descreva o nível de conectividade...",
+    },
+    {
+      key: "comportamento_consumo",
+      title: "Comportamento de consumo",
+      value: personaData.location.comportamento_consumo,
+      path: ["location", "comportamento_consumo"] as PersonaFieldPath,
+      placeholder: "Detalhe o comportamento de consumo...",
+    },
+    {
+      key: "influencias_locais",
+      title: "Influências locais",
+      value: personaData.location.influencias_locais,
+      path: ["location", "influencias_locais"] as PersonaFieldPath,
+      placeholder: "Descreva as influências locais relevantes...",
+    },
+  ];
+
   return (
     <Layout personaId={personaData.id}>
       <div className="w-full overflow-x-hidden">
@@ -220,7 +359,7 @@ export function Persona() {
                       label: "Rank da persona",
                       placeholder: "Atualize o rank desta persona...",
                     })}
-                    className="inline-flex w-full items-center justify-center"
+                    className="inline-flex items-center justify-center"
                   >
                     {personaData.rank}
                   </button>
@@ -288,7 +427,7 @@ export function Persona() {
                       label: "Citação da persona",
                       placeholder: "Edite a citação marcante da persona...",
                     })}
-                    className="inline-flex w-full items-center justify-center"
+                    className="inline-flex items-center justify-center"
                   >
                     {personaData.quote}
                   </button>
@@ -433,7 +572,7 @@ export function Persona() {
                 Localização
               </span>
 
-              <div className="flex flex-col">
+              <div className="flex flex-col gap-4 rounded-[12px] bg-[var(--ghost-white)] p-4">
                 <button
                   type="button"
                   className={`typo-city text-left text-[var(--outer-space)] ${focusRingClass}`}
@@ -445,182 +584,108 @@ export function Persona() {
                 >
                   {personaData.location.cidade}
                 </button>
-                <button
-                  type="button"
-                  className={`typo-roboto-label text-left text-[var(--sonic-silver)] ${focusRingClass}`}
-                  onClick={createFieldHandler({
-                    path: ["location", "habitantes"],
-                    label: "Habitantes",
-                    placeholder: "Descreva informações sobre os habitantes...",
-                  })}
-                >
-                  {personaData.location.habitantes}
-                </button>
+
+                <div className="flex flex-wrap gap-3">
+                  {locationMetaChips.map((chip) => (
+                    <button
+                      key={chip.key}
+                      type="button"
+                      className={`flex flex-col rounded-[10px] bg-white px-3 py-2 text-left shadow-[0_4px_12px_rgba(0,0,0,0.06)] ${focusRingClass}`}
+                      onClick={createFieldHandler({
+                        path: chip.path,
+                        label: chip.label,
+                        placeholder: chip.placeholder,
+                      })}
+                    >
+                      <span className="typo-caption text-[var(--sonic-silver)] uppercase tracking-[0.08em]">
+                        {chip.label}
+                      </span>
+                      <span className="typo-roboto-label text-[var(--dark-charcoal)]">
+                        {chip.value}
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              <button
-                type="button"
-                className={`typo-roboto-label text-left text-[var(--sonic-silver)] ${focusRingClass}`}
-                onClick={createFieldHandler({
-                  path: ["location", "regiao"],
-                  label: "Região",
-                  placeholder: "Atualize a região da persona...",
-                })}
-              >
-                {personaData.location.regiao}
-              </button>
-
-              <div className="flex flex-col gap-3">
-                <span className="typo-subtitle-1 text-[var(--dark-charcoal)]">
-                  Conectividade
-                </span>
-                <button
-                  type="button"
-                  className={`typo-roboto-label text-left text-[var(--sonic-silver)] ${focusRingClass}`}
-                  onClick={createFieldHandler({
-                    path: ["location", "conectividade"],
-                    label: "Conectividade",
-                    placeholder: "Descreva o nível de conectividade...",
-                  })}
-                >
-                  {personaData.location.conectividade}
-                </button>
-              </div>
-
-              <div className="flex flex-col gap-3">
-                <span className="typo-subtitle-1 text-[var(--dark-charcoal)]">
-                  Comportamento de Consumo
-                </span>
-                <button
-                  type="button"
-                  className={`typo-roboto-label text-left text-[var(--sonic-silver)] ${focusRingClass}`}
-                  onClick={createFieldHandler({
-                    path: ["location", "comportamento_consumo"],
-                    label: "Comportamento de consumo",
-                    placeholder: "Detalhe o comportamento de consumo...",
-                  })}
-                >
-                  {personaData.location.comportamento_consumo}
-                </button>
-              </div>
-
-              <div className="flex flex-col gap-3">
-                <span className="typo-subtitle-1 text-[var(--dark-charcoal)]">
-                  Influências Locais
-                </span>
-                <button
-                  type="button"
-                  className={`typo-roboto-label text-left text-[var(--sonic-silver)] ${focusRingClass}`}
-                  onClick={createFieldHandler({
-                    path: ["location", "influencias_locais"],
-                    label: "Influências locais",
-                    placeholder: "Descreva as influências locais relevantes...",
-                  })}
-                >
-                  {personaData.location.influencias_locais}
-                </button>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {locationInsights.map((insight) => (
+                  <button
+                    key={insight.key}
+                    type="button"
+                    className={`flex h-full flex-col gap-2 rounded-[12px] bg-white px-4 py-3 text-left shadow-[0_6px_18px_rgba(0,0,0,0.07)] ${focusRingClass}`}
+                    onClick={createFieldHandler({
+                      path: insight.path,
+                      label: insight.title,
+                      placeholder: insight.placeholder,
+                    })}
+                  >
+                    <span className="typo-subtitle-1 text-[var(--dark-charcoal)]">
+                      {insight.title}
+                    </span>
+                    <span className="typo-roboto-label text-[var(--sonic-silver)] leading-relaxed">
+                      {insight.value}
+                    </span>
+                  </button>
+                ))}
               </div>
             </div>
 
             <div className="bg-white rounded-[8px] p-[22px] flex flex-col gap-6">
-              <div className="flex justify-between items-center w-full">
-                <span className="typo-h6 text-[var(--dark-charcoal)] w-[164px]">
-                  Compatibilidade com o projeto
-                </span>
-                <div className="flex gap-3 items-center">
-                  <span className="typo-roboto-label text-[var(--sonic-silver)] w-[106px]">
-                    Alinhamento com proposta de valor
+              <div className="flex flex-col gap-4 rounded-[12px] bg-[var(--ghost-white)] p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-1">
+                  <span className="typo-h6 text-[var(--dark-charcoal)]">
+                    Compatibilidade com o projeto
                   </span>
-                  <button
-                    type="button"
-                    className={`project-compatibility-percentage text-[var(--outer-space)] ${focusRingClass}`}
-                    onClick={createFieldHandler({
-                      path: ["projectCompatibility", "alinhamento_proposta_valor"],
-                      label: "Alinhamento com proposta de valor",
-                      placeholder: "Informe o percentual de alinhamento...",
-                      formatValue: (data) =>
-                        String(data.projectCompatibility.alinhamento_proposta_valor),
-                      parse: parseNumber,
-                    })}
-                  >
-                    {personaData.projectCompatibility.alinhamento_proposta_valor}%
-                  </button>
+                  <span className="typo-roboto-label text-[var(--sonic-silver)]">
+                    Visão geral dos indicadores de aderência.
+                  </span>
+                </div>
+                <div className="flex items-baseline gap-2">
+                  <span className="typo-roboto-label text-[var(--sonic-silver)]">
+                    Compatibilidade média
+                  </span>
+                  <span className="text-[42px] font-semibold leading-none text-[var(--dark-charcoal)]">
+                    {compatibilityAverage}%
+                  </span>
                 </div>
               </div>
 
-              <div className="flex flex-col gap-6">
-                <PersonaAtribbutesCard
-                  atribbuteName="Maturidade digital"
-                  progressLevel={
-                    (personaData.projectCompatibility.maturidade_digital / 5) * 100
-                  }
-                  onClick={createFieldHandler({
-                    path: ["projectCompatibility", "maturidade_digital"],
-                    label: "Maturidade digital",
-                    placeholder: "Defina um valor de 0 a 5 para maturidade digital...",
-                    formatValue: (data) =>
-                      String(data.projectCompatibility.maturidade_digital),
-                    parse: parseNumber,
-                  })}
-                />
-                <PersonaAtribbutesCard
-                  atribbuteName="Agilidade no Uso"
-                  progressLevel={
-                    (personaData.projectCompatibility.agilidade_no_uso / 5) * 100
-                  }
-                  onClick={createFieldHandler({
-                    path: ["projectCompatibility", "agilidade_no_uso"],
-                    label: "Agilidade no uso",
-                    placeholder: "Defina um valor de 0 a 5 para agilidade no uso...",
-                    formatValue: (data) =>
-                      String(data.projectCompatibility.agilidade_no_uso),
-                    parse: parseNumber,
-                  })}
-                />
-                <PersonaAtribbutesCard
-                  atribbuteName="Nível de Fricção Aceitável"
-                  progressLevel={
-                    (personaData.projectCompatibility.nivel_friccao_aceitavel / 5) *
-                    100
-                  }
-                  onClick={createFieldHandler({
-                    path: ["projectCompatibility", "nivel_friccao_aceitavel"],
-                    label: "Nível de fricção aceitável",
-                    placeholder: "Defina um valor de 0 a 5 para a fricção aceitável...",
-                    formatValue: (data) =>
-                      String(data.projectCompatibility.nivel_friccao_aceitavel),
-                    parse: parseNumber,
-                  })}
-                />
-                <PersonaAtribbutesCard
-                  atribbuteName="Nível de Fricção Não Aceitável"
-                  progressLevel={
-                    (personaData.projectCompatibility.nivel_friccao_nao_aceitavel / 5) *
-                    100
-                  }
-                  onClick={createFieldHandler({
-                    path: ["projectCompatibility", "nivel_friccao_nao_aceitavel"],
-                    label: "Nível de fricção não aceitável",
-                    placeholder: "Defina um valor de 0 a 5 para a fricção não aceitável...",
-                    formatValue: (data) =>
-                      String(data.projectCompatibility.nivel_friccao_nao_aceitavel),
-                    parse: parseNumber,
-                  })}
-                />
-                <PersonaAtribbutesCard
-                  atribbuteName="Conexão com Marca"
-                  progressLevel={
-                    (personaData.projectCompatibility.conexao_com_marca / 5) * 100
-                  }
-                  onClick={createFieldHandler({
-                    path: ["projectCompatibility", "conexao_com_marca"],
-                    label: "Conexão com marca",
-                    placeholder: "Defina um valor de 0 a 5 para conexão com a marca...",
-                    formatValue: (data) =>
-                      String(data.projectCompatibility.conexao_com_marca),
-                    parse: parseNumber,
-                  })}
-                />
+              <button
+                type="button"
+                className={`flex items-center justify-between gap-4 rounded-[12px] bg-[var(--ghost-white)] px-4 py-3 text-left ${focusRingClass}`}
+                onClick={createFieldHandler({
+                  path: ["projectCompatibility", "alinhamento_proposta_valor"],
+                  label: "Alinhamento com proposta de valor",
+                  placeholder: "Informe o percentual de alinhamento...",
+                  formatValue: (data) =>
+                    String(data.projectCompatibility.alinhamento_proposta_valor),
+                  parse: parseNumber,
+                })}
+              >
+                <span className="typo-roboto-label text-[var(--sonic-silver)] uppercase tracking-[0.08em]">
+                  Alinhamento com proposta de valor
+                </span>
+                <span className="typo-h4 text-[var(--outer-space)]">
+                  {alignmentPercent}%
+                </span>
+              </button>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {compatibilityMetrics.map((metric) => (
+                  <PersonaAtribbutesCard
+                    key={metric.key}
+                    atribbuteName={metric.label}
+                    progressLevel={metric.percent}
+                    onClick={createFieldHandler({
+                      path: metric.path,
+                      label: metric.label,
+                      placeholder: metric.placeholder,
+                      formatValue: metric.formatValue,
+                      parse: metric.parse,
+                    })}
+                  />
+                ))}
               </div>
             </div>
           </div>
