@@ -7,6 +7,7 @@ import { LoadingOverlay } from "@/design-system/components/loadingOverlay";
 import { PersonaAtribbutesCard } from "@/design-system/components/personaAtribbutesCard";
 import { PersonaInfoCard } from "@/design-system/components/personaInfoCard";
 import { Badge } from "@/design-system/atoms/badge";
+import locationMapBackground from "@/assets/location-map-dots.svg";
 import { fetchPersonaById } from "@/services/persona";
 import { useQuery } from "@tanstack/react-query";
 import { CloseSquare } from "iconsax-reactjs";
@@ -274,7 +275,7 @@ export function Persona() {
       (compatibilityMetrics.length + 1),
   );
 
-  const locationMetaChips = [
+  const locationSummaryItems = [
     {
       key: "habitantes",
       label: "Habitantes",
@@ -291,7 +292,7 @@ export function Persona() {
     },
   ];
 
-  const locationInsights = [
+  const locationDetails = [
     {
       key: "conectividade",
       title: "Conectividade",
@@ -567,67 +568,67 @@ export function Persona() {
 
           {/* Coluna 3 */}
           <div className="flex flex-col gap-[22px] min-w-0">
-            <div className="bg-white rounded-[8px] p-[22px] flex flex-col gap-6">
-              <span className="typo-h6 text-[var(--dark-charcoal)]">
-                Localização
-              </span>
+            <div className="relative overflow-hidden rounded-[20px] bg-white p-6 sm:p-8">
+              <div className="pointer-events-none absolute inset-0">
+                <img
+                  src={locationMapBackground}
+                  alt=""
+                  className="absolute inset-y-0 right-[-40px] h-[140%] max-h-none w-auto object-contain opacity-60"
+                />
+              </div>
 
-              <div className="flex flex-col gap-4 rounded-[12px] bg-[var(--ghost-white)] p-4">
-                <button
-                  type="button"
-                  className={`typo-city text-left text-[var(--outer-space)] ${focusRingClass}`}
-                  onClick={createFieldHandler({
-                    path: ["location", "cidade"],
-                    label: "Cidade",
-                    placeholder: "Atualize a cidade da persona...",
-                  })}
-                >
-                  {personaData.location.cidade}
-                </button>
-
-                <div className="flex flex-wrap gap-3">
-                  {locationMetaChips.map((chip) => (
+              <div className="relative z-10 flex flex-col gap-6 text-left">
+                <div className="flex flex-col gap-2">
+                  <span className="typo-h6 text-[var(--dark-charcoal)]">
+                    Localização
+                  </span>
+                  <button
+                    type="button"
+                    className={`typo-city text-left text-[var(--outer-space)] ${focusRingClass}`}
+                    onClick={createFieldHandler({
+                      path: ["location", "cidade"],
+                      label: "Cidade",
+                      placeholder: "Atualize a cidade da persona...",
+                    })}
+                  >
+                    {personaData.location.cidade}
+                  </button>
+                  {locationSummaryItems.map((item) => (
                     <button
-                      key={chip.key}
+                      key={item.key}
                       type="button"
-                      className={`flex flex-col rounded-[10px] bg-white px-3 py-2 text-left shadow-[0_4px_12px_rgba(0,0,0,0.06)] ${focusRingClass}`}
+                      className={`typo-body-2 text-left text-[var(--sonic-silver)] leading-relaxed ${focusRingClass}`}
                       onClick={createFieldHandler({
-                        path: chip.path,
-                        label: chip.label,
-                        placeholder: chip.placeholder,
+                        path: item.path,
+                        label: item.label,
+                        placeholder: item.placeholder,
                       })}
                     >
-                      <span className="typo-caption text-[var(--sonic-silver)] uppercase tracking-[0.08em]">
-                        {chip.label}
-                      </span>
-                      <span className="typo-roboto-label text-[var(--dark-charcoal)]">
-                        {chip.value}
-                      </span>
+                      {item.value}
                     </button>
                   ))}
                 </div>
-              </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {locationInsights.map((insight) => (
-                  <button
-                    key={insight.key}
-                    type="button"
-                    className={`flex h-full flex-col gap-2 rounded-[12px] bg-white px-4 py-3 text-left shadow-[0_6px_18px_rgba(0,0,0,0.07)] ${focusRingClass}`}
-                    onClick={createFieldHandler({
-                      path: insight.path,
-                      label: insight.title,
-                      placeholder: insight.placeholder,
-                    })}
-                  >
-                    <span className="typo-subtitle-1 text-[var(--dark-charcoal)]">
-                      {insight.title}
-                    </span>
-                    <span className="typo-roboto-label text-[var(--sonic-silver)] leading-relaxed">
-                      {insight.value}
-                    </span>
-                  </button>
-                ))}
+                <div className="flex flex-col gap-4">
+                  {locationDetails.map((detail) => (
+                    <div key={detail.key} className="flex flex-col gap-1">
+                      <span className="typo-subtitle-2 text-[var(--outer-space)]">
+                        {detail.title}
+                      </span>
+                      <button
+                        type="button"
+                        className={`typo-body-2 text-left text-[var(--sonic-silver)] leading-relaxed ${focusRingClass}`}
+                        onClick={createFieldHandler({
+                          path: detail.path,
+                          label: detail.title,
+                          placeholder: detail.placeholder,
+                        })}
+                      >
+                        {detail.value}
+                      </button>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
 
