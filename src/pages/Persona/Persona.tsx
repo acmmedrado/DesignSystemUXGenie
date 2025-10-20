@@ -8,6 +8,7 @@ import { PersonaAtribbutesCard } from "@/design-system/components/personaAtribbu
 import { PersonaInfoCard } from "@/design-system/components/personaInfoCard";
 import { Badge } from "@/design-system/atoms/badge";
 import locationMapBackground from "@/assets/location-map-dots.svg";
+import styles from "./LocationCard.module.css";
 import { fetchPersonaById } from "@/services/persona";
 import { useQuery } from "@tanstack/react-query";
 import { CloseSquare } from "iconsax-reactjs";
@@ -568,23 +569,19 @@ export function Persona() {
 
           {/* Coluna 3 */}
           <div className="flex flex-col gap-[22px] min-w-0">
-            <div className="relative overflow-hidden rounded-[20px] bg-white p-6 sm:p-8">
-              <div className="pointer-events-none absolute inset-0">
-                <img
-                  src={locationMapBackground}
-                  alt=""
-                  className="absolute inset-y-0 right-[-40px] h-[140%] max-h-none w-auto object-contain opacity-60"
-                />
+            <div className={`bg-white rounded-[20px] p-6 sm:p-8 ${styles.locationCard}`}>
+              <div className={styles.mapWrapper} aria-hidden="true">
+                <img src={locationMapBackground} alt="" className={styles.mapImage} />
+                <div className={styles.mapOverlay} />
+                <div className={styles.mapMarker} />
               </div>
 
-              <div className="relative z-10 flex flex-col gap-6 text-left">
-                <div className="flex flex-col gap-2">
-                  <span className="typo-h6 text-[var(--dark-charcoal)]">
-                    Localização
-                  </span>
+              <div className={styles.content}>
+                <div className={styles.sectionHeader}>
+                  <span className="typo-h6 text-[var(--dark-charcoal)]">Localização</span>
                   <button
                     type="button"
-                    className={`typo-city text-left text-[var(--outer-space)] ${focusRingClass}`}
+                    className={`${styles.cityButton} ${focusRingClass}`}
                     onClick={createFieldHandler({
                       path: ["location", "cidade"],
                       label: "Cidade",
@@ -593,40 +590,41 @@ export function Persona() {
                   >
                     {personaData.location.cidade}
                   </button>
+                </div>
+
+                <div className={styles.summaryList}>
                   {locationSummaryItems.map((item) => (
                     <button
                       key={item.key}
                       type="button"
-                      className={`typo-body-2 text-left text-[var(--sonic-silver)] leading-relaxed ${focusRingClass}`}
+                      className={`${styles.fieldButton} ${focusRingClass}`}
                       onClick={createFieldHandler({
                         path: item.path,
                         label: item.label,
                         placeholder: item.placeholder,
                       })}
                     >
-                      {item.value}
+                      <span className={styles.subtitle}>{item.label}</span>
+                      <span className={styles.text}>{item.value}</span>
                     </button>
                   ))}
                 </div>
 
-                <div className="flex flex-col gap-4">
+                <div className={styles.detailsList}>
                   {locationDetails.map((detail) => (
-                    <div key={detail.key} className="flex flex-col gap-1">
-                      <span className="typo-subtitle-2 text-[var(--outer-space)]">
-                        {detail.title}
-                      </span>
-                      <button
-                        type="button"
-                        className={`typo-body-2 text-left text-[var(--sonic-silver)] leading-relaxed ${focusRingClass}`}
-                        onClick={createFieldHandler({
-                          path: detail.path,
-                          label: detail.title,
-                          placeholder: detail.placeholder,
-                        })}
-                      >
-                        {detail.value}
-                      </button>
-                    </div>
+                    <button
+                      key={detail.key}
+                      type="button"
+                      className={`${styles.fieldButton} ${focusRingClass}`}
+                      onClick={createFieldHandler({
+                        path: detail.path,
+                        label: detail.title,
+                        placeholder: detail.placeholder,
+                      })}
+                    >
+                      <span className={styles.subtitle}>{detail.title}</span>
+                      <span className={styles.text}>{detail.value}</span>
+                    </button>
                   ))}
                 </div>
               </div>
