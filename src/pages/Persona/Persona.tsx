@@ -1,5 +1,6 @@
+import { useCallback, useEffect, useState, type MouseEvent } from "react";
+
 import { Layout } from "../Persona/Layout";
-import PersonaImage from "@/assets/persona-image.svg";
 import ComportamentalTendencyChart from "@/design-system/components/comportamentalTendencyChart";
 import type { PersonaResponse } from "@/design-system/components/CreatePersonaMultiStepDialog";
 import { LoadingOverlay } from "@/design-system/components/loadingOverlay";
@@ -10,6 +11,80 @@ import { fetchPersonaById } from "@/services/persona";
 import { useQuery } from "@tanstack/react-query";
 import { CloseSquare } from "iconsax-reactjs";
 import { useParams } from "react-router";
+
+import {
+  PersonaFieldEditDialog,
+  type PersonaFieldEditPayload,
+  type PersonaFieldSelection,
+} from "./components/PersonaFieldEditDialog";
+
+type PersonaFieldPath = (string | number)[];
+
+type PersonaFieldConfig = {
+  path: PersonaFieldPath;
+  label: string;
+  placeholder?: string;
+  formatValue?: (persona: PersonaResponse) => string;
+  parse?: (input: string) => string | number | null;
+};
+
+const focusRingClass =
+  "outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[var(--tiffany-blue)] focus-visible:ring-offset-white";
+
+const parseNumber = (input: string) => {
+  const normalized = input.replace(",", ".");
+  const parsed = Number(normalized);
+  return Number.isFinite(parsed) ? parsed : null;
+};
+
+function getValueFromPath(persona: PersonaResponse, path: PersonaFieldPath) {
+  let current: unknown = persona;
+
+  for (const segment of path) {
+    if (current == null || typeof current !== "object") {
+      return "";
+    }
+    current = (current as Record<string | number, unknown>)[segment];
+  }
+
+  if (current == null) {
+    return "";
+  }
+
+  return String(current);
+}
+
+function applyPersonaFieldUpdate(
+  persona: PersonaResponse,
+  path: PersonaFieldPath,
+  value: string | number,
+): PersonaResponse {
+  const next: PersonaResponse = {
+    ...persona,
+    hashtags: [...(persona.hashtags ?? [])],
+    radarChart: { ...persona.radarChart },
+    location: { ...persona.location },
+    projectCompatibility: { ...persona.projectCompatibility },
+  };
+
+  let current: any = next;
+  for (let index = 0; index < path.length - 1; index += 1) {
+    const segment = path[index];
+    const existing = current[segment];
+
+    if (Array.isArray(existing)) {
+      current[segment] = [...existing];
+    } else if (existing && typeof existing === "object") {
+      current[segment] = { ...existing };
+    }
+
+    current = current[segment];
+  }
+
+  current[path[path.length - 1]] = value;
+
+  return next;
+}
 
 export function Persona() {
   const { personaId } = useParams();
@@ -24,6 +99,71 @@ export function Persona() {
     enabled: !!personaId,
   });
 
+  const [editablePersona, setEditablePersona] = useState<PersonaResponse | null>(
+    null,
+  );
+  const [fieldSelection, setFieldSelection] =
+    useState<PersonaFieldSelection | null>(null);
+
+  useEffect(() => {
+    if (persona) {
+      setEditablePersona(persona);
+    }
+  }, [persona]);
+
+  const personaData = editablePersona ?? persona;
+
+  const handleDialogClose = useCallback(() => {
+    setFieldSelection(null);
+  }, []);
+
+  const handleFieldSave = useCallback(
+    (payload: PersonaFieldEditPayload) => {
+      setEditablePersona((prev) => {
+        const base = prev ?? persona;
+        if (!base) return prev;
+
+        return applyPersonaFieldUpdate(base, payload.path, payload.value);
+      });
+    },
+    [persona],
+  );
+
+  const handleFieldEdit = useCallback(
+    (event: MouseEvent<HTMLElement>, config: PersonaFieldConfig) => {
+      const base = editablePersona ?? persona;
+      if (!base) return;
+
+      const target = event.currentTarget as HTMLElement;
+      const rect = target.getBoundingClientRect();
+
+      const value = config.formatValue
+        ? config.formatValue(base)
+        : getValueFromPath(base, config.path);
+
+      setFieldSelection({
+        path: config.path,
+        label: config.label,
+        value,
+        placeholder: config.placeholder,
+        anchorRect: {
+          top: rect.top,
+          left: rect.left,
+          width: rect.width,
+          height: rect.height,
+        },
+        parse: config.parse,
+      });
+    },
+    [editablePersona, persona],
+  );
+
+  const createFieldHandler = useCallback(
+    (config: PersonaFieldConfig) =>
+      (event: MouseEvent<HTMLElement>) => handleFieldEdit(event, config),
+    [handleFieldEdit],
+  );
+
   if (isLoading) {
     return <LoadingOverlay text="Carregando dados da persona..." />;
   }
@@ -32,8 +172,12 @@ export function Persona() {
     return <LoadingOverlay text="Erro ao carregar os dados da persona.." />;
   }
 
+  if (!personaData) {
+    return null;
+  }
+
   return (
-    <Layout personaId={persona?.id}>
+    <Layout personaId={personaData.id}>
       <div className="w-full overflow-x-hidden">
         <div
           className="
@@ -65,17 +209,46 @@ export function Persona() {
                   max-w-[640px]
                 "
               >
-                <Badge className="bg-[var(--tiffany-blue)] w-fit mx-auto xl:mx-0">
-                  {persona.rank}
+                <Badge
+                  className="bg-[var(--tiffany-blue)] w-fit mx-auto xl:mx-0"
+                  asChild
+                >
+                  <button
+                    type="button"
+                    onClick={createFieldHandler({
+                      path: ["rank"],
+                      label: "Rank da persona",
+                      placeholder: "Atualize o rank desta persona...",
+                    })}
+                    className="inline-flex w-full items-center justify-center"
+                  >
+                    {personaData.rank}
+                  </button>
                 </Badge>
 
                 <div className="flex flex-col">
-                  <span className="typo-h4 text-[var(--dark-charcoal)]">
-                    {persona.name}
-                  </span>
-                  <span className="typo-body-1 text-[var(--dark-charcoal)]">
-                    {persona.type}
-                  </span>
+                  <button
+                    type="button"
+                    className={`typo-h4 text-[var(--dark-charcoal)] ${focusRingClass} text-left`}
+                    onClick={createFieldHandler({
+                      path: ["name"],
+                      label: "Nome da persona",
+                      placeholder: "Atualize o nome da persona...",
+                    })}
+                  >
+                    {personaData.name}
+                  </button>
+                  <button
+                    type="button"
+                    className={`typo-body-1 text-[var(--dark-charcoal)] ${focusRingClass} text-left`}
+                    onClick={createFieldHandler({
+                      path: ["type"],
+                      label: "Tipo da persona",
+                      placeholder: "Defina o arquétipo desta persona...",
+                    })}
+                  >
+                    {personaData.type}
+                  </button>
                 </div>
 
                 <div
@@ -87,16 +260,17 @@ export function Persona() {
                   "
                 />
 
-                <span
-                  className="
-                    typo-body-2 text-[var(--dark-charcoal)]
-                    max-w-full xl:max-w-[480px]
-                    leading-snug
-                    break-words
-                  "
+                <button
+                  type="button"
+                  className={`typo-body-2 text-[var(--dark-charcoal)] ${focusRingClass} max-w-full xl:max-w-[480px] leading-snug text-left`}
+                  onClick={createFieldHandler({
+                    path: ["info"],
+                    label: "Descrição da persona",
+                    placeholder: "Atualize a descrição geral da persona...",
+                  })}
                 >
-                  {persona.info}
-                </span>
+                  {personaData.info}
+                </button>
 
                 <Badge
                   className="
@@ -105,8 +279,19 @@ export function Persona() {
                     !lowercase w-fit
                     mx-auto xl:mx-0
                   "
+                  asChild
                 >
-                  {persona.quote}
+                  <button
+                    type="button"
+                    onClick={createFieldHandler({
+                      path: ["quote"],
+                      label: "Citação da persona",
+                      placeholder: "Edite a citação marcante da persona...",
+                    })}
+                    className="inline-flex w-full items-center justify-center"
+                  >
+                    {personaData.quote}
+                  </button>
                 </Badge>
               </div>
             </div>
@@ -115,23 +300,48 @@ export function Persona() {
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-[18px]">
               <PersonaInfoCard
                 title="Comportamento Principal"
-                text={persona.mainBehavior}
+                text={personaData.mainBehavior}
+                onClick={createFieldHandler({
+                  path: ["mainBehavior"],
+                  label: "Comportamento principal",
+                  placeholder: "Atualize o comportamento principal...",
+                })}
               />
               <PersonaInfoCard
                 title="Motivação Principal"
-                text={persona.mainMotivation}
+                text={personaData.mainMotivation}
+                onClick={createFieldHandler({
+                  path: ["mainMotivation"],
+                  label: "Motivação principal",
+                  placeholder: "Descreva a principal motivação...",
+                })}
               />
               <PersonaInfoCard
                 title="Principal Dor ou Frustração"
-                text={persona.mainPainPoint}
+                text={personaData.mainPainPoint}
+                onClick={createFieldHandler({
+                  path: ["mainPainPoint"],
+                  label: "Principal dor ou frustração",
+                  placeholder: "Registre a principal dor identificada...",
+                })}
               />
               <PersonaInfoCard
                 title="Objetivo Principal da Experiência"
-                text={persona.mainObjective}
+                text={personaData.mainObjective}
+                onClick={createFieldHandler({
+                  path: ["mainObjective"],
+                  label: "Objetivo principal",
+                  placeholder: "Defina o objetivo principal da persona...",
+                })}
               />
               <PersonaInfoCard
                 title="Barreiras Cognitivas ou Atencionais"
-                text={persona.cognitiveBarriers}
+                text={personaData.cognitiveBarriers}
+                onClick={createFieldHandler({
+                  path: ["cognitiveBarriers"],
+                  label: "Barreiras cognitivas",
+                  placeholder: "Descreva as principais barreiras cognitivas...",
+                })}
               />
             </div>
           </div>
@@ -142,7 +352,7 @@ export function Persona() {
               <span className="typo-h6 text-[var(--dark-charcoal)]">
                 Tendência comportamental
               </span>
-              <ComportamentalTendencyChart data={persona.radarChart} />
+              <ComportamentalTendencyChart data={personaData.radarChart} />
             </div>
 
             <div className="flex flex-col gap-6 bg-white rounded-[8px] p-[22px]">
@@ -150,34 +360,69 @@ export function Persona() {
                 Hashtags
               </span>
               <div className="flex flex-wrap gap-[9px]">
-                {persona.hashtags?.map((tag, idx) => (
+                {personaData.hashtags?.map((tag, idx) => (
                   <Badge
                     key={idx}
                     className="bg-[var(--tiffany-blue)] flex items-center gap-1"
+                    asChild
                   >
-                    {tag}
-                    <CloseSquare color="white" className="!size-4" />
+                    <button
+                      type="button"
+                      onClick={createFieldHandler({
+                        path: ["hashtags", idx],
+                        label: `Hashtag ${idx + 1}`,
+                        placeholder: "Edite o texto desta hashtag...",
+                      })}
+                      className="inline-flex items-center gap-1"
+                    >
+                      {tag}
+                      <CloseSquare color="white" className="!size-4" />
+                    </button>
                   </Badge>
                 ))}
               </div>
             </div>
 
             <div className="bg-white rounded-[8px] p-[22px] flex flex-col gap-3">
-              <span className="typo-h6 text-[var(--dark-charcoal)]">
-                {persona.rank}
-              </span>
-              <span className="typo-body-2 text-[var(--dark-charcoal)]">
-                {persona.rankDescription}
-              </span>
+              <button
+                type="button"
+                className={`typo-h6 text-left text-[var(--dark-charcoal)] ${focusRingClass}`}
+                onClick={createFieldHandler({
+                  path: ["rank"],
+                  label: "Rank da persona",
+                  placeholder: "Atualize o rank desta persona...",
+                })}
+              >
+                {personaData.rank}
+              </button>
+              <button
+                type="button"
+                className={`typo-body-2 text-left text-[var(--dark-charcoal)] ${focusRingClass}`}
+                onClick={createFieldHandler({
+                  path: ["rankDescription"],
+                  label: "Descrição do rank",
+                  placeholder: "Descreva o significado do rank...",
+                })}
+              >
+                {personaData.rankDescription}
+              </button>
             </div>
 
             <div className="bg-white rounded-[8px] p-[22px] flex flex-col gap-3">
               <span className="typo-h6 text-[var(--dark-charcoal)]">
                 Linguagem Preferida e Tom de Comunicação
               </span>
-              <span className="typo-body-2 text-[var(--dark-charcoal)]">
-                {persona.preferredLanguageTone}
-              </span>
+              <button
+                type="button"
+                className={`typo-body-2 text-left text-[var(--dark-charcoal)] ${focusRingClass}`}
+                onClick={createFieldHandler({
+                  path: ["preferredLanguageTone"],
+                  label: "Linguagem preferida",
+                  placeholder: "Atualize o tom de comunicação preferido...",
+                })}
+              >
+                {personaData.preferredLanguageTone}
+              </button>
             </div>
           </div>
 
@@ -189,43 +434,91 @@ export function Persona() {
               </span>
 
               <div className="flex flex-col">
-                <span className="typo-city text-[var(--outer-space)]">
-                  {persona.location.cidade}
-                </span>
-                <span className="typo-roboto-label text-[var(--sonic-silver)]">
-                  {persona.location.habitantes}
-                </span>
+                <button
+                  type="button"
+                  className={`typo-city text-left text-[var(--outer-space)] ${focusRingClass}`}
+                  onClick={createFieldHandler({
+                    path: ["location", "cidade"],
+                    label: "Cidade",
+                    placeholder: "Atualize a cidade da persona...",
+                  })}
+                >
+                  {personaData.location.cidade}
+                </button>
+                <button
+                  type="button"
+                  className={`typo-roboto-label text-left text-[var(--sonic-silver)] ${focusRingClass}`}
+                  onClick={createFieldHandler({
+                    path: ["location", "habitantes"],
+                    label: "Habitantes",
+                    placeholder: "Descreva informações sobre os habitantes...",
+                  })}
+                >
+                  {personaData.location.habitantes}
+                </button>
               </div>
 
-              <span className="typo-roboto-label text-[var(--sonic-silver)]">
-                {persona.location.regiao}
-              </span>
+              <button
+                type="button"
+                className={`typo-roboto-label text-left text-[var(--sonic-silver)] ${focusRingClass}`}
+                onClick={createFieldHandler({
+                  path: ["location", "regiao"],
+                  label: "Região",
+                  placeholder: "Atualize a região da persona...",
+                })}
+              >
+                {personaData.location.regiao}
+              </button>
 
               <div className="flex flex-col gap-3">
                 <span className="typo-subtitle-1 text-[var(--dark-charcoal)]">
                   Conectividade
                 </span>
-                <span className="typo-roboto-label text-[var(--sonic-silver)]">
-                  {persona.location.conectividade}
-                </span>
+                <button
+                  type="button"
+                  className={`typo-roboto-label text-left text-[var(--sonic-silver)] ${focusRingClass}`}
+                  onClick={createFieldHandler({
+                    path: ["location", "conectividade"],
+                    label: "Conectividade",
+                    placeholder: "Descreva o nível de conectividade...",
+                  })}
+                >
+                  {personaData.location.conectividade}
+                </button>
               </div>
 
               <div className="flex flex-col gap-3">
                 <span className="typo-subtitle-1 text-[var(--dark-charcoal)]">
                   Comportamento de Consumo
                 </span>
-                <span className="typo-roboto-label text-[var(--sonic-silver)]">
-                  {persona.location.comportamento_consumo}
-                </span>
+                <button
+                  type="button"
+                  className={`typo-roboto-label text-left text-[var(--sonic-silver)] ${focusRingClass}`}
+                  onClick={createFieldHandler({
+                    path: ["location", "comportamento_consumo"],
+                    label: "Comportamento de consumo",
+                    placeholder: "Detalhe o comportamento de consumo...",
+                  })}
+                >
+                  {personaData.location.comportamento_consumo}
+                </button>
               </div>
 
               <div className="flex flex-col gap-3">
                 <span className="typo-subtitle-1 text-[var(--dark-charcoal)]">
                   Influências Locais
                 </span>
-                <span className="typo-roboto-label text-[var(--sonic-silver)]">
-                  {persona.location.influencias_locais}
-                </span>
+                <button
+                  type="button"
+                  className={`typo-roboto-label text-left text-[var(--sonic-silver)] ${focusRingClass}`}
+                  onClick={createFieldHandler({
+                    path: ["location", "influencias_locais"],
+                    label: "Influências locais",
+                    placeholder: "Descreva as influências locais relevantes...",
+                  })}
+                >
+                  {personaData.location.influencias_locais}
+                </button>
               </div>
             </div>
 
@@ -238,9 +531,20 @@ export function Persona() {
                   <span className="typo-roboto-label text-[var(--sonic-silver)] w-[106px]">
                     Alinhamento com proposta de valor
                   </span>
-                  <span className="project-compatibility-percentage text-[var(--outer-space)]">
-                    {persona.projectCompatibility.alinhamento_proposta_valor}%
-                  </span>
+                  <button
+                    type="button"
+                    className={`project-compatibility-percentage text-[var(--outer-space)] ${focusRingClass}`}
+                    onClick={createFieldHandler({
+                      path: ["projectCompatibility", "alinhamento_proposta_valor"],
+                      label: "Alinhamento com proposta de valor",
+                      placeholder: "Informe o percentual de alinhamento...",
+                      formatValue: (data) =>
+                        String(data.projectCompatibility.alinhamento_proposta_valor),
+                      parse: parseNumber,
+                    })}
+                  >
+                    {personaData.projectCompatibility.alinhamento_proposta_valor}%
+                  </button>
                 </div>
               </div>
 
@@ -248,41 +552,85 @@ export function Persona() {
                 <PersonaAtribbutesCard
                   atribbuteName="Maturidade digital"
                   progressLevel={
-                    (persona.projectCompatibility.maturidade_digital / 5) * 100
+                    (personaData.projectCompatibility.maturidade_digital / 5) * 100
                   }
+                  onClick={createFieldHandler({
+                    path: ["projectCompatibility", "maturidade_digital"],
+                    label: "Maturidade digital",
+                    placeholder: "Defina um valor de 0 a 5 para maturidade digital...",
+                    formatValue: (data) =>
+                      String(data.projectCompatibility.maturidade_digital),
+                    parse: parseNumber,
+                  })}
                 />
                 <PersonaAtribbutesCard
                   atribbuteName="Agilidade no Uso"
                   progressLevel={
-                    (persona.projectCompatibility.agilidade_no_uso / 5) * 100
+                    (personaData.projectCompatibility.agilidade_no_uso / 5) * 100
                   }
+                  onClick={createFieldHandler({
+                    path: ["projectCompatibility", "agilidade_no_uso"],
+                    label: "Agilidade no uso",
+                    placeholder: "Defina um valor de 0 a 5 para agilidade no uso...",
+                    formatValue: (data) =>
+                      String(data.projectCompatibility.agilidade_no_uso),
+                    parse: parseNumber,
+                  })}
                 />
                 <PersonaAtribbutesCard
                   atribbuteName="Nível de Fricção Aceitável"
                   progressLevel={
-                    (persona.projectCompatibility.nivel_friccao_aceitavel / 5) *
+                    (personaData.projectCompatibility.nivel_friccao_aceitavel / 5) *
                     100
                   }
+                  onClick={createFieldHandler({
+                    path: ["projectCompatibility", "nivel_friccao_aceitavel"],
+                    label: "Nível de fricção aceitável",
+                    placeholder: "Defina um valor de 0 a 5 para a fricção aceitável...",
+                    formatValue: (data) =>
+                      String(data.projectCompatibility.nivel_friccao_aceitavel),
+                    parse: parseNumber,
+                  })}
                 />
                 <PersonaAtribbutesCard
                   atribbuteName="Nível de Fricção Não Aceitável"
                   progressLevel={
-                    (persona.projectCompatibility.nivel_friccao_nao_aceitavel /
-                      5) *
+                    (personaData.projectCompatibility.nivel_friccao_nao_aceitavel / 5) *
                     100
                   }
+                  onClick={createFieldHandler({
+                    path: ["projectCompatibility", "nivel_friccao_nao_aceitavel"],
+                    label: "Nível de fricção não aceitável",
+                    placeholder: "Defina um valor de 0 a 5 para a fricção não aceitável...",
+                    formatValue: (data) =>
+                      String(data.projectCompatibility.nivel_friccao_nao_aceitavel),
+                    parse: parseNumber,
+                  })}
                 />
                 <PersonaAtribbutesCard
                   atribbuteName="Conexão com Marca"
                   progressLevel={
-                    (persona.projectCompatibility.conexao_com_marca / 5) * 100
+                    (personaData.projectCompatibility.conexao_com_marca / 5) * 100
                   }
+                  onClick={createFieldHandler({
+                    path: ["projectCompatibility", "conexao_com_marca"],
+                    label: "Conexão com marca",
+                    placeholder: "Defina um valor de 0 a 5 para conexão com a marca...",
+                    formatValue: (data) =>
+                      String(data.projectCompatibility.conexao_com_marca),
+                    parse: parseNumber,
+                  })}
                 />
               </div>
             </div>
           </div>
         </div>
       </div>
+      <PersonaFieldEditDialog
+        selection={fieldSelection}
+        onClose={handleDialogClose}
+        onSave={handleFieldSave}
+      />
     </Layout>
   );
 }
