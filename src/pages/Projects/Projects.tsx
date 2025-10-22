@@ -1,4 +1,4 @@
-import { Layout } from "@/pages/Home/Layout";
+import { AppLayout } from "@/layouts/AppLayout";
 import { ProjectHeader } from "@/pages/Home/components/projectHeader";
 import { InfoCardList } from "@/pages/Home/components/infoCardList";
 import { ExternalSources } from "@/pages/Home/components/externalSources";
@@ -31,26 +31,26 @@ export function Projects() {
 
   if (isLoading) {
     return (
-      <Layout>
+      <AppLayout>
         <div className="flex items-center justify-center h-full">
           Carregando personas...
         </div>
-      </Layout>
+      </AppLayout>
     );
   }
 
   if (isError) {
     return (
-      <Layout>
+      <AppLayout>
         <div className="flex items-center justify-center h-full">
           Ocorreu um erro ao buscar as personas.
         </div>
-      </Layout>
+      </AppLayout>
     );
   }
 
   return (
-    <Layout>
+    <AppLayout>
       <div className="flex flex-col lg:flex-row items-start w-full max-w-full gap-8 min-w-0">
         <div className="flex flex-col flex-1 gap-6 min-w-0">
           <div className="flex flex-col lg:flex-row items-start justify-between gap-4 min-w-0">
@@ -68,6 +68,6 @@ export function Projects() {
       </div>
 
       <Toaster richColors position="bottom-right" />
-    </Layout>
+    </AppLayout>
   );
 }

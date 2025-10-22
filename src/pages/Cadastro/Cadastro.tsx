@@ -1,5 +1,5 @@
-import { Layout } from "@/pages/Home/Layout";
+import { AppLayout } from "@/layouts/AppLayout";
 
 export function Cadastro() {
-  return <Layout />;
+  return <AppLayout />;
 }

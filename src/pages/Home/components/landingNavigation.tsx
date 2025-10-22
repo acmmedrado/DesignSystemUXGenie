@@ -1,12 +1,19 @@
 import { useEffect, useState } from "react";
 import type { MouseEvent as ReactMouseEvent } from "react";
 import type { LandingPageSection } from "../sections";
+import { cn } from "@/lib/utils";
 
 type LandingNavigationProps = {
   sections: LandingPageSection[];
+  variant?: "floating" | "menu";
+  className?: string;
 };
 
-export function LandingNavigation({ sections }: LandingNavigationProps) {
+export function LandingNavigation({
+  sections,
+  variant = "floating",
+  className,
+}: LandingNavigationProps) {
   const [activeSection, setActiveSection] = useState(() => sections[0]?.id ?? "");
 
   useEffect(() => {
@@ -76,7 +83,14 @@ export function LandingNavigation({ sections }: LandingNavigationProps) {
 
   return (
     <nav
-      className="sticky top-0 z-10 rounded-full border border-[var(--platinum)] bg-[var(--ghost-white)]/90 px-4 py-3 shadow-sm backdrop-blur"
+      className={cn(
+        "rounded-full border px-4 py-3 shadow-sm backdrop-blur",
+        variant === "floating" &&
+          "sticky top-0 z-10 border-[var(--platinum)] bg-[var(--ghost-white)]/90",
+        variant === "menu" &&
+          "border-[rgba(255,255,255,0.4)] bg-white/80 px-2 py-2 shadow-[0px_20px_60px_rgba(145,36,255,0.18)]",
+        className,
+      )}
       aria-label="Navegação da landing page"
     >
       <ul className="flex gap-2 overflow-x-auto py-1">
@@ -88,11 +102,19 @@ export function LandingNavigation({ sections }: LandingNavigationProps) {
               <a
                 href={`#${section.id}`}
                 onClick={handleNavigate(section.id)}
-                className={`typo-body-2 inline-flex items-center rounded-full border px-4 py-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--purple)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--ghost-white)] ${
+                className={cn(
+                  "typo-body-2 inline-flex items-center rounded-full border px-4 py-2 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
+                  variant === "floating"
+                    ? "focus-visible:ring-[var(--purple)] focus-visible:ring-offset-[var(--ghost-white)]"
+                    : "focus-visible:ring-[rgba(255,255,255,0.6)] focus-visible:ring-offset-[rgba(255,255,255,0.2)]",
                   isActive
-                    ? "border-transparent bg-[var(--purple)] text-white shadow-[0_10px_25px_rgba(145,36,255,0.2)]"
-                    : "border-[var(--platinum)] bg-white text-[var(--independence)] hover:border-[var(--purple)]"
-                }`}
+                    ? variant === "menu"
+                      ? "border-transparent bg-[linear-gradient(97deg,_#38D7E8_0%,_#8A22FF_100%)] text-white shadow-[0_12px_30px_rgba(56,215,232,0.35)]"
+                      : "border-transparent bg-[var(--purple)] text-white shadow-[0_10px_25px_rgba(145,36,255,0.2)]"
+                    : variant === "menu"
+                      ? "border-transparent bg-transparent text-[var(--independence)] hover:bg-white/70"
+                      : "border-[var(--platinum)] bg-white text-[var(--independence)] hover:border-[var(--purple)]"
+                )}
                 aria-current={isActive ? "true" : undefined}
               >
                 {section.label}
