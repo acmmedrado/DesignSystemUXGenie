@@ -84,16 +84,20 @@ export function LandingNavigation({
   return (
     <nav
       className={cn(
-        "rounded-full border px-4 py-3 shadow-sm backdrop-blur",
-        variant === "floating" &&
-          "sticky top-0 z-10 border-[var(--platinum)] bg-[var(--ghost-white)]/90",
-        variant === "menu" &&
-          "border-[rgba(255,255,255,0.4)] bg-white/80 px-2 py-2 shadow-[0px_20px_60px_rgba(145,36,255,0.18)]",
+        "flex items-center overflow-hidden",
+        variant === "floating"
+          ? "sticky top-0 z-10 rounded-full border border-[var(--platinum)] bg-[var(--ghost-white)]/90 px-4 py-3 shadow-sm backdrop-blur"
+          : "rounded-[100px] border border-[#D8DCE1] bg-[#F9F9F9] p-0.5",
         className,
       )}
       aria-label="Navegação da landing page"
     >
-      <ul className="flex gap-2 overflow-x-auto py-1">
+      <ul
+        className={cn(
+          "flex items-center overflow-x-auto",
+          variant === "floating" ? "gap-2 py-1" : "gap-[6px]"
+        )}
+      >
         {sections.map((section) => {
           const isActive = section.id === activeSection;
 
@@ -103,16 +107,16 @@ export function LandingNavigation({
                 href={`#${section.id}`}
                 onClick={handleNavigate(section.id)}
                 className={cn(
-                  "typo-body-2 inline-flex items-center rounded-full border px-4 py-2 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
+                  "typo-body-2 inline-flex items-center justify-center transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
                   variant === "floating"
-                    ? "focus-visible:ring-[var(--purple)] focus-visible:ring-offset-[var(--ghost-white)]"
-                    : "focus-visible:ring-[rgba(255,255,255,0.6)] focus-visible:ring-offset-[rgba(255,255,255,0.2)]",
+                    ? "rounded-full border px-4 py-2 focus-visible:ring-[var(--purple)] focus-visible:ring-offset-[var(--ghost-white)]"
+                    : "rounded-[21px] border border-transparent px-6 py-2.5 focus-visible:ring-[#00B6C3]/40 focus-visible:ring-offset-[#F5F5F7]",
                   isActive
                     ? variant === "menu"
-                      ? "border-transparent bg-[linear-gradient(97deg,_#38D7E8_0%,_#8A22FF_100%)] text-white shadow-[0_12px_30px_rgba(56,215,232,0.35)]"
+                      ? "bg-[#00B6C3] text-white"
                       : "border-transparent bg-[var(--purple)] text-white shadow-[0_10px_25px_rgba(145,36,255,0.2)]"
                     : variant === "menu"
-                      ? "border-transparent bg-transparent text-[var(--independence)] hover:bg-white/70"
+                      ? "text-[#1F2733] hover:bg-white"
                       : "border-[var(--platinum)] bg-white text-[var(--independence)] hover:border-[var(--purple)]"
                 )}
                 aria-current={isActive ? "true" : undefined}

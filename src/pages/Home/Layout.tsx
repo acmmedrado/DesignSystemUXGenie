@@ -6,7 +6,7 @@ type LayoutProps = { children: ReactNode };
 
 export function Layout({ children }: LayoutProps) {
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-[var(--ghost-white)]">
+    <div className="flex h-dvh flex-col overflow-hidden bg-[#F5F5F7]">
       <HomeMenu sections={LANDING_PAGE_SECTIONS} />
 
       <main
