@@ -12,7 +12,7 @@ export function HomeMenu({ sections }: HomeMenuProps) {
     <header className="sticky top-0 z-30 bg-[#F5F5F7]">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-5 py-5 sm:px-6 md:flex-row md:items-center md:gap-6">
         <Link to="/" className="flex items-center" aria-label="Ir para a página inicial">
-          <LogoHome className="h-12 w-auto" />
+          <LogoHome className="h-16 w-auto" />
         </Link>
 
         <div className="flex w-full flex-1 justify-center min-w-0">

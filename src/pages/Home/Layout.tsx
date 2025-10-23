@@ -6,13 +6,13 @@ type LayoutProps = { children: ReactNode };
 
 export function Layout({ children }: LayoutProps) {
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-[#F5F5F7]">
+    <div className="flex min-h-screen flex-col bg-[#F5F5F7]">
       <HomeMenu sections={LANDING_PAGE_SECTIONS} />
 
       <main
         className="
-          flex-1 min-h-0
-          overflow-y-auto overflow-x-hidden overscroll-y-contain
+          flex-1
+          overflow-x-hidden
           px-5 sm:px-6 pt-14 lg:pt-20
           pb-24 pb-safe
         "
