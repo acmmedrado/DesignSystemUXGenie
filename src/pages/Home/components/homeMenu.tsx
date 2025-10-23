@@ -1,8 +1,9 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import LogoHome from "@/design-system/brand/LogoHome";
 import { LandingNavigation } from "./landingNavigation";
 import type { LandingPageSection } from "../sections";
+import { cn } from "@/lib/utils";
 
 interface HomeMenuProps {
   sections: LandingPageSection[];
@@ -10,6 +11,7 @@ interface HomeMenuProps {
 
 export function HomeMenu({ sections }: HomeMenuProps) {
   const headerRef = useRef<HTMLElement | null>(null);
+  const [isCompact, setIsCompact] = useState(false);
 
   useLayoutEffect(() => {
     if (typeof window === "undefined") return;
@@ -49,11 +51,56 @@ export function HomeMenu({ sections }: HomeMenuProps) {
     };
   }, []);
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    let animationFrame = 0;
+
+    const handleScroll = () => {
+      if (animationFrame) {
+        cancelAnimationFrame(animationFrame);
+      }
+
+      animationFrame = window.requestAnimationFrame(() => {
+        const shouldCompact = window.scrollY > 32;
+        setIsCompact((current) => (current === shouldCompact ? current : shouldCompact));
+      });
+    };
+
+    handleScroll();
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (animationFrame) {
+        cancelAnimationFrame(animationFrame);
+      }
+    };
+  }, []);
+
   return (
-    <header ref={headerRef} className="sticky top-0 z-30 border-b border-[#E6E8EC] bg-[#F5F5F7]">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-5 py-5 sm:px-6 md:flex-row md:items-center md:gap-6">
+    <header
+      ref={headerRef}
+      className={cn(
+        "sticky top-0 z-30 bg-[#F5F5F7] transition-shadow duration-300",
+        isCompact ? "shadow-[0_12px_28px_rgba(31,39,51,0.06)]" : "shadow-none",
+      )}
+    >
+      <div
+        className={cn(
+          "mx-auto flex w-full max-w-6xl flex-col gap-4 px-5 sm:px-6 md:flex-row md:items-center md:gap-6",
+          isCompact ? "py-3" : "py-6",
+          "transition-[padding] duration-300",
+        )}
+      >
         <Link to="/" className="flex items-center" aria-label="Ir para a página inicial">
-          <LogoHome className="h-20 w-auto sm:h-24" />
+          <LogoHome
+            className={cn(
+              "h-20 w-auto transition-[height] duration-300 ease-out sm:h-24",
+              isCompact && "h-12 sm:h-16",
+            )}
+          />
         </Link>
 
         <div className="flex w-full flex-1 justify-center min-w-0">
