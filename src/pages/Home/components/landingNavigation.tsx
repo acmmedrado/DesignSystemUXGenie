@@ -3,6 +3,25 @@ import type { MouseEvent as ReactMouseEvent } from "react";
 import type { LandingPageSection } from "../sections";
 import { cn } from "@/lib/utils";
 
+const HOME_SECTION_OFFSET_VARIABLE = "--home-section-offset";
+const FALLBACK_SECTION_OFFSET = 160;
+
+const getSectionOffset = () => {
+  if (typeof window === "undefined") {
+    return FALLBACK_SECTION_OFFSET;
+  }
+
+  const styles = getComputedStyle(document.documentElement);
+  const rawValue = styles.getPropertyValue(HOME_SECTION_OFFSET_VARIABLE).trim();
+  const parsed = Number.parseFloat(rawValue);
+
+  if (Number.isNaN(parsed)) {
+    return FALLBACK_SECTION_OFFSET;
+  }
+
+  return parsed;
+};
+
 type LandingNavigationProps = {
   sections: LandingPageSection[];
   variant?: "floating" | "menu";
@@ -71,7 +90,11 @@ export function LandingNavigation({
 
     const element = document.getElementById(id);
     if (element) {
-      element.scrollIntoView({ behavior: "smooth", block: "start" });
+      const offset = getSectionOffset();
+      const elementTop = element.getBoundingClientRect().top + window.scrollY;
+      const targetPosition = Math.max(elementTop - offset, 0);
+
+      window.scrollTo({ top: targetPosition, behavior: "smooth" });
     }
 
     setActiveSection(id);
