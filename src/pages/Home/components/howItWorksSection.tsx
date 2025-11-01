@@ -43,52 +43,43 @@ export function HowItWorksSection() {
 
   return (
     <div className="grid gap-12 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] xl:gap-16">
-      <div className="flex flex-col justify-between gap-8">
+      <div className="flex flex-col justify-between gap-12">
         <div className="flex flex-col gap-3">
           <span className="typo-overline uppercase tracking-[0.16em] text-[var(--purple)]">
             O que está por trás da nossa metodologia?
           </span>
-          <p
-            className="max-w-sm"
-            style={{
-              color: "var(--basic-323333, #323333)",
-              fontFamily: "Montserrat",
-              fontSize: "16.839px",
-              fontStyle: "normal",
-              fontWeight: 400,
-              lineHeight: "130%",
-              letterSpacing: "0.025px",
-            }}
-          >
+        </div>
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="max-w-sm typo-body-2 text-[var(--outer-space)]">
             Unimos pesquisa, design e inteligência artificial para compreender o comportamento humano em profundidade.
           </p>
-        </div>
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
-            onClick={() => handleScroll("left")}
-            aria-label="Ver etapa anterior"
-            className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--platinum)] text-[var(--purple)] transition-colors hover:bg-[var(--purple)] hover:text-white"
-          >
-            <IcoArrowLeftVariant size={24} strokeWidth={1.5} />
-          </button>
-          <button
-            type="button"
-            onClick={() => handleScroll("right")}
-            aria-label="Ver próxima etapa"
-            className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--platinum)] text-[var(--purple)] transition-colors hover:bg-[var(--purple)] hover:text-white"
-          >
-            <IcoArrowLeftVariant
-              size={24}
-              strokeWidth={1.5}
-              className="rotate-180 transform"
-            />
-          </button>
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => handleScroll("left")}
+              aria-label="Ver etapa anterior"
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--platinum)] text-[var(--purple)] transition-colors hover:bg-[var(--purple)] hover:text-white"
+            >
+              <IcoArrowLeftVariant size={24} strokeWidth={1.5} />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleScroll("right")}
+              aria-label="Ver próxima etapa"
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--platinum)] text-[var(--purple)] transition-colors hover:bg-[var(--purple)] hover:text-white"
+            >
+              <IcoArrowLeftVariant
+                size={24}
+                strokeWidth={1.5}
+                className="rotate-180 transform"
+              />
+            </button>
+          </div>
         </div>
       </div>
       <div className="flex flex-col gap-10">
-        <div className="flex flex-col gap-2">
-          <span className="typo-h4 text-[var(--dark-charcoal)]">Somos um projeto que</span>
+        <p className="typo-h4 text-[var(--dark-charcoal)]">
+          Somos um projeto que{" "}
           <span
             style={{
               background: "var(--Degrade, linear-gradient(90deg, #9124FF 4.27%, #FF6682 63.34%, #F2E461 113.12%))",
@@ -101,11 +92,12 @@ export function HowItWorksSection() {
               fontWeight: 700,
               lineHeight: "111%",
               letterSpacing: "0.063px",
+              display: "inline",
             }}
           >
             mergulha fundo no raciocínio humano e traduz esse pensamento em inteligência aplicada ao design.
           </span>
-        </div>
+        </p>
         <div className="relative">
           <div
             ref={scrollContainerRef}
