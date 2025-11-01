@@ -6,7 +6,26 @@ const IMAGE_PLACEHOLDERS = [
   "bg-[#C6F3FF]",
   "bg-[#FFD8EB]",
   "bg-[#FFE8C8]",
+  "bg-[#D6F7E3]",
 ];
+
+function ColorTile({
+  colorClass,
+  className,
+}: {
+  colorClass: string;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "aspect-square w-full rounded-3xl border border-[var(--platinum)] bg-gradient-to-br from-white/40 to-white/0 shadow-[0_20px_45px_rgba(15,23,42,0.08)]",
+        colorClass,
+        className,
+      )}
+    />
+  );
+}
 
 export function AboutDeveloperSection() {
   return (
@@ -65,18 +84,32 @@ export function AboutDeveloperSection() {
           </p>
         </div>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 sm:hidden">
         {IMAGE_PLACEHOLDERS.map((colorClass, index) => (
-          <div
-            key={index}
-            className={cn(
-              "aspect-[4/5] rounded-3xl border border-[var(--platinum)] bg-gradient-to-br from-white/40 to-white/0 shadow-[0_20px_45px_rgba(15,23,42,0.08)]",
-              colorClass,
-              index === 0 ? "sm:col-span-2 sm:row-span-2" : "",
-              index === 4 ? "sm:col-span-2" : ""
-            )}
-          />
+          <ColorTile key={index} colorClass={colorClass} />
         ))}
+      </div>
+      <div className="hidden w-full gap-5 sm:flex">
+        <div className="flex flex-1 flex-col gap-5">
+          <ColorTile colorClass={IMAGE_PLACEHOLDERS[0]} />
+          <ColorTile colorClass={IMAGE_PLACEHOLDERS[1]} />
+        </div>
+        <div className="flex flex-1 flex-col justify-between gap-5">
+          <div className="flex gap-5">
+            <ColorTile
+              colorClass={IMAGE_PLACEHOLDERS[2]}
+              className="flex-1"
+            />
+            <ColorTile
+              colorClass={IMAGE_PLACEHOLDERS[3]}
+              className="flex-1"
+            />
+          </div>
+        </div>
+        <div className="flex flex-1 flex-col gap-5">
+          <ColorTile colorClass={IMAGE_PLACEHOLDERS[4]} />
+          <ColorTile colorClass={IMAGE_PLACEHOLDERS[5]} />
+        </div>
       </div>
     </div>
   );
