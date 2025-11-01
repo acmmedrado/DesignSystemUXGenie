@@ -1,8 +1,6 @@
-import { ArrowRight } from "lucide-react";
-import { Link } from "react-router-dom";
-
 import PeopleGroup from "@/assets/people-group.svg";
 import BrandHome from "@/design-system/brand/BrandHome";
+import { StartCreatingCta } from "@/design-system/components/buttons/StartCreatingCta";
 
 export function HeroSection() {
   return (
@@ -22,23 +20,7 @@ export function HeroSection() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-[6px] rounded-full border border-[#D8DCE1] bg-[#F9F9F9] p-[2px]">
-            <Link
-              to="/cadastro"
-              className="rounded-[21px] px-6 py-2.5 text-center text-[16px] font-normal leading-4 tracking-[0.2px] text-[#323333] transition-colors hover:text-[#1F2733]"
-            >
-              Comece a criar
-            </Link>
-            <Link
-              to="/projetos"
-              className="flex items-center justify-center rounded-[21px] bg-gradient-to-r from-[#9124FF] via-[#FF6682] to-[#F2E461] px-6 py-1 text-white transition-shadow hover:shadow-[0px_8px_20px_rgba(145,36,255,0.35)]"
-              aria-label="Ir para projetos"
-            >
-              <ArrowRight className="h-5 w-5" />
-            </Link>
-          </div>
-        </div>
+        <StartCreatingCta />
 
         <p className="max-w-[496.21px] text-[18px] leading-[23.4px] tracking-[0.03em] text-[#323333]">
           Explorando como a inteligência artificial{" "}
