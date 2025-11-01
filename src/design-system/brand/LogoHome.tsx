@@ -20,8 +20,8 @@ const LogoGenieUXColor = (props: SVGProps<SVGSVGElement>) => (
       fill="#52B1BB"
     />
     <path
-      fill-rule="evenodd"
-      clip-rule="evenodd"
+      fillRule="evenodd"
+      clipRule="evenodd"
       d="M78.1377 70.9551C77.3254 69.7835 75.9717 69.1937 74.6327 69.2928C73.9672 69.3422 73.3106 69.5604 72.7218 69.9593C70.948 71.1652 70.4943 73.5631 71.7143 75.3159C72.9346 77.0689 75.3606 77.5174 77.1344 76.3112C77.8384 75.8333 78.3319 75.1728 78.5981 74.4337L77.3929 73.8544C77.1267 73.7265 76.8118 73.834 76.6685 74.09C76.524 74.3485 76.3184 74.5788 76.0549 74.7584C75.4304 75.1809 74.6459 75.2059 74.0156 74.8888L78.5817 71.7896C78.4717 71.5007 78.3252 71.2221 78.1377 70.9551ZM72.9446 73.3402C72.8708 72.6431 73.1422 71.9494 73.8008 71.5078C74.4271 71.0879 75.2165 71.0768 75.8471 71.394L72.9446 73.3402Z"
       fill="#52B1BB"
     />
@@ -70,9 +70,9 @@ const LogoGenieUXColor = (props: SVGProps<SVGSVGElement>) => (
         y2="46.4972"
         gradientUnits="userSpaceOnUse"
       >
-        <stop stop-color="#9124FF" />
-        <stop offset="0.463542" stop-color="#FF6682" />
-        <stop offset="0.854167" stop-color="#F2E461" />
+        <stop stopColor="#9124FF" />
+        <stop offset="0.463542" stopColor="#FF6682" />
+        <stop offset="0.854167" stopColor="#F2E461" />
       </linearGradient>
     </defs>
   </svg>

@@ -28,9 +28,9 @@ const LogoGenieUXColor = (props: SVGProps<SVGSVGElement>) => (
         y2="32.5407"
         gradientUnits="userSpaceOnUse"
       >
-        <stop stop-color="#9124FF" />
-        <stop offset="0.463542" stop-color="#FF6682" />
-        <stop offset="0.854167" stop-color="#F2E461" />
+        <stop stopColor="#9124FF" />
+        <stop offset="0.463542" stopColor="#FF6682" />
+        <stop offset="0.854167" stopColor="#F2E461" />
       </linearGradient>
     </defs>
   </svg>
