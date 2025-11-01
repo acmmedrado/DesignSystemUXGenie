@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import IcoArrowLeftVariant from "@/design-system/icons/IcoArrowLeftVariant";
 
@@ -29,16 +29,113 @@ const HOW_IT_WORKS_STEPS = [
   },
 ];
 
+const SCROLL_DISTANCE_FALLBACK = 320;
+const SCROLL_ANIMATION_DURATION = 400;
+
 export function HowItWorksSection() {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const [steps, setSteps] = useState(HOW_IT_WORKS_STEPS);
+  const animationTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (animationTimeoutRef.current !== null) {
+        clearTimeout(animationTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const getScrollStep = () => {
+    const container = scrollContainerRef.current;
+
+    if (!container) return SCROLL_DISTANCE_FALLBACK;
+
+    const firstCard = container.querySelector<HTMLElement>("article");
+
+    if (!firstCard) return SCROLL_DISTANCE_FALLBACK;
+
+    const cardWidth = firstCard.getBoundingClientRect().width;
+    const computedStyles = typeof window !== "undefined" ? window.getComputedStyle(container) : null;
+    const gap = computedStyles ? parseFloat(computedStyles.columnGap || "0") : 0;
+
+    if (Number.isNaN(gap)) {
+      return cardWidth;
+    }
+
+    return cardWidth + gap;
+  };
 
   const handleScroll = (direction: "left" | "right") => {
     const container = scrollContainerRef.current;
 
     if (!container) return;
 
-    const offset = direction === "left" ? -320 : 320;
-    container.scrollBy({ left: offset, behavior: "smooth" });
+    if (animationTimeoutRef.current !== null) {
+      clearTimeout(animationTimeoutRef.current);
+      animationTimeoutRef.current = null;
+    }
+
+    const maxScrollLeft = container.scrollWidth - container.clientWidth;
+    const hasOverflow = container.scrollWidth > container.clientWidth + 1;
+    const scrollStep = getScrollStep();
+
+    if (!hasOverflow || maxScrollLeft <= 0) {
+      setSteps((currentSteps) => {
+        if (currentSteps.length === 0) return currentSteps;
+
+        if (direction === "right") {
+          return [...currentSteps.slice(1), currentSteps[0]];
+        }
+
+        const last = currentSteps[currentSteps.length - 1];
+        return [last, ...currentSteps.slice(0, -1)];
+      });
+
+      return;
+    }
+
+    if (direction === "right") {
+      const start = container.scrollLeft;
+
+      container.scrollBy({ left: scrollStep, behavior: "smooth" });
+
+      animationTimeoutRef.current = setTimeout(() => {
+        setSteps((currentSteps) => {
+          if (currentSteps.length === 0) return currentSteps;
+
+          return [...currentSteps.slice(1), currentSteps[0]];
+        });
+
+        container.scrollLeft = start;
+        animationTimeoutRef.current = null;
+      }, SCROLL_ANIMATION_DURATION);
+
+      return;
+    }
+
+    const start = container.scrollLeft;
+
+    setSteps((currentSteps) => {
+      if (currentSteps.length === 0) return currentSteps;
+
+      const last = currentSteps[currentSteps.length - 1];
+      return [last, ...currentSteps.slice(0, -1)];
+    });
+
+    const requestFrame =
+      typeof window !== "undefined" && typeof window.requestAnimationFrame === "function"
+        ? window.requestAnimationFrame.bind(window)
+        : (callback: FrameRequestCallback) => setTimeout(callback, 0);
+
+    requestFrame(() => {
+      container.scrollLeft = start + scrollStep;
+      container.scrollBy({ left: -scrollStep, behavior: "smooth" });
+
+      animationTimeoutRef.current = setTimeout(() => {
+        container.scrollLeft = start;
+        animationTimeoutRef.current = null;
+      }, SCROLL_ANIMATION_DURATION);
+    });
   };
 
   return (
@@ -58,7 +155,7 @@ export function HowItWorksSection() {
               type="button"
               onClick={() => handleScroll("left")}
               aria-label="Ver etapa anterior"
-              className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--platinum)] text-[var(--purple)] transition-colors hover:bg-[var(--purple)] hover:text-white"
+              className="flex h-[62px] w-[62px] items-center justify-center rounded-2xl border border-[var(--platinum)] text-[var(--purple)] transition-colors hover:bg-[var(--purple)] hover:text-white"
             >
               <IcoArrowLeftVariant size={24} strokeWidth={1.5} />
             </button>
@@ -66,7 +163,7 @@ export function HowItWorksSection() {
               type="button"
               onClick={() => handleScroll("right")}
               aria-label="Ver próxima etapa"
-              className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--platinum)] text-[var(--purple)] transition-colors hover:bg-[var(--purple)] hover:text-white"
+              className="flex h-[62px] w-[62px] items-center justify-center rounded-2xl border border-[var(--platinum)] text-[var(--purple)] transition-colors hover:bg-[var(--purple)] hover:text-white"
             >
               <IcoArrowLeftVariant
                 size={24}
@@ -82,7 +179,8 @@ export function HowItWorksSection() {
           Somos um projeto que{" "}
           <span
             style={{
-              background: "var(--Degrade, linear-gradient(90deg, #9124FF 4.27%, #FF6682 63.34%, #F2E461 113.12%))",
+              background:
+                "var(--Degrade, linear-gradient(90deg, #9124FF 4.27%, #FF6682 63.34%, #F2E461 113.12%))",
               backgroundClip: "text",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
@@ -90,21 +188,22 @@ export function HowItWorksSection() {
               display: "inline",
             }}
           >
-            mergulha fundo no raciocínio humano e traduz esse pensamento em inteligência aplicada ao design.
-          </span>
+            mergulha fundo no raciocínio humano e traduz esse pensamento em inteligência
+          </span>{" "}
+          aplicada ao design.
         </p>
         <div className="relative">
           <div
             ref={scrollContainerRef}
             className="flex snap-x gap-4 overflow-x-auto pb-3 pr-8 sm:pr-12 xl:overflow-visible xl:pr-0"
           >
-            {HOW_IT_WORKS_STEPS.map((step) => (
+            {steps.map((step) => (
               <article
                 key={step.id}
                 className="flex min-w-[260px] max-w-[300px] snap-start flex-col gap-4 rounded-3xl border border-[var(--platinum)] bg-white p-6 shadow-[0_18px_40px_rgba(15,23,42,0.08)]"
               >
                 <header className="flex items-start gap-4">
-                  <span className="typo-h3 text-[var(--purple)]">{step.id}</span>
+                  <span className="typo-h3 text-[var(--myrtle-green)]">{step.id}</span>
                   <h4 className="typo-h6 text-[var(--dark-charcoal)]">{step.title}</h4>
                 </header>
                 <p className="typo-body-2 text-[var(--outer-space)]">{step.description}</p>
