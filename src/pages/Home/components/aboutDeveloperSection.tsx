@@ -10,27 +10,16 @@ const IMAGE_PLACEHOLDERS = [
 
 export function AboutDeveloperSection() {
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] xl:gap-16">
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-4">
-          <span className="typo-overline uppercase tracking-[0.16em] text-[var(--purple)]">
-            Conheça quem está por trás do GenieUX
-          </span>
-          <p className="typo-caption inline-flex w-fit items-center gap-2 rounded-full border border-[var(--platinum)] bg-[var(--alabaster)] px-4 py-2 text-[var(--outer-space)]">
-            Transforme memórias em experiências memoráveis.
-          </p>
-          <h3 className="typo-h3 text-[var(--dark-charcoal)]">
-            SOBRE A{" "}
-            <span className="bg-gradient-to-r from-[#9124FF] via-[#FF6682] to-[#F2E461] bg-clip-text text-transparent">
-              DESENVOLVEDORA
-            </span>
-          </h3>
-        </div>
+    <div className="grid gap-12 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] xl:gap-16">
+      <div className="flex flex-col gap-10">
+        <h2 className="origin-top-left -rotate-[4deg] text-center font-['Caveat',cursive] text-[82.1px] font-bold leading-[62.83px] text-[#EAEAEA] lg:text-left">
+          Sobre a desenvolvedora
+        </h2>
         <div className="flex flex-col gap-4">
           <p className="typo-body-1 text-[var(--outer-space)]">
             Mestranda em Engenharia da Computação pela COPPE/UFRJ, pesquisadora em Design de Experiência e Inteligência Artificial.
           </p>
-          <p className="typo-body-2 text-[var(--outer-space)]">
+          <p className="typo-body-1 text-[var(--outer-space)]">
             Autora do projeto GenieUX, propõe um modelo de personas cognitivas e simulações de UX orientadas por IA, explorando como sistemas inteligentes podem compreender e representar o comportamento humano dentro de processos de design.
           </p>
         </div>
