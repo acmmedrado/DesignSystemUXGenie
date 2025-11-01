@@ -49,7 +49,7 @@ export function HowItWorksSection() {
             O que está por trás da nossa metodologia?
           </span>
         </div>
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-end justify-between gap-6">
           <p className="max-w-sm typo-body-2 text-[var(--outer-space)]">
             Unimos pesquisa, design e inteligência artificial para compreender o comportamento humano em profundidade.
           </p>
@@ -86,12 +86,7 @@ export function HowItWorksSection() {
               backgroundClip: "text",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
-              fontFamily: "Poppins",
-              fontSize: "42px",
-              fontStyle: "normal",
-              fontWeight: 700,
-              lineHeight: "111%",
-              letterSpacing: "0.063px",
+              color: "transparent",
               display: "inline",
             }}
           >
