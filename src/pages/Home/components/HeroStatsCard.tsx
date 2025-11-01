@@ -44,7 +44,8 @@ function HeroPersonaSummary() {
 
 export function HeroStatsCard() {
   return (
-    <div className="flex w-full max-w-xl flex-col items-center gap-6 sm:flex-row sm:items-center sm:justify-center sm:gap-6 lg:max-w-none">
+<div className="flex w-full max-w-xl flex-col items-center gap-6 sm:flex-row sm:items-center sm:justify-center sm:gap-6 lg:max-w-none lg:-ml-[65px]">
+
       <PersonaBackdropGrid />
 
       <div className="flex flex-1 flex-col items-center gap-6 sm:flex-none sm:items-start">
