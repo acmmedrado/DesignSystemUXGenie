@@ -7,25 +7,25 @@ const HOW_IT_WORKS_STEPS = [
     id: "01",
     title: "Inscrição de conteúdo base na IA",
     description:
-      "O processo começa com a coleta de dados, pesquisas e materiais de UX, que servem como fonte primária de conhecimento para o fluxo com a Ana.",
+      "O processo começa com a entrada de dados de pesquisa.  Textos, entrevistas ou observações de UX, que servirão como base cognitiva para a IA.",
   },
   {
     id: "02",
     title: "Interpretação cognitiva",
     description:
-      "O sistema analisa e interpreta o conteúdo com profundidade, construindo entendimentos ricos e contextualizados sobre o comportamento humano.",
+      "O sistema analisa o conteúdo, identifica padrões e traduz informações em percepções sobre comportamento e motivação do usuário.",
   },
   {
     id: "03",
     title: "Geração de personas e simulações",
     description:
-      "Com base na interpretação, a Ana gera personas realistas, cenários e simulações para guiar decisões de design e estratégias de produto.",
+      "Com base na interpretação, a IA cria personas dinâmicas e executa simulações de uso, antecipando respostas e experiências possíveis.",
   },
   {
     id: "04",
-    title: "Refinamento contínuo",
+    title: "Validação e aprendizado contínuo",
     description:
-      "Cada interação alimenta novos aprendizados. A IA ajusta e refina os modelos para manter o conhecimento vivo e conectado com o time.",
+      "Os resultados são comparados com dados reais, refinando continuamente o modelo e aproximando a IA do raciocínio humano.",
   },
 ];
 
@@ -139,8 +139,9 @@ export function HowItWorksSection() {
   };
 
   return (
-    <div className="grid gap-12 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] xl:gap-16">
-      <div className="flex flex-col justify-between gap-12">
+    <div className="grid lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] xl:gap-16 mt-20 ml-12">
+
+      <div className="flex flex-col justify-between w-[180px]">
         <div className="flex flex-col gap-3">
           <span className="typo-overline uppercase tracking-[0.16em] text-[var(--purple)]">
             O que está por trás da nossa metodologia?
@@ -188,6 +189,7 @@ export function HowItWorksSection() {
               WebkitTextFillColor: "transparent",
               color: "transparent",
               display: "inline",
+              wordBreak: "keep-all",
             }}
           >
             mergulha fundo no raciocínio humano e traduz esse pensamento em inteligência

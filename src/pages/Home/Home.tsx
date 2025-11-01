@@ -7,7 +7,7 @@ import { HowItWorksSection } from "./components/howItWorksSection";
 export function Home() {
   return (
     <Layout>
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 lg:gap-16">
+      <div className="mx-auto flex w-full max-w-6xl flex-col">
         {LANDING_PAGE_SECTIONS.map((section) => {
           const isHero = section.id === "inicio";
           const isHowItWorks = section.id === "como-funciona";
