@@ -233,6 +233,17 @@
   transition: color 0.2s ease;
 }
 
+.start-creating-cta__primary > a,
+.start-creating-cta__arrow > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
 .start-creating-cta__primary:hover {
   color: #10141a;
 }
