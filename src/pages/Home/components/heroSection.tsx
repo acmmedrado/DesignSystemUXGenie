@@ -53,7 +53,7 @@ export function HeroSection() {
               <img
                 src={PeopleGroup}
                 alt="Grupo de pessoas interagindo com tecnologia"
-                className="h-full w-full object-cover"
+                className="mx-auto max-h-full max-w-full object-contain object-center"
               />
             </div>
 
