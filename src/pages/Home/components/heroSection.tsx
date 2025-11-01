@@ -49,7 +49,7 @@ export function HeroSection() {
           </p>
 
           <div className="flex flex-col items-center gap-6 rounded-[12px] border border-[#D8DCE1] bg-[#F9F9F9] p-3">
-            <div className="relative flex h-[152.88px] w-[209px] items-center justify-center">
+            <div className="relative mx-auto flex h-[152.88px] w-[209px] items-center justify-center">
               <img
                 src={PeopleGroup}
                 alt="Grupo de pessoas interagindo com tecnologia"
