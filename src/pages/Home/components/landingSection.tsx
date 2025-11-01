@@ -20,8 +20,6 @@ export function LandingSection({
 }: LandingSectionProps) {
   const baseStyle: CSSProperties = {
     scrollMarginTop: "var(--home-section-offset, 160px)",
-    minHeight:
-      "max(60vh, calc(100vh - var(--home-section-offset, 160px) - 80px))",
   };
 
   return (
