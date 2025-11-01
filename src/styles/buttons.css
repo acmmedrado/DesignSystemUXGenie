@@ -217,6 +217,7 @@
   border-radius: 100px;
   border: 1px solid #d8dce1;
   background: #f9f9f9;
+  align-self: flex-start;
 }
 
 .start-creating-cta__primary {
@@ -276,14 +277,7 @@
 
 @media (max-width: 480px) {
   .start-creating-cta {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .start-creating-cta__primary {
-    flex: 1;
     justify-content: center;
-    text-align: center;
   }
 }
 
