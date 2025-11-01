@@ -150,7 +150,7 @@ export function HowItWorksSection() {
           <p className="max-w-sm typo-body-2 text-[var(--outer-space)]">
             Unimos pesquisa, design e inteligência artificial para compreender o comportamento humano em profundidade.
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-col items-center gap-3">
             <button
               type="button"
               onClick={() => handleScroll("left")}
@@ -200,12 +200,12 @@ export function HowItWorksSection() {
             {steps.map((step) => (
               <article
                 key={step.id}
-                className="flex min-w-[260px] max-w-[300px] snap-start flex-col gap-4 rounded-3xl border border-[var(--platinum)] bg-white p-6 shadow-[0_18px_40px_rgba(15,23,42,0.08)]"
+                className="flex min-w-[260px] max-w-[300px] snap-start flex-col gap-5 rounded-3xl border border-[var(--platinum)] bg-white p-6 shadow-[0_18px_40px_rgba(15,23,42,0.08)]"
               >
-                <header className="flex items-start gap-4">
-                  <span className="typo-h3 text-[var(--myrtle-green)]">{step.id}</span>
+                <div className="flex flex-col gap-3">
+                  <span className="typo-h3 text-[var(--tiffany-blue)]">{step.id}</span>
                   <h4 className="typo-h6 text-[var(--dark-charcoal)]">{step.title}</h4>
-                </header>
+                </div>
                 <p className="typo-body-2 text-[var(--outer-space)]">{step.description}</p>
               </article>
             ))}
