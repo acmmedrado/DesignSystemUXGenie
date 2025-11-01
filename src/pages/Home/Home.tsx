@@ -2,6 +2,7 @@ import { Layout } from "./Layout";
 import { LANDING_PAGE_SECTIONS } from "./sections";
 import { LandingSection } from "./components/landingSection";
 import { HeroSection } from "./components/heroSection";
+import { HowItWorksSection } from "./components/howItWorksSection";
 
 export function Home() {
   return (
@@ -9,6 +10,7 @@ export function Home() {
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 lg:gap-16">
         {LANDING_PAGE_SECTIONS.map((section) => {
           const isHero = section.id === "inicio";
+          const isHowItWorks = section.id === "como-funciona";
 
           return (
             <LandingSection
@@ -19,6 +21,7 @@ export function Home() {
               className={isHero ? "px-0" : undefined}
             >
               {isHero ? <HeroSection /> : null}
+              {isHowItWorks ? <HowItWorksSection /> : null}
             </LandingSection>
           );
         })}
