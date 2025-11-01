@@ -13,14 +13,12 @@ function PersonaBackdropGrid() {
 
 function HeroPersonaIllustration() {
   return (
-    <div className="grid h-[152.88px] w-[209px] place-items-center">
-      <div className="flex h-full w-full items-center justify-center">
-        <img
-          src={PeopleGroup}
-          alt="Grupo de pessoas interagindo com tecnologia"
-          className="max-h-full max-w-full object-contain object-center"
-        />
-      </div>
+    <div className="relative flex h-[152.88px] w-[209px] items-center justify-center overflow-hidden">
+      <img
+        src={PeopleGroup}
+        alt="Grupo de pessoas interagindo com tecnologia"
+        className="h-full w-full translate-x-[14px] object-contain object-center"
+      />
     </div>
   );
 }
