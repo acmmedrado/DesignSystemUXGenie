@@ -12,12 +12,14 @@ export function Home() {
           const isHero = section.id === "inicio";
           const isHowItWorks = section.id === "como-funciona";
 
+          const variant = isHero || isHowItWorks ? "plain" : "card";
+
           return (
             <LandingSection
               key={section.id}
               id={section.id}
               label={section.label}
-              variant={isHero ? "plain" : "card"}
+              variant={variant}
               className={isHero ? "px-0" : undefined}
             >
               {isHero ? <HeroSection /> : null}
