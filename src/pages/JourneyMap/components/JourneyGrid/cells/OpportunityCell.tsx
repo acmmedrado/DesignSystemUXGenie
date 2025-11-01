@@ -8,10 +8,16 @@ type OpportunityCellProps = {
   cards: (
     | { opportunities: { text: string; tag: string }[] }
     | { items: string[] } // compatibilidade com o formato anterior
-  )[]
-}
+  )[];
+  onItemClick?: (
+    opportunity: { text: string; tag: string },
+    cardIndex: number,
+    itemIndex: number,
+    target: HTMLButtonElement,
+  ) => void;
+};
 
-export function OpportunityCell({ cards }: OpportunityCellProps) {
+export function OpportunityCell({ cards, onItemClick }: OpportunityCellProps) {
   const cardCount = Math.max(cards.length, 1);
 
   return (
@@ -28,7 +34,15 @@ export function OpportunityCell({ cards }: OpportunityCellProps) {
             ? card.opportunities
             : card.items.map(item => ({ text: item, tag: "now" }));
 
-        return <OpportunityCard key={i} opportunities={opportunities} />;
+        return (
+          <OpportunityCard
+            key={i}
+            opportunities={opportunities}
+            onItemClick={(item, itemIndex, target) =>
+              onItemClick?.(item, i, itemIndex, target)
+            }
+          />
+        );
       })}
     </div>
   );

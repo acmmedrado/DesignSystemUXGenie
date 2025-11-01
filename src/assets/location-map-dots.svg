@@ -1,0 +1,22 @@
+<svg width="640" height="400" viewBox="0 0 640 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="dotGrid" x="0" y="0" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.5" fill="#D6DEEB" />
+    </pattern>
+    <mask id="mapMask">
+      <path
+        d="M64 132C124 86 204 50 280 38C368 24 468 52 540 106C592 146 620 198 616 244C612 292 564 332 500 352C440 370 360 370 300 358C212 340 132 300 84 256C36 212 20 160 64 132Z"
+        fill="white"
+      />
+    </mask>
+  </defs>
+  <rect width="640" height="400" fill="transparent" />
+  <g mask="url(#mapMask)">
+    <rect width="640" height="400" fill="url(#dotGrid)" />
+  </g>
+  <path
+    d="M408 214C384 192 348 170 314 160C284 152 248 152 228 164C212 174 210 192 220 210C230 228 252 244 276 254C312 270 352 274 384 266C398 262 408 250 410 238C412 230 410 222 408 214Z"
+    fill="#6AD4DD"
+    fill-opacity="0.6"
+  />
+</svg>

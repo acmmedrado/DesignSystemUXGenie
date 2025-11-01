@@ -6,11 +6,17 @@ import styles from "../JourneyGrid.module.css";
 
 type PainCellProps = {
   cards: {
-    items: string[]
-  }[]
-}
+    items: string[];
+  }[];
+  onItemClick?: (
+    value: string,
+    cardIndex: number,
+    itemIndex: number,
+    target: HTMLButtonElement,
+  ) => void;
+};
 
-export function PainCell({ cards }: PainCellProps) {
+export function PainCell({ cards, onItemClick }: PainCellProps) {
   const cardCount = Math.max(cards.length, 1);
 
   return (
@@ -21,7 +27,13 @@ export function PainCell({ cards }: PainCellProps) {
       } as CSSProperties}
     >
       {cards.map((card, i) => (
-        <PainPointsCard key={i} items={card.items} />
+        <PainPointsCard
+          key={i}
+          items={card.items}
+          onItemClick={(value, itemIndex, target) =>
+            onItemClick?.(value, i, itemIndex, target)
+          }
+        />
       ))}
     </div>
   );

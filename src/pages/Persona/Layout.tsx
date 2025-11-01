@@ -79,8 +79,7 @@ export function Layout({ children, personaId }: LayoutProps) {
             flex flex-col flex-1
             overflow-hidden
             px-4 sm:px-6 lg:px-8
-            pt-4 sm:pt-6 lg:pt-8
-            pb-24 md:pb-20 lg:pb-16
+            pt-2 
             gap-4
             min-w-0
           "

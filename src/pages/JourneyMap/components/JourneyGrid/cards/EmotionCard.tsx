@@ -1,4 +1,4 @@
-import React, { type CSSProperties } from "react";
+import React, { type CSSProperties, type MouseEvent } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -15,6 +15,7 @@ type EmotionCardProps = {
   headroom?: number         // px: empurra a curva para baixo (default 0)
   heightPx?: number         // px: altura do card (default 150)
   topSpace?: number         // px: força topo absoluto do risco (opcional)
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void
 }
 
 export function EmotionCard({
@@ -28,6 +29,7 @@ export function EmotionCard({
   headroom = 0,
   heightPx = 150,
   topSpace,
+  onClick,
 }: EmotionCardProps) {
   const width = 280
   const height = heightPx
@@ -115,7 +117,13 @@ export function EmotionCard({
   }
 
   return (
-    <div className={styles.emotionCard} style={cardStyle}>
+    <button
+      type="button"
+      className={cn(styles.cardButton, styles.emotionCard)}
+      style={cardStyle}
+      onClick={onClick}
+      aria-label={`Editar sentimento ${title}`}
+    >
       <svg
         viewBox={`0 0 ${width} ${height}`}
         preserveAspectRatio="none"
@@ -167,6 +175,6 @@ export function EmotionCard({
           “{quote}”
         </p>
       </div>
-    </div>
+    </button>
   );
 }

@@ -118,6 +118,22 @@
   box-sizing: border-box;
 }
 
+.cardButton {
+  border: none;
+  padding: 0;
+  margin: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.cardButton:focus-visible {
+  outline: 2px solid var(--colors-system-00-b-6-c-3, #00b6c3);
+  outline-offset: 2px;
+}
+
 .sentimentCell {
   display: flex;
   flex-direction: row;

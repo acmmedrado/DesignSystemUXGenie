@@ -16,6 +16,11 @@ type SentimentCellProps = {
   cardHeight?: number      // ex.: 220–240
   headroom?: number        // ex.: 48–72 (empurra a curva p/ baixo)
   gapFromCurve?: number    // ex.: 96–128 (texto mais alto que a curva)
+  onCardClick?: (
+    card: EmotionDelta,
+    cardIndex: number,
+    target: HTMLButtonElement,
+  ) => void
 }
 
 export function SentimentCell({
@@ -24,6 +29,7 @@ export function SentimentCell({
   cardHeight = 220,
   headroom = 64,
   gapFromCurve = 112,
+  onCardClick,
 }: SentimentCellProps) {
   const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
@@ -34,7 +40,7 @@ export function SentimentCell({
       const end = clamp01(start + delta);
       const mid = start + (end - start) / 2;
       current = end;
-      return { start, mid, end, title, quote };
+      return { start, mid, end, title, quote, delta };
     });
   }, [cards, previousEnd]);
 
@@ -51,6 +57,17 @@ export function SentimentCell({
           heightPx={cardHeight}
           headroom={headroom}
           gapFromCurve={gapFromCurve}
+          onClick={(event) =>
+            onCardClick?.(
+              {
+                delta: card.delta,
+                title: card.title,
+                quote: card.quote,
+              },
+              i,
+              event.currentTarget,
+            )
+          }
         />
       ))}
     </div>

@@ -7,6 +7,8 @@ import { CreatePersonaDialog } from "./design-system/components/create-persona/C
 import { FileProvider } from "./contexts/FileContext";
 import { BrowserRouter, Route, Routes } from "react-router";
 import { JourneyMap } from "@/pages/JourneyMap/JourneyMap";
+import { Projects } from "@/pages/Projects/Projects";
+import { Cadastro } from "@/pages/Cadastro/Cadastro";
 
 function App() {
   const queryClient = new QueryClient();
@@ -18,6 +20,8 @@ function App() {
           <MultiStepDialogProvider>
             <Routes>
               <Route index element={<Home />} />
+              <Route path="cadastro" element={<Cadastro />} />
+              <Route path="projetos" element={<Projects />} />
               <Route path="persona/:personaId" element={<Persona />} />
               <Route path="persona/chat/:personaId" element={<Chat />} />
               <Route

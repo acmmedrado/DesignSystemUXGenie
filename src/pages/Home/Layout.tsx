@@ -1,42 +1,23 @@
-import { SideMenu } from "@/design-system/atoms/sideMenu";
-import { BottomMenu } from "@/design-system/atoms/bottomMenu";
-import { TopBar } from "@/design-system/atoms/topBar";
 import { type ReactNode } from "react";
+import { HomeMenu } from "./components/homeMenu";
+import { LANDING_PAGE_SECTIONS } from "./sections";
 
 type LayoutProps = { children: ReactNode };
 
 export function Layout({ children }: LayoutProps) {
   return (
-    <div className="grid grid-rows-[auto_minmax(0,1fr)] h-dvh bg-[var(--ghost-white)] overflow-x-hidden">
-      <header>
-        <TopBar />
-      </header>
+    <div className="flex min-h-screen flex-col bg-[#F5F5F7]">
+      <HomeMenu sections={LANDING_PAGE_SECTIONS} />
 
-      <div className="flex flex-row overflow-hidden">
-        {/* SideMenu só no desktop */}
-        <nav className="hidden lg:flex flex-shrink-0 items-center !py-6">
-          <SideMenu />
-        </nav>
-
-        {/* Main com respiro lateral, topo e fundo (mobile e desktop) */}
-        <main
-          className="
-            flex-1 min-h-0
-            overflow-y-auto overflow-x-hidden overscroll-y-contain
-            px-5 sm:px-6 /* laterais */
-            pt-6 lg:pt-6           /* topo */
-            pb-28 md:pb-24 lg:pb-16 /* fundo (respiro geral) */
-            pb-safe                 /* + safe area/bottom menu */
-          "
-        >
-          {children}
-        </main>
-      </div>
-
-      {/* BottomMenu só no mobile */}
-      <div className="lg:hidden">
-        <BottomMenu />
-      </div>
+      <main
+        className="flex-1 overflow-x-hidden px-5 pb-12 sm:px-6"
+        style={{
+          paddingTop: "var(--home-section-offset, 160px)",
+          minHeight: "calc(100vh - var(--home-header-height, 0px))",
+        }}
+      >
+        {children}
+      </main>
     </div>
   );
 }
