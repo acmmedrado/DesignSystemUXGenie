@@ -146,31 +146,33 @@ export function HowItWorksSection() {
             O que está por trás da nossa metodologia?
           </span>
         </div>
-        <div className="flex items-end justify-between gap-6">
-          <p className="max-w-sm typo-body-2 text-[var(--outer-space)]">
-            Unimos pesquisa, design e inteligência artificial para compreender o comportamento humano em profundidade.
-          </p>
-          <div className="flex flex-col items-center gap-3">
-            <button
-              type="button"
-              onClick={() => handleScroll("left")}
-              aria-label="Ver etapa anterior"
-              className="flex h-[62px] w-[62px] items-center justify-center rounded-2xl border border-[var(--platinum)] text-[var(--purple)] transition-colors hover:bg-[var(--purple)] hover:text-white"
-            >
-              <IcoArrowLeftVariant size={24} strokeWidth={1.5} />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleScroll("right")}
-              aria-label="Ver próxima etapa"
-              className="flex h-[62px] w-[62px] items-center justify-center rounded-2xl border border-[var(--platinum)] text-[var(--purple)] transition-colors hover:bg-[var(--purple)] hover:text-white"
-            >
-              <IcoArrowLeftVariant
-                size={24}
-                strokeWidth={1.5}
-                className="rotate-180 transform"
-              />
-            </button>
+        <div className="flex justify-end">
+          <div className="flex flex-col gap-4 self-end [width:fit-content]">
+            <p className="typo-body-2 text-[var(--outer-space)]">
+              Unimos pesquisa, design e inteligência artificial para compreender o comportamento humano em profundidade.
+            </p>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => handleScroll("left")}
+                aria-label="Ver etapa anterior"
+                className="flex h-[62px] w-[62px] items-center justify-center rounded-2xl border border-[var(--platinum)] text-[var(--purple)] transition-colors hover:bg-[var(--purple)] hover:text-white"
+              >
+                <IcoArrowLeftVariant size={24} strokeWidth={1.5} />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleScroll("right")}
+                aria-label="Ver próxima etapa"
+                className="flex h-[62px] w-[62px] items-center justify-center rounded-2xl border border-[var(--platinum)] text-[var(--purple)] transition-colors hover:bg-[var(--purple)] hover:text-white"
+              >
+                <IcoArrowLeftVariant
+                  size={24}
+                  strokeWidth={1.5}
+                  className="rotate-180 transform"
+                />
+              </button>
+            </div>
           </div>
         </div>
       </div>
