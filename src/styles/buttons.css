@@ -267,12 +267,18 @@
   border: none;
   background: linear-gradient(90deg, #9124ff 0%, #ff6682 46%, #f2e461 85%);
   color: #fff;
+  transition: box-shadow 0.2s ease;
 }
 
 .start-creating-cta__icon {
   width: 20px;
   height: 20px;
   stroke-width: 1.5;
+}
+
+.start-creating-cta__arrow:hover,
+.start-creating-cta__arrow > a:hover {
+  box-shadow: 0 8px 20px rgba(145, 36, 255, 0.35);
 }
 
 @media (max-width: 480px) {
