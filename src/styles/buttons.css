@@ -206,6 +206,76 @@
 }
 
 /* ==========================================================
+   Start creating CTA
+   ========================================================== */
+
+.start-creating-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: var(--btn-radius-round);
+  border: 1px solid #d8dce1;
+  background: rgba(249, 249, 249, 0.92);
+  box-shadow: 0 12px 40px rgba(31, 39, 51, 0.06);
+  backdrop-filter: blur(10px);
+}
+
+.start-creating-cta__primary {
+  min-width: 0;
+  padding: 12px 28px;
+  color: #1f2733;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  line-height: 1.25;
+  background: transparent;
+  transition: color 0.2s ease;
+}
+
+.start-creating-cta__primary:hover {
+  color: #10141a;
+}
+
+.start-creating-cta__arrow {
+  width: 72px;
+  height: 48px;
+  padding: 0;
+  border-radius: 999px;
+  background: radial-gradient(78.9% 118.7% at 18.8% 13.7%, #9124FF 0%, #FF6682 48.96%, #F2E461 100%);
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(145, 36, 255, 0.35);
+  transition: box-shadow 0.2s ease;
+}
+
+.start-creating-cta__arrow:hover {
+  box-shadow: 0 16px 36px rgba(145, 36, 255, 0.45);
+}
+
+.start-creating-cta__icon {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.2s ease;
+}
+
+.start-creating-cta__arrow:hover .start-creating-cta__icon {
+  transform: translateX(4px);
+}
+
+@media (max-width: 480px) {
+  .start-creating-cta {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .start-creating-cta__primary {
+    flex: 1;
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+/* ==========================================================
    ESTADOS GLOBAIS
    ========================================================== */
 
