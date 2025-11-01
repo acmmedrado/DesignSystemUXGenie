@@ -92,9 +92,9 @@ const LogoGenieUXColor = (props: SVGProps<SVGSVGElement>) => (
         y2="68.3915"
         gradientUnits="userSpaceOnUse"
       >
-        <stop stop-color="#9124FF" />
-        <stop offset="0.463542" stop-color="#FF6682" />
-        <stop offset="0.854167" stop-color="#F2E461" />
+        <stop stopColor="#9124FF" />
+        <stop offset="0.463542" stopColor="#FF6682" />
+        <stop offset="0.854167" stopColor="#F2E461" />
       </linearGradient>
       <linearGradient
         id="paint1_linear_1241_21615"
@@ -104,9 +104,9 @@ const LogoGenieUXColor = (props: SVGProps<SVGSVGElement>) => (
         y2="68.3915"
         gradientUnits="userSpaceOnUse"
       >
-        <stop stop-color="#9124FF" />
-        <stop offset="0.463542" stop-color="#FF6682" />
-        <stop offset="0.854167" stop-color="#F2E461" />
+        <stop stopColor="#9124FF" />
+        <stop offset="0.463542" stopColor="#FF6682" />
+        <stop offset="0.854167" stopColor="#F2E461" />
       </linearGradient>
       <linearGradient
         id="paint2_linear_1241_21615"
@@ -116,9 +116,9 @@ const LogoGenieUXColor = (props: SVGProps<SVGSVGElement>) => (
         y2="68.3915"
         gradientUnits="userSpaceOnUse"
       >
-        <stop stop-color="#9124FF" />
-        <stop offset="0.463542" stop-color="#FF6682" />
-        <stop offset="0.854167" stop-color="#F2E461" />
+        <stop stopColor="#9124FF" />
+        <stop offset="0.463542" stopColor="#FF6682" />
+        <stop offset="0.854167" stopColor="#F2E461" />
       </linearGradient>
       <linearGradient
         id="paint3_linear_1241_21615"
@@ -128,9 +128,9 @@ const LogoGenieUXColor = (props: SVGProps<SVGSVGElement>) => (
         y2="68.3915"
         gradientUnits="userSpaceOnUse"
       >
-        <stop stop-color="#9124FF" />
-        <stop offset="0.463542" stop-color="#FF6682" />
-        <stop offset="0.854167" stop-color="#F2E461" />
+        <stop stopColor="#9124FF" />
+        <stop offset="0.463542" stopColor="#FF6682" />
+        <stop offset="0.854167" stopColor="#F2E461" />
       </linearGradient>
       <linearGradient
         id="paint4_linear_1241_21615"
@@ -140,9 +140,9 @@ const LogoGenieUXColor = (props: SVGProps<SVGSVGElement>) => (
         y2="68.3915"
         gradientUnits="userSpaceOnUse"
       >
-        <stop stop-color="#9124FF" />
-        <stop offset="0.463542" stop-color="#FF6682" />
-        <stop offset="0.854167" stop-color="#F2E461" />
+        <stop stopColor="#9124FF" />
+        <stop offset="0.463542" stopColor="#FF6682" />
+        <stop offset="0.854167" stopColor="#F2E461" />
       </linearGradient>
       <linearGradient
         id="paint5_linear_1241_21615"
@@ -152,9 +152,9 @@ const LogoGenieUXColor = (props: SVGProps<SVGSVGElement>) => (
         y2="68.3915"
         gradientUnits="userSpaceOnUse"
       >
-        <stop stop-color="#9124FF" />
-        <stop offset="0.463542" stop-color="#FF6682" />
-        <stop offset="0.854167" stop-color="#F2E461" />
+        <stop stopColor="#9124FF" />
+        <stop offset="0.463542" stopColor="#FF6682" />
+        <stop offset="0.854167" stopColor="#F2E461" />
       </linearGradient>
       <linearGradient
         id="paint6_linear_1241_21615"
@@ -164,9 +164,9 @@ const LogoGenieUXColor = (props: SVGProps<SVGSVGElement>) => (
         y2="68.3915"
         gradientUnits="userSpaceOnUse"
       >
-        <stop stop-color="#9124FF" />
-        <stop offset="0.463542" stop-color="#FF6682" />
-        <stop offset="0.854167" stop-color="#F2E461" />
+        <stop stopColor="#9124FF" />
+        <stop offset="0.463542" stopColor="#FF6682" />
+        <stop offset="0.854167" stopColor="#F2E461" />
       </linearGradient>
       <linearGradient
         id="paint7_linear_1241_21615"
@@ -176,9 +176,9 @@ const LogoGenieUXColor = (props: SVGProps<SVGSVGElement>) => (
         y2="68.3915"
         gradientUnits="userSpaceOnUse"
       >
-        <stop stop-color="#9124FF" />
-        <stop offset="0.463542" stop-color="#FF6682" />
-        <stop offset="0.854167" stop-color="#F2E461" />
+        <stop stopColor="#9124FF" />
+        <stop offset="0.463542" stopColor="#FF6682" />
+        <stop offset="0.854167" stopColor="#F2E461" />
       </linearGradient>
       <linearGradient
         id="paint8_linear_1241_21615"
@@ -188,9 +188,9 @@ const LogoGenieUXColor = (props: SVGProps<SVGSVGElement>) => (
         y2="68.3915"
         gradientUnits="userSpaceOnUse"
       >
-        <stop stop-color="#9124FF" />
-        <stop offset="0.463542" stop-color="#FF6682" />
-        <stop offset="0.854167" stop-color="#F2E461" />
+        <stop stopColor="#9124FF" />
+        <stop offset="0.463542" stopColor="#FF6682" />
+        <stop offset="0.854167" stopColor="#F2E461" />
       </linearGradient>
       <linearGradient
         id="paint9_linear_1241_21615"
@@ -200,9 +200,9 @@ const LogoGenieUXColor = (props: SVGProps<SVGSVGElement>) => (
         y2="68.3915"
         gradientUnits="userSpaceOnUse"
       >
-        <stop stop-color="#9124FF" />
-        <stop offset="0.463542" stop-color="#FF6682" />
-        <stop offset="0.854167" stop-color="#F2E461" />
+        <stop stopColor="#9124FF" />
+        <stop offset="0.463542" stopColor="#FF6682" />
+        <stop offset="0.854167" stopColor="#F2E461" />
       </linearGradient>
       <linearGradient
         id="paint10_linear_1241_21615"
@@ -212,9 +212,9 @@ const LogoGenieUXColor = (props: SVGProps<SVGSVGElement>) => (
         y2="68.3915"
         gradientUnits="userSpaceOnUse"
       >
-        <stop stop-color="#9124FF" />
-        <stop offset="0.463542" stop-color="#FF6682" />
-        <stop offset="0.854167" stop-color="#F2E461" />
+        <stop stopColor="#9124FF" />
+        <stop offset="0.463542" stopColor="#FF6682" />
+        <stop offset="0.854167" stopColor="#F2E461" />
       </linearGradient>
       <linearGradient
         id="paint11_linear_1241_21615"
@@ -224,9 +224,9 @@ const LogoGenieUXColor = (props: SVGProps<SVGSVGElement>) => (
         y2="68.3915"
         gradientUnits="userSpaceOnUse"
       >
-        <stop stop-color="#9124FF" />
-        <stop offset="0.463542" stop-color="#FF6682" />
-        <stop offset="0.854167" stop-color="#F2E461" />
+        <stop stopColor="#9124FF" />
+        <stop offset="0.463542" stopColor="#FF6682" />
+        <stop offset="0.854167" stopColor="#F2E461" />
       </linearGradient>
       <linearGradient
         id="paint12_linear_1241_21615"
@@ -236,9 +236,9 @@ const LogoGenieUXColor = (props: SVGProps<SVGSVGElement>) => (
         y2="68.3915"
         gradientUnits="userSpaceOnUse"
       >
-        <stop stop-color="#9124FF" />
-        <stop offset="0.463542" stop-color="#FF6682" />
-        <stop offset="0.854167" stop-color="#F2E461" />
+        <stop stopColor="#9124FF" />
+        <stop offset="0.463542" stopColor="#FF6682" />
+        <stop offset="0.854167" stopColor="#F2E461" />
       </linearGradient>
       <linearGradient
         id="paint13_linear_1241_21615"
@@ -248,9 +248,9 @@ const LogoGenieUXColor = (props: SVGProps<SVGSVGElement>) => (
         y2="68.3915"
         gradientUnits="userSpaceOnUse"
       >
-        <stop stop-color="#9124FF" />
-        <stop offset="0.463542" stop-color="#FF6682" />
-        <stop offset="0.854167" stop-color="#F2E461" />
+        <stop stopColor="#9124FF" />
+        <stop offset="0.463542" stopColor="#FF6682" />
+        <stop offset="0.854167" stopColor="#F2E461" />
       </linearGradient>
       <linearGradient
         id="paint14_linear_1241_21615"
@@ -260,9 +260,9 @@ const LogoGenieUXColor = (props: SVGProps<SVGSVGElement>) => (
         y2="68.3915"
         gradientUnits="userSpaceOnUse"
       >
-        <stop stop-color="#9124FF" />
-        <stop offset="0.463542" stop-color="#FF6682" />
-        <stop offset="0.854167" stop-color="#F2E461" />
+        <stop stopColor="#9124FF" />
+        <stop offset="0.463542" stopColor="#FF6682" />
+        <stop offset="0.854167" stopColor="#F2E461" />
       </linearGradient>
     </defs>
   </svg>

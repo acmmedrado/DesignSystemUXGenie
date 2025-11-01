@@ -74,9 +74,17 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const Comp = asChild ? Slot : "button";
-    const classes = unstyled
-      ? className
-      : cn(buttonVariants({ variant, size, iconPosition }), className);
+
+    if (unstyled) {
+      return (
+        <Comp ref={ref} className={className} {...props}>
+          {icon}
+          {children}
+        </Comp>
+      );
+    }
+
+    const classes = cn(buttonVariants({ variant, size, iconPosition }), className);
 
     return (
       <Comp ref={ref} className={classes} {...props}>
