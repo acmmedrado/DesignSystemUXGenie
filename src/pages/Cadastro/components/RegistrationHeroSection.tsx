@@ -176,13 +176,20 @@ function RegistrationForm() {
       return;
     }
 
+    const trimmedName = formData.fullName.trim();
+    const trimmedEmail = formData.institutionalEmail.trim();
+    const trimmedArea = formData.area.trim();
+    const trimmedExperience = formData.experienceLevel.trim();
+    const trimmedInterest = formData.mainInterest.trim();
+    const trimmedPassword = formData.password.trim();
+
     if (
-      !formData.fullName ||
-      !formData.institutionalEmail ||
-      !formData.area ||
-      !formData.experienceLevel ||
-      !formData.mainInterest ||
-      !formData.password
+      !trimmedName ||
+      !trimmedEmail ||
+      !trimmedArea ||
+      !trimmedExperience ||
+      !trimmedInterest ||
+      !trimmedPassword
     ) {
       toast.error("Preencha todos os campos obrigatórios para continuar.");
       return;
@@ -195,20 +202,23 @@ function RegistrationForm() {
 
     try {
       setIsSubmitting(true);
-      await registerUser({
-        fullName: formData.fullName,
-        institutionalEmail: formData.institutionalEmail,
-        area: formData.area,
-        experienceLevel: formData.experienceLevel,
-        mainInterest: formData.mainInterest,
-        password: formData.password,
+      setHttpClientAuthToken(null);
+      const response = await registerUser({
+        fullName: trimmedName,
+        institutionalEmail: trimmedEmail,
+        area: trimmedArea,
+        experienceLevel: trimmedExperience,
+        mainInterest: trimmedInterest,
+        password: trimmedPassword,
         acceptedTerms: formData.acceptedTerms,
       });
 
       clearAuthToken();
       setHttpClientAuthToken(null);
 
-      toast.success("Conta criada com sucesso! Faça o login para começar.");
+      toast.success(
+        response?.message ?? "Conta criada com sucesso! Faça o login para começar."
+      );
       navigate("/acessar");
     } catch (error) {
       if (isAxiosError(error)) {

@@ -7,7 +7,7 @@ import { Button } from "@/design-system/atoms/button";
 import { Input } from "@/design-system/atoms/input";
 import { Checkbox } from "@/design-system/atoms/checkbox";
 import LogoHome from "@/design-system/brand/LogoGenieUXColor";
-import { loginUser } from "@/services/auth";
+import { loginUser, type LoginResponse } from "@/services/auth";
 import {
   clearAuthToken,
   getStoredToken,
@@ -20,12 +20,6 @@ interface LoginFormState {
   institutionalEmail: string;
   password: string;
   remember: boolean;
-}
-
-interface LoginResponse {
-  accessToken?: string;
-  token?: string;
-  [key: string]: unknown;
 }
 
 export function LoginHeroSection() {
@@ -50,11 +44,19 @@ export function LoginHeroSection() {
       return;
     }
 
+    const trimmedEmail = formData.institutionalEmail.trim();
+    const trimmedPassword = formData.password.trim();
+
+    if (!trimmedEmail || !trimmedPassword) {
+      toast.error("Informe e-mail e senha para continuar.");
+      return;
+    }
+
     try {
       setIsSubmitting(true);
       const response = (await loginUser({
-        institutionalEmail: formData.institutionalEmail,
-        password: formData.password,
+        institutionalEmail: trimmedEmail,
+        password: trimmedPassword,
       })) as LoginResponse;
 
       const token = response?.accessToken ?? response?.token;
@@ -69,7 +71,7 @@ export function LoginHeroSection() {
       storeAuthToken(token, formData.remember);
       setHttpClientAuthToken(token);
 
-      toast.success("Login realizado com sucesso!");
+      toast.success(response?.message ?? "Login realizado com sucesso!");
       navigate("/projetos");
     } catch (error) {
       clearAuthToken();
