@@ -15,6 +15,8 @@ import {
 } from "@/design-system/atoms/select";
 import { Checkbox } from "@/design-system/atoms/checkbox";
 import { registerUser } from "@/services/auth";
+import { clearAuthToken } from "@/services/auth-storage";
+import { setHttpClientAuthToken } from "@/services/httpClient";
 
 const REGISTRATION_HIGHLIGHTS = [
   "Receber convites para testes experimentais do GenieUX",
@@ -202,6 +204,9 @@ function RegistrationForm() {
         password: formData.password,
         acceptedTerms: formData.acceptedTerms,
       });
+
+      clearAuthToken();
+      setHttpClientAuthToken(null);
 
       toast.success("Conta criada com sucesso! Faça o login para começar.");
       navigate("/acessar");

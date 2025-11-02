@@ -8,7 +8,13 @@ import { Input } from "@/design-system/atoms/input";
 import { Checkbox } from "@/design-system/atoms/checkbox";
 import LogoHome from "@/design-system/brand/LogoGenieUXColor";
 import { loginUser } from "@/services/auth";
-import { httpClient } from "@/services/httpClient";
+import {
+  clearAuthToken,
+  getStoredToken,
+  isTokenPersistedInLocalStorage,
+  storeAuthToken,
+} from "@/services/auth-storage";
+import { setHttpClientAuthToken } from "@/services/httpClient";
 
 interface LoginFormState {
   institutionalEmail: string;
@@ -23,11 +29,11 @@ interface LoginResponse {
 }
 
 export function LoginHeroSection() {
-  const [formData, setFormData] = useState<LoginFormState>({
+  const [formData, setFormData] = useState<LoginFormState>(() => ({
     institutionalEmail: "",
     password: "",
-    remember: false,
-  });
+    remember: isTokenPersistedInLocalStorage(),
+  }));
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const navigate = useNavigate();
@@ -53,14 +59,21 @@ export function LoginHeroSection() {
 
       const token = response?.accessToken ?? response?.token;
 
-      if (token) {
-        localStorage.setItem("genie-ux:auth-token", token);
-        httpClient.defaults.headers.common.Authorization = `Bearer ${token}`;
+      if (!token) {
+        toast.error("A resposta do servidor não retornou um token de acesso.");
+        clearAuthToken();
+        setHttpClientAuthToken(null);
+        return;
       }
+
+      storeAuthToken(token, formData.remember);
+      setHttpClientAuthToken(token);
 
       toast.success("Login realizado com sucesso!");
       navigate("/projetos");
     } catch (error) {
+      clearAuthToken();
+      setHttpClientAuthToken(null);
       if (isAxiosError(error)) {
         const message =
           (error.response?.data as { message?: string })?.message ??
@@ -208,12 +221,18 @@ function LoginForm({
           <Checkbox
             id={rememberId}
             checked={formData.remember}
-            onCheckedChange={(checked) =>
+            onCheckedChange={(checked) => {
+              const remember = Boolean(checked);
               setFormData((prev) => ({
                 ...prev,
-                remember: Boolean(checked),
-              }))
-            }
+                remember,
+              }));
+
+              const existingToken = getStoredToken();
+              if (existingToken?.value) {
+                storeAuthToken(existingToken.value, remember);
+              }
+            }}
           />
           <span>Lembrar senha</span>
         </label>
