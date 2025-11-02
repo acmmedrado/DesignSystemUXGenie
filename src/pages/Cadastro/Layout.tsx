@@ -1,0 +1,24 @@
+import { type ReactNode } from "react";
+import { HomeMenu } from "@/pages/Home/components/homeMenu";
+import { REGISTRATION_SECTIONS } from "./sections";
+
+interface LayoutProps {
+  children: ReactNode;
+}
+
+export function Layout({ children }: LayoutProps) {
+  return (
+    <div className="flex min-h-screen flex-col bg-[#F5F5F7]">
+      <HomeMenu sections={REGISTRATION_SECTIONS} />
+
+      <main
+        className="flex-1 overflow-x-hidden px-5 pb-12 sm:px-6"
+        style={{
+          paddingTop: "60px",
+        }}
+      >
+        {children}
+      </main>
+    </div>
+  );
+}
