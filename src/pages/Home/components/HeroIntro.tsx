@@ -8,7 +8,8 @@ function HeroIntroHeading() {
         Sua nova IA
       </p>
 
-      <div className="flex w-full min-h-[100px] max-w-[900px] flex-col items-start justify-between gap-8 rounded-[1px] lg:flex-row">
+      <div className="flex w-full min-h-[100px] max-w-[900px] flex-col items-start justify-between gap-8 rounded-[1px] lg:flex-row -mt-[45px]">
+
         <BrandHome />
 
         <p className="max-w-[320px] text-center text-[16px] leading-[22px] tracking-[0.02em] text-[#323333] lg:text-left">

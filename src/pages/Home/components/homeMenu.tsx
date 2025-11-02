@@ -15,68 +15,32 @@ export function HomeMenu({ sections }: HomeMenuProps) {
 
   useLayoutEffect(() => {
     if (typeof window === "undefined") return;
-    const headerElement = headerRef.current;
-    if (!headerElement) return;
-
     const root = document.documentElement;
-    const extraOffset = 48; // breathing space between header and sections
 
     const updateHeaderMetrics = () => {
       if (!headerRef.current) return;
       const { height } = headerRef.current.getBoundingClientRect();
-      const sectionOffset = Math.max(height + extraOffset, 0);
-
+      const offset = height + 48;
       root.style.setProperty("--home-header-height", `${height}px`);
-      root.style.setProperty("--home-section-offset", `${sectionOffset}px`);
+      root.style.setProperty("--home-section-offset", `${offset}px`);
     };
 
     updateHeaderMetrics();
-
-    const resizeObserver =
-      typeof ResizeObserver !== "undefined"
-        ? new ResizeObserver(() => updateHeaderMetrics())
-        : null;
-
-    if (resizeObserver) {
-      resizeObserver.observe(headerElement);
-    }
+    const resizeObserver = new ResizeObserver(updateHeaderMetrics);
+    resizeObserver.observe(headerRef.current);
 
     window.addEventListener("resize", updateHeaderMetrics);
-
     return () => {
       window.removeEventListener("resize", updateHeaderMetrics);
-      resizeObserver?.disconnect();
-      root.style.removeProperty("--home-header-height");
-      root.style.removeProperty("--home-section-offset");
+      resizeObserver.disconnect();
     };
   }, []);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    let animationFrame = 0;
-
-    const handleScroll = () => {
-      if (animationFrame) {
-        cancelAnimationFrame(animationFrame);
-      }
-
-      animationFrame = window.requestAnimationFrame(() => {
-        const shouldCompact = window.scrollY > 32;
-        setIsCompact((current) => (current === shouldCompact ? current : shouldCompact));
-      });
-    };
-
+    const handleScroll = () => setIsCompact(window.scrollY > 32);
     handleScroll();
-
     window.addEventListener("scroll", handleScroll, { passive: true });
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      if (animationFrame) {
-        cancelAnimationFrame(animationFrame);
-      }
-    };
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   return (
@@ -84,35 +48,34 @@ export function HomeMenu({ sections }: HomeMenuProps) {
       ref={headerRef}
       className={cn(
         "sticky top-0 z-30 bg-[#F5F5F7] transition-shadow duration-300",
-        isCompact ? "shadow-[0_12px_28px_rgba(31,39,51,0.06)]" : "shadow-none",
+        isCompact ? "shadow-[0_12px_28px_rgba(31,39,51,0.06)]" : "shadow-none"
       )}
     >
       <div
         className={cn(
           "mx-auto flex w-full max-w-6xl flex-col gap-4 px-5 sm:px-6 md:flex-row md:items-center md:gap-6",
           isCompact ? "py-3" : "py-6",
-          "transition-[padding] duration-300",
+          "transition-[padding] duration-300"
         )}
       >
+        {/* Logo */}
         <Link to="/" className="flex items-center" aria-label="Ir para a página inicial">
           <LogoHome
             className={cn(
               "h-20 w-auto transition-[height] duration-300 ease-out sm:h-24",
-              isCompact && "h-12 sm:h-16",
+              isCompact && "h-12 sm:h-16"
             )}
           />
         </Link>
 
-        <div className="flex w-full flex-1 justify-center min-w-0">
-          <LandingNavigation
-            sections={sections}
-            variant="menu"
-            className="w-full max-w-3xl"
-          />
-        </div>
+        {/* Navegação central — agora fluida */}
+        <nav className="flex flex-1 justify-center overflow-x-auto">
+          <LandingNavigation sections={sections} variant="menu" className="flex gap-6 md:gap-10" />
+        </nav>
 
-        <div className="flex w-full justify-end md:w-auto md:flex-shrink-0">
-          <Link to="/projetos" className="btn btn--round btn--md btn--degrade w-full md:w-auto">
+        {/* Botão à direita */}
+        <div className="flex justify-end md:flex-shrink-0">
+          <Link to="/projetos" className="btn btn--round btn--md btn--degrade">
             <span className="btn__label">Acessar</span>
           </Link>
         </div>
