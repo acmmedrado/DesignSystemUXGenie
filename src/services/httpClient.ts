@@ -7,7 +7,21 @@ import {
 
 const DEFAULT_API_URL = "http://localhost:3000";
 
-const baseURL = import.meta.env.VITE_API_URL ?? DEFAULT_API_URL;
+function resolveBaseUrl() {
+  const configuredUrl = import.meta.env.VITE_API_URL;
+
+  if (typeof configuredUrl === "string") {
+    const trimmedUrl = configuredUrl.trim();
+
+    if (trimmedUrl.length > 0) {
+      return trimmedUrl;
+    }
+  }
+
+  return DEFAULT_API_URL;
+}
+
+const baseURL = resolveBaseUrl();
 
 export const httpClient = axios.create({
   baseURL,
