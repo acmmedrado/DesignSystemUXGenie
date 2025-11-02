@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
-import IcoArrowLeftVariant from "@/design-system/icons/IcoArrowLeftVariant";
+import IcoArrowLeft from "@/design-system/icons/IcoArrowLeft";
+import IcoArrowRight from "@/design-system/icons/IcoArrowRight";
 
 const HOW_IT_WORKS_STEPS = [
   {
@@ -159,7 +160,7 @@ export function HowItWorksSection() {
                 aria-label="Ver etapa anterior"
                 className="flex h-[62px] w-[62px] items-center justify-center rounded-2xl border border-[var(--platinum)] text-[var(--purple)] transition-colors hover:bg-[var(--purple)] hover:text-white"
               >
-                <IcoArrowLeftVariant size={24} strokeWidth={1.5} />
+                <IcoArrowLeft size={24} strokeWidth={1.5} />
               </button>
               <button
                 type="button"
@@ -167,7 +168,7 @@ export function HowItWorksSection() {
                 aria-label="Ver próxima etapa"
                 className="flex h-[62px] w-[62px] items-center justify-center rounded-2xl border border-[var(--platinum)] text-[var(--purple)] transition-colors hover:bg-[var(--purple)] hover:text-white"
               >
-                <IcoArrowLeftVariant
+                <IcoArrowRight
                   size={24}
                   strokeWidth={1.5}
                   className="rotate-180 transform"
