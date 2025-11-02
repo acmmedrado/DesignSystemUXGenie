@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import LogoHome from "@/design-system/brand/LogoHome";
 import { LandingNavigation } from "./landingNavigation";
 import type { LandingPageSection } from "../sections";
@@ -12,6 +12,7 @@ interface HomeMenuProps {
 export function HomeMenu({ sections }: HomeMenuProps) {
   const headerRef = useRef<HTMLElement | null>(null);
   const [isCompact, setIsCompact] = useState(false);
+  const location = useLocation();
 
   useLayoutEffect(() => {
     if (typeof window === "undefined") return;
@@ -43,6 +44,9 @@ export function HomeMenu({ sections }: HomeMenuProps) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const isOnLoginPage = location.pathname === "/acessar";
+  const isOnRegistrationPage = location.pathname === "/cadastro";
+
   return (
     <header
       ref={headerRef}
@@ -73,9 +77,27 @@ export function HomeMenu({ sections }: HomeMenuProps) {
           <LandingNavigation sections={sections} variant="menu" className="flex gap-6 md:gap-10" />
         </nav>
 
-        {/* Botão à direita */}
-        <div className="flex justify-end md:flex-shrink-0">
-          <Link to="/projetos" className="btn btn--round btn--md btn--degrade">
+        {/* Ações */}
+        <div className="flex w-full items-center justify-center gap-3 md:w-auto md:flex-shrink-0 md:justify-end">
+          <Link
+            to="/cadastro"
+            className={cn(
+              "btn btn--round btn--md btn--degrade btn--outline transition-[box-shadow,transform] duration-300",
+              isOnRegistrationPage && "shadow-[0_16px_40px_rgba(145,36,255,0.18)]"
+            )}
+            aria-current={isOnRegistrationPage ? "page" : undefined}
+          >
+            <span className="btn__label">Cadastre-se</span>
+          </Link>
+
+          <Link
+            to="/acessar"
+            className={cn(
+              "btn btn--round btn--md btn--degrade transition-[box-shadow,transform] duration-300",
+              isOnLoginPage && "shadow-[0_20px_45px_rgba(145,36,255,0.22)]"
+            )}
+            aria-current={isOnLoginPage ? "page" : undefined}
+          >
             <span className="btn__label">Acessar</span>
           </Link>
         </div>
