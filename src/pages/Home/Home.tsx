@@ -8,25 +8,23 @@ import { AboutDeveloperSection } from "./components/aboutDeveloperSection";
 export function Home() {
   return (
     <Layout>
-      <div className="mx-auto flex w-full max-w-6xl flex-col">
+      <div className="mx-auto flex w-full max-w-6xl flex-col bg-transparent">
         {LANDING_PAGE_SECTIONS.map((section) => {
           const isHero = section.id === "inicio";
           const isHowItWorks = section.id === "como-funciona";
           const isAboutDeveloper = section.id === "sobre-desenvolvedora";
-
-          const variant = isHero || isHowItWorks ? "plain" : "card";
 
           return (
             <LandingSection
               key={section.id}
               id={section.id}
               label={section.label}
-              variant={variant}
-              className={isHero ? "px-0" : undefined}
+              variant="plain"
+              className="bg-transparent"
             >
-              {isHero ? <HeroSection /> : null}
-              {isHowItWorks ? <HowItWorksSection /> : null}
-              {isAboutDeveloper ? <AboutDeveloperSection /> : null}
+              {isHero && <HeroSection />}
+              {isHowItWorks && <HowItWorksSection />}
+              {isAboutDeveloper && <AboutDeveloperSection />}
             </LandingSection>
           );
         })}
