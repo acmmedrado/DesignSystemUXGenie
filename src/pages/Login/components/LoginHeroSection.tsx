@@ -1,30 +1,77 @@
 import { useId, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { isAxiosError } from "axios";
+import { toast } from "sonner";
+
 import { Button } from "@/design-system/atoms/button";
 import { Input } from "@/design-system/atoms/input";
 import { Checkbox } from "@/design-system/atoms/checkbox";
 import LogoHome from "@/design-system/brand/LogoGenieUXColor";
+import { loginUser } from "@/services/auth";
+import { httpClient } from "@/services/httpClient";
 
 interface LoginFormState {
-  email: string;
+  institutionalEmail: string;
   password: string;
   remember: boolean;
 }
 
+interface LoginResponse {
+  accessToken?: string;
+  token?: string;
+  [key: string]: unknown;
+}
+
 export function LoginHeroSection() {
   const [formData, setFormData] = useState<LoginFormState>({
-    email: "",
+    institutionalEmail: "",
     password: "",
     remember: false,
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const navigate = useNavigate();
 
   const formBaseId = useId();
   const emailId = `${formBaseId}-email`;
   const passwordId = `${formBaseId}-password`;
   const rememberId = `${formBaseId}-remember`;
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (isSubmitting) {
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      const response = (await loginUser({
+        institutionalEmail: formData.institutionalEmail,
+        password: formData.password,
+      })) as LoginResponse;
+
+      const token = response?.accessToken ?? response?.token;
+
+      if (token) {
+        localStorage.setItem("genie-ux:auth-token", token);
+        httpClient.defaults.headers.common.Authorization = `Bearer ${token}`;
+      }
+
+      toast.success("Login realizado com sucesso!");
+      navigate("/projetos");
+    } catch (error) {
+      if (isAxiosError(error)) {
+        const message =
+          (error.response?.data as { message?: string })?.message ??
+          "Não foi possível entrar. Verifique seus dados e tente novamente.";
+        toast.error(message);
+      } else {
+        toast.error("Erro inesperado ao tentar acessar sua conta.");
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -37,6 +84,7 @@ export function LoginHeroSection() {
           emailId={emailId}
           passwordId={passwordId}
           rememberId={rememberId}
+          isSubmitting={isSubmitting}
         />
       </div>
     </section>
@@ -50,15 +98,15 @@ function LoginForm({
   emailId,
   passwordId,
   rememberId,
+  isSubmitting,
 }: {
-  formData: { email: string; password: string; remember: boolean };
-  setFormData: React.Dispatch<
-    React.SetStateAction<{ email: string; password: string; remember: boolean }>
-  >;
+  formData: LoginFormState;
+  setFormData: React.Dispatch<React.SetStateAction<LoginFormState>>;
   handleSubmit: (event: FormEvent<HTMLFormElement>) => void;
   emailId: string;
   passwordId: string;
   rememberId: string;
+  isSubmitting: boolean;
 }) {
   return (
     <form
@@ -121,9 +169,12 @@ function LoginForm({
           id={emailId}
           type="email"
           placeholder="voce@instituicao.edu"
-          value={formData.email}
+          value={formData.institutionalEmail}
           onChange={(e) =>
-            setFormData((prev) => ({ ...prev, email: e.target.value }))
+            setFormData((prev) => ({
+              ...prev,
+              institutionalEmail: e.target.value,
+            }))
           }
           className="h-12 w-full rounded-[18px] border border-[#D8DCE1] bg-[#F8F8F8] px-4 text-[15px] text-[#1F2733]"
           required
@@ -179,11 +230,13 @@ function LoginForm({
       <div className="flex justify-center mt-4 md:flex-shrink-0">
         <Button
           unstyled
-          type="button"
-          aria-label="Salvar rascunho e sair"
+          type="submit"
+          aria-label="Acessar o GenieUX"
           className="btn btn--round btn--md btn--degrade confirm-exit-btn"
+          disabled={isSubmitting}
+          aria-busy={isSubmitting}
         >
-          Acessar
+          {isSubmitting ? "Entrando..." : "Acessar"}
         </Button>
       </div>
     </form>

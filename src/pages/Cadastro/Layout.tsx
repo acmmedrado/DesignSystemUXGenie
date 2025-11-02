@@ -1,4 +1,6 @@
 import { type ReactNode } from "react";
+import { Toaster } from "sonner";
+
 import { HomeMenu } from "@/pages/Home/components/homeMenu";
 import { REGISTRATION_SECTIONS } from "./sections";
 
@@ -19,6 +21,8 @@ export function Layout({ children }: LayoutProps) {
       >
         {children}
       </main>
+
+      <Toaster richColors position="bottom-right" />
     </div>
   );
 }

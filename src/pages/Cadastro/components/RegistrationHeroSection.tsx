@@ -1,7 +1,10 @@
-import { useId, useState } from "react";
-import { Button } from "@/design-system/atoms/button";
+import { FormEvent, useId, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { isAxiosError } from "axios";
 import { Check } from "lucide-react";
+import { toast } from "sonner";
 
+import { Button } from "@/design-system/atoms/button";
 import { Input } from "@/design-system/atoms/input";
 import {
   Select,
@@ -11,6 +14,7 @@ import {
   SelectValue,
 } from "@/design-system/atoms/select";
 import { Checkbox } from "@/design-system/atoms/checkbox";
+import { registerUser } from "@/services/auth";
 
 const REGISTRATION_HIGHLIGHTS = [
   "Receber convites para testes experimentais do GenieUX",
@@ -18,6 +22,42 @@ const REGISTRATION_HIGHLIGHTS = [
   "Explorar como a IA interpreta dados de UX em tempo real",
   "Cocriar experiências junto à comunidade GenieUX",
 ];
+
+const AREA_OPTIONS = [
+  "Design",
+  "Pesquisa",
+  "Produto",
+  "Tecnologia",
+  "Engenharia",
+  "Outros",
+];
+
+const EXPERIENCE_OPTIONS = [
+  "Estudante",
+  "Júnior",
+  "Pleno",
+  "Sênior",
+  "Liderança / Estratégico",
+];
+
+const INTEREST_OPTIONS = [
+  "Testar funcionalidades",
+  "Explorar o modelo",
+  "Pesquisa aplicada",
+  "Geração de personas",
+  "Insights analíticos",
+  "Cocriação com IA",
+];
+
+interface RegistrationFormState {
+  fullName: string;
+  institutionalEmail: string;
+  area: string;
+  experienceLevel: string;
+  mainInterest: string;
+  password: string;
+  acceptedTerms: boolean;
+}
 
 export function RegistrationHeroSection() {
   return (
@@ -110,24 +150,79 @@ function RegistrationForm() {
   const areaId = `${formBaseId}-area`;
   const experienceId = `${formBaseId}-experience`;
   const interestId = `${formBaseId}-interest`;
+  const passwordId = `${formBaseId}-password`;
   const termsId = `${formBaseId}-terms`;
 
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
+  const navigate = useNavigate();
+
+  const [formData, setFormData] = useState<RegistrationFormState>({
+    fullName: "",
+    institutionalEmail: "",
+    area: "",
+    experienceLevel: "",
+    mainInterest: "",
+    password: "",
+    acceptedTerms: false,
   });
 
-  const handleChange = (field: keyof typeof formData) => (e: any) =>
-    setFormData((prev) => ({ ...prev, [field]: e.target.value }));
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleBlur = () => {};
-  const err = null;
-  const hintId = "";
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    if (isSubmitting) {
+      return;
+    }
+
+    if (
+      !formData.fullName ||
+      !formData.institutionalEmail ||
+      !formData.area ||
+      !formData.experienceLevel ||
+      !formData.mainInterest ||
+      !formData.password
+    ) {
+      toast.error("Preencha todos os campos obrigatórios para continuar.");
+      return;
+    }
+
+    if (!formData.acceptedTerms) {
+      toast.error("É necessário aceitar os termos de uso para continuar.");
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      await registerUser({
+        fullName: formData.fullName,
+        institutionalEmail: formData.institutionalEmail,
+        area: formData.area,
+        experienceLevel: formData.experienceLevel,
+        mainInterest: formData.mainInterest,
+        password: formData.password,
+        acceptedTerms: formData.acceptedTerms,
+      });
+
+      toast.success("Conta criada com sucesso! Faça o login para começar.");
+      navigate("/acessar");
+    } catch (error) {
+      if (isAxiosError(error)) {
+        const message =
+          (error.response?.data as { message?: string })?.message ??
+          "Não foi possível concluir seu cadastro. Tente novamente.";
+        toast.error(message);
+      } else {
+        toast.error("Erro inesperado ao realizar o cadastro.");
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <form
       className="flex w-full max-w-[480px] flex-col gap-6 rounded-[12px] border border-[#D8DCE1] bg-white p-6"
-      onSubmit={(event) => event.preventDefault()}
+      onSubmit={handleSubmit}
     >
       {/* Nome completo */}
       <div>
@@ -140,11 +235,14 @@ function RegistrationForm() {
         <Input
           id={nameId}
           placeholder="Nome completo"
-          value={formData.name ?? ""}
-          onChange={handleChange("name")}
-          onBlur={handleBlur}
-          aria-invalid={Boolean(err)}
-          aria-describedby={err ? hintId : undefined}
+          value={formData.fullName}
+          onChange={(event) =>
+            setFormData((prev) => ({
+              ...prev,
+              fullName: event.target.value,
+            }))
+          }
+          required
         />
       </div>
 
@@ -159,12 +257,14 @@ function RegistrationForm() {
         <Input
           id={emailId}
           type="email"
-          placeholder="E-mail institucional"
-          value={formData.email ?? ""}
-          onChange={handleChange("email")}
-          onBlur={handleBlur}
-          aria-invalid={Boolean(err)}
-          aria-describedby={err ? hintId : undefined}
+          placeholder="voce@instituicao.edu"
+          value={formData.institutionalEmail}
+          onChange={(event) =>
+            setFormData((prev) => ({
+              ...prev,
+              institutionalEmail: event.target.value,
+            }))
+          }
           required
         />
       </div>
@@ -177,16 +277,25 @@ function RegistrationForm() {
         >
           Área de atuação
         </label>
-        <Select name="area">
+        <Select
+          name="area"
+          value={formData.area || undefined}
+          onValueChange={(value) =>
+            setFormData((prev) => ({
+              ...prev,
+              area: value,
+            }))
+          }
+        >
           <SelectTrigger id={areaId} className="w-full">
-            <SelectValue placeholder="Design" />
+            <SelectValue placeholder="Selecione a área" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="design">Design</SelectItem>
-            <SelectItem value="pesquisa">Pesquisa</SelectItem>
-            <SelectItem value="produto">Produto</SelectItem>
-            <SelectItem value="tecnologia">Tecnologia</SelectItem>
-            <SelectItem value="outros">Outros</SelectItem>
+            {AREA_OPTIONS.map((option) => (
+              <SelectItem key={option} value={option}>
+                {option}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>
@@ -199,16 +308,25 @@ function RegistrationForm() {
         >
           Nível de experiência em UX
         </label>
-        <Select name="experience">
+        <Select
+          name="experience"
+          value={formData.experienceLevel || undefined}
+          onValueChange={(value) =>
+            setFormData((prev) => ({
+              ...prev,
+              experienceLevel: value,
+            }))
+          }
+        >
           <SelectTrigger id={experienceId} className="w-full">
-            <SelectValue placeholder="Estudante" />
+            <SelectValue placeholder="Selecione seu nível" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="estudante">Estudante</SelectItem>
-            <SelectItem value="junior">Júnior</SelectItem>
-            <SelectItem value="pleno">Pleno</SelectItem>
-            <SelectItem value="senior">Sênior</SelectItem>
-            <SelectItem value="lideranca">Liderança / Estratégico</SelectItem>
+            {EXPERIENCE_OPTIONS.map((option) => (
+              <SelectItem key={option} value={option}>
+                {option}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>
@@ -221,18 +339,50 @@ function RegistrationForm() {
         >
           Interesse principal no GenieUX
         </label>
-        <Select name="interest">
+        <Select
+          name="interest"
+          value={formData.mainInterest || undefined}
+          onValueChange={(value) =>
+            setFormData((prev) => ({
+              ...prev,
+              mainInterest: value,
+            }))
+          }
+        >
           <SelectTrigger id={interestId} className="w-full">
-            <SelectValue placeholder="Explorar o modelo" />
+            <SelectValue placeholder="Selecione seu interesse" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="explorar">Explorar o modelo</SelectItem>
-            <SelectItem value="pesquisa">Pesquisa aplicada</SelectItem>
-            <SelectItem value="personas">Geração de personas</SelectItem>
-            <SelectItem value="analytics">Insights analíticos</SelectItem>
-            <SelectItem value="colaboracao">Cocriação com IA</SelectItem>
+            {INTEREST_OPTIONS.map((option) => (
+              <SelectItem key={option} value={option}>
+                {option}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
+      </div>
+
+      {/* Senha */}
+      <div>
+        <label
+          htmlFor={passwordId}
+          className="block mb-[10px] text-sm font-medium text-[#323333]"
+        >
+          Senha de acesso
+        </label>
+        <Input
+          id={passwordId}
+          type="password"
+          placeholder="Crie uma senha segura"
+          value={formData.password}
+          onChange={(event) =>
+            setFormData((prev) => ({
+              ...prev,
+              password: event.target.value,
+            }))
+          }
+          required
+        />
       </div>
 
       {/* Termos e Política */}
@@ -240,7 +390,17 @@ function RegistrationForm() {
         htmlFor={termsId}
         className="flex items-start gap-3 text-sm leading-relaxed text-[#323333]"
       >
-        <Checkbox id={termsId} required />
+        <Checkbox
+          id={termsId}
+          checked={formData.acceptedTerms}
+          onCheckedChange={(checked) =>
+            setFormData((prev) => ({
+              ...prev,
+              acceptedTerms: checked === true,
+            }))
+          }
+          required
+        />
         <span>
           Li e aceito os{" "}
           <a className="text-[#00B6C3] underline underline-offset-2" href="#">
@@ -257,11 +417,13 @@ function RegistrationForm() {
       <div className="flex justify-center mt-4 md:flex-shrink-0">
         <Button
           unstyled
-          type="button"
-          aria-label="Salvar rascunho e sair"
+          type="submit"
+          aria-label="Criar minha conta"
           className="btn btn--round btn--md btn--degrade confirm-exit-btn"
+          disabled={isSubmitting}
+          aria-busy={isSubmitting}
         >
-          Criar minha conta
+          {isSubmitting ? "Enviando..." : "Criar minha conta"}
         </Button>
       </div>
     </form>
