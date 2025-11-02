@@ -2,7 +2,7 @@ import { Layout } from "./Layout";
 import { LandingSection } from "@/pages/Home/components/landingSection";
 import { REGISTRATION_SECTIONS } from "./sections";
 import { RegistrationHeroSection } from "./components/RegistrationHeroSection";
-import { RegistrationBenefitsSection } from "./components/RegistrationBenefitsSection";
+import { HowItWorksSection } from "../Home/components/howItWorksSection";
 
 export function Cadastro() {
   return (
@@ -21,7 +21,7 @@ export function Cadastro() {
               className="bg-transparent"
             >
               {isHero && <RegistrationHeroSection />}
-              {isBenefits && <RegistrationBenefitsSection />}
+              {isBenefits && <HowItWorksSection />}
             </LandingSection>
           );
         })}

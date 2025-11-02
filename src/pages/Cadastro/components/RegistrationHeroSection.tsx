@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { useId, useState } from "react";
+import { Link } from "react-router-dom";
 import { Check } from "lucide-react";
 
 import { Input } from "@/design-system/atoms/input";
@@ -10,7 +11,6 @@ import {
   SelectValue,
 } from "@/design-system/atoms/select";
 import { Checkbox } from "@/design-system/atoms/checkbox";
-import { Button } from "@/design-system/atoms/button";
 
 const REGISTRATION_HIGHLIGHTS = [
   "Receber convites para testes experimentais do GenieUX",
@@ -19,73 +19,87 @@ const REGISTRATION_HIGHLIGHTS = [
   "Cocriar experiências junto à comunidade GenieUX",
 ];
 
-const OPTIONAL_SOCIAL_FIELDS = [
-  {
-    name: "instagram",
-    label: "Instagram (opcional)",
-    placeholder: "@usuario",
-  },
-  {
-    name: "linkedin",
-    label: "LinkedIn (opcional)",
-    placeholder: "linkedin.com/in/seu-perfil",
-  },
-  {
-    name: "tiktok",
-    label: "TikTok (opcional)",
-    placeholder: "@usuario",
-  },
-  {
-    name: "outra-rede",
-    label: "Outra rede (opcional)",
-    placeholder: "URL ou @",
-  },
-];
-
 export function RegistrationHeroSection() {
   return (
-    <div className="flex flex-col gap-12 px-4 sm:px-6 lg:flex-row lg:items-start lg:justify-between lg:px-12">
-      <RegistrationIntro />
-      <RegistrationForm />
-    </div>
+    <section
+  className="w-full flex flex-col items-center justify-center gap-12 px-4 py-8 sm:px-8 lg:flex-row lg:items-center lg:justify-center lg:gap-16 lg:py-10 bg-transparent"
+    >
+      <div className="flex justify-center lg:justify-end w-full max-w-[500px]">
+        <RegistrationIntro />
+      </div>
+
+      <div className="flex justify-center lg:justify-start w-full max-w-[500px]">
+        <RegistrationForm />
+      </div>
+    </section>
   );
 }
 
 function RegistrationIntro() {
   return (
-    <div className="flex max-w-2xl flex-col gap-10">
-      <div className="space-y-6">
-        <p className="origin-top-left -rotate-[4deg] text-center font-['Caveat',cursive] text-[72px] font-bold leading-[58px] text-[#EAEAEA] sm:text-[82px] sm:leading-[62px] lg:text-left">
-          Cadastre-se
-        </p>
-
-        <div className="space-y-4">
-          <h1 className="max-w-2xl text-4xl font-bold uppercase leading-[1.05] tracking-[0.08em] text-[#323333] sm:text-[48px]">
-            <span className="block text-[color:var(--dark-charcoal,#323333)]">Entre para a comunidade</span>
-            <span className="block text-[color:var(--dark-charcoal,#323333)]">que explora IA no UX.</span>
-          </h1>
-
-          <p className="max-w-[520px] text-[18px] leading-[24px] tracking-[0.02em] text-[#323333]">
-            Conte-nos sobre você, compartilhe seus interesses e receba convites prioritários para as próximas etapas do projeto GenieUX.
+    <div className="grid gap-20 xl:gap-24 text-center lg:text-left">
+      <div className="flex flex-col gap-12">
+        <div className="relative inline-block" style={{ height: "120px" }}>
+          <p
+            className="absolute left-0 top-0 -rotate-[4deg] text-center font-['Caveat',cursive] text-[82px] font-bold leading-[62px] text-[#EAEAEA] select-none"
+            style={{
+              transformOrigin: "top left",
+              transform: "translateY(0px)",
+              zIndex: 1,
+            }}
+          >
+            Cadastre-se
+          </p>
+          <p
+            style={{
+              position: "absolute",
+              bottom: "0",
+              left: "0",
+              zIndex: 2,
+              fontWeight: 700,
+              fontSize: "2.8rem",
+              lineHeight: "1",
+              textTransform: "uppercase",
+              transform: "translateY(10px)",
+            }}
+          >
+            <span style={{ color: "#00B6C3" }}>Comece a </span>
+            <span
+              style={{
+                background:
+                  "linear-gradient(90deg, #9124FF 4.27%, #FF6682 63.34%, #F2E461 113.12%)",
+                backgroundClip: "text",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+              }}
+            >
+              explorar
+            </span>{" "}
+            <span style={{ color: "#00B6C3" }}>agora!</span>
           </p>
         </div>
-      </div>
 
-      <div className="flex flex-col gap-4 rounded-[24px] border border-[#D8DCE1] bg-white/90 p-6 shadow-[0_12px_32px_rgba(15,23,42,0.08)]">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#23596A]">
-          Você terá acesso a
+        <p className="typo-body-1 text-[var(--outer-space)] text-[17px]">
+          Explore como a IA pode compreender e simular o comportamento humano no
+          design de experiências.
         </p>
 
-        <ul className="space-y-3">
-          {REGISTRATION_HIGHLIGHTS.map((highlight) => (
-            <li key={highlight} className="flex items-start gap-3 text-[15px] leading-relaxed tracking-[0.01em] text-[#323333]">
-              <span className="mt-[2px] inline-flex rounded-full border border-[#D8DCE1] bg-[#F9F9F9] p-1 text-[#23596A]">
-                <Check className="size-4" strokeWidth={2.5} />
-              </span>
-              <span>{highlight}</span>
-            </li>
-          ))}
-        </ul>
+        <div className="flex flex-col gap-4">
+          <p className="text-[18px] font-medium">Você poderá:</p>
+          <ul className="space-y-3">
+            {REGISTRATION_HIGHLIGHTS.map((highlight) => (
+              <li
+                key={highlight}
+                className="flex items-start gap-3 text-[15px] leading-relaxed tracking-[0.01em] text-[#323333]"
+              >
+                <span className="mt-[2px] inline-flex rounded-full border border-[#D8DCE1] bg-[#F9F9F9] p-1 text-[#23596A]">
+                  <Check className="size-4" strokeWidth={2.5} />
+                </span>
+                <span>{highlight}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </div>
   );
@@ -94,135 +108,159 @@ function RegistrationIntro() {
 function RegistrationForm() {
   const formBaseId = useId();
   const nameId = `${formBaseId}-name`;
-  const institutionalEmailId = `${formBaseId}-institutional-email`;
   const emailId = `${formBaseId}-email`;
   const areaId = `${formBaseId}-area`;
   const experienceId = `${formBaseId}-experience`;
   const interestId = `${formBaseId}-interest`;
-  const phoneId = `${formBaseId}-phone`;
   const termsId = `${formBaseId}-terms`;
+
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+  });
+
+  const handleChange = (field: keyof typeof formData) => (e: any) =>
+    setFormData((prev) => ({ ...prev, [field]: e.target.value }));
+
+  const handleBlur = () => {};
+  const err = null;
+  const hintId = "";
 
   return (
     <form
-      className="flex w-full max-w-md flex-col gap-6 rounded-[28px] border border-[#D8DCE1] bg-white p-6 shadow-[0_14px_32px_rgba(15,23,42,0.08)]"
+      className="flex w-full max-w-[480px] flex-col gap-6 rounded-[12px] border border-[#D8DCE1] bg-white p-6"
       onSubmit={(event) => event.preventDefault()}
     >
-      <div className="space-y-1">
-        <label htmlFor={nameId} className="text-sm font-medium tracking-[0.04em] text-[#323333]">
+      {/* Nome completo */}
+      <div>
+        <label
+          htmlFor={nameId}
+          className="block mb-[10px] text-sm font-medium text-[#323333]"
+        >
           Nome completo
         </label>
-        <Input id={nameId} name="name" placeholder="Seu nome" required />
+        <Input
+          id={nameId}
+          placeholder="Nome completo"
+          value={formData.name ?? ""}
+          onChange={handleChange("name")}
+          onBlur={handleBlur}
+          aria-invalid={Boolean(err)}
+          aria-describedby={err ? hintId : undefined}
+        />
       </div>
 
-      <div className="space-y-1">
-        <label htmlFor={institutionalEmailId} className="text-sm font-medium tracking-[0.04em] text-[#323333]">
+      {/* E-mail institucional */}
+      <div>
+        <label
+          htmlFor={emailId}
+          className="block mb-[10px] text-sm font-medium text-[#323333]"
+        >
           E-mail institucional
         </label>
         <Input
-          id={institutionalEmailId}
-          name="institutional-email"
+          id={emailId}
           type="email"
-          placeholder="voce@instituicao.edu"
+          placeholder="E-mail institucional"
+          value={formData.email ?? ""}
+          onChange={handleChange("email")}
+          onBlur={handleBlur}
+          aria-invalid={Boolean(err)}
+          aria-describedby={err ? hintId : undefined}
           required
         />
       </div>
 
-      <div className="space-y-1">
-        <label htmlFor={emailId} className="text-sm font-medium tracking-[0.04em] text-[#323333]">
-          E-mail alternativo
+      {/* Área de atuação */}
+      <div>
+        <label
+          htmlFor={areaId}
+          className="block mb-[10px] text-sm font-medium text-[#323333]"
+        >
+          Área de atuação
         </label>
-        <Input id={emailId} name="email" type="email" placeholder="seuemail@email.com" />
-      </div>
-
-      <div className="space-y-1">
-        <label htmlFor={phoneId} className="text-sm font-medium tracking-[0.04em] text-[#323333]">
-          Telefone ou WhatsApp
-        </label>
-        <Input id={phoneId} name="phone" type="tel" placeholder="(00) 00000-0000" />
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1">
-          <label htmlFor={areaId} className="text-sm font-medium tracking-[0.04em] text-[#323333]">
-            Área de atuação
-          </label>
-          <Select name="area">
-            <SelectTrigger id={areaId} className="w-full">
-              <SelectValue placeholder="Selecione sua área" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="design">Design</SelectItem>
-              <SelectItem value="pesquisa">Pesquisa</SelectItem>
-              <SelectItem value="produto">Produto</SelectItem>
-              <SelectItem value="tecnologia">Tecnologia</SelectItem>
-              <SelectItem value="outros">Outros</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="space-y-1">
-          <label htmlFor={experienceId} className="text-sm font-medium tracking-[0.04em] text-[#323333]">
-            Nível de experiência
-          </label>
-          <Select name="experience">
-            <SelectTrigger id={experienceId} className="w-full">
-              <SelectValue placeholder="Selecione seu nível" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="estudante">Estudante</SelectItem>
-              <SelectItem value="junior">Júnior</SelectItem>
-              <SelectItem value="pleno">Pleno</SelectItem>
-              <SelectItem value="senior">Sênior</SelectItem>
-              <SelectItem value="lideranca">Liderança / Estratégico</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-
-      <div className="space-y-1">
-        <label htmlFor={interestId} className="text-sm font-medium tracking-[0.04em] text-[#323333]">
-          Interesse principal no GenieUX
-        </label>
-        <Select name="interest">
-          <SelectTrigger id={interestId} className="w-full">
-            <SelectValue placeholder="Selecione um interesse" />
+        <Select name="area">
+          <SelectTrigger id={areaId} className="w-full">
+            <SelectValue placeholder="Design" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="pesquisa">Pesquisa aplicada</SelectItem>
-            <SelectItem value="personas">Geração de personas</SelectItem>
-            <SelectItem value="analytics">Insights analíticos</SelectItem>
-            <SelectItem value="colaboracao">Cocriação com IA</SelectItem>
-            <SelectItem value="outros">Explorar possibilidades</SelectItem>
+            <SelectItem value="design">Design</SelectItem>
+            <SelectItem value="pesquisa">Pesquisa</SelectItem>
+            <SelectItem value="produto">Produto</SelectItem>
+            <SelectItem value="tecnologia">Tecnologia</SelectItem>
+            <SelectItem value="outros">Outros</SelectItem>
           </SelectContent>
         </Select>
       </div>
 
-      <div className="grid gap-4">
-        {OPTIONAL_SOCIAL_FIELDS.map((field) => {
-          const fieldId = `${formBaseId}-${field.name}`;
-
-          return (
-            <div key={field.name} className="space-y-1">
-              <label htmlFor={fieldId} className="text-sm font-medium tracking-[0.04em] text-[#323333]">
-                {field.label}
-              </label>
-              <Input id={fieldId} name={field.name} placeholder={field.placeholder} />
-            </div>
-          );
-        })}
+      {/* Nível de experiência */}
+      <div>
+        <label
+          htmlFor={experienceId}
+          className="block mb-[10px] text-sm font-medium text-[#323333]"
+        >
+          Nível de experiência em UX
+        </label>
+        <Select name="experience">
+          <SelectTrigger id={experienceId} className="w-full">
+            <SelectValue placeholder="Estudante" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="estudante">Estudante</SelectItem>
+            <SelectItem value="junior">Júnior</SelectItem>
+            <SelectItem value="pleno">Pleno</SelectItem>
+            <SelectItem value="senior">Sênior</SelectItem>
+            <SelectItem value="lideranca">Liderança / Estratégico</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
-      <label htmlFor={termsId} className="flex items-start gap-3 text-sm leading-relaxed tracking-[0.01em] text-[#323333]">
+      {/* Interesse principal */}
+      <div>
+        <label
+          htmlFor={interestId}
+          className="block mb-[10px] text-sm font-medium text-[#323333]"
+        >
+          Interesse principal no GenieUX
+        </label>
+        <Select name="interest">
+          <SelectTrigger id={interestId} className="w-full">
+            <SelectValue placeholder="Explorar o modelo" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="explorar">Explorar o modelo</SelectItem>
+            <SelectItem value="pesquisa">Pesquisa aplicada</SelectItem>
+            <SelectItem value="personas">Geração de personas</SelectItem>
+            <SelectItem value="analytics">Insights analíticos</SelectItem>
+            <SelectItem value="colaboracao">Cocriação com IA</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Termos e Política */}
+      <label
+        htmlFor={termsId}
+        className="flex items-start gap-3 text-sm leading-relaxed text-[#323333]"
+      >
         <Checkbox id={termsId} required />
         <span>
-          Eu aceito os <a className="font-semibold text-[#9124FF] underline underline-offset-4" href="#">Termos de uso</a> e a{" "}
-          <a className="font-semibold text-[#9124FF] underline underline-offset-4" href="#">Política de Privacidade</a>.
+          Li e aceito os{" "}
+          <a className="text-[#00B6C3] underline underline-offset-2" href="#">
+            Termos de uso
+          </a>{" "}
+          e{" "}
+          <a className="text-[#00B6C3] underline underline-offset-2" href="#">
+            Política de Privacidade
+          </a>
         </span>
       </label>
 
-      <Button type="submit" variant="degrade" className="h-12 rounded-full text-base font-semibold uppercase tracking-[0.08em]">
-        Criar minha conta
-      </Button>
+      {/* Botão */}
+      <div className="flex justify-center mt-4 md:flex-shrink-0">
+        <Link to="/projetos" className="btn btn--round btn--md btn--degrade">
+          <span className="btn__label">Criar minha conta</span>
+        </Link>
+      </div>
     </form>
   );
 }
