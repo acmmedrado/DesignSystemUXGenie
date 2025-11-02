@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { Link } from "react-router-dom";
+import { Button } from "@/design-system/atoms/button";
 import { Check } from "lucide-react";
 
 import { Input } from "@/design-system/atoms/input";
@@ -21,9 +21,7 @@ const REGISTRATION_HIGHLIGHTS = [
 
 export function RegistrationHeroSection() {
   return (
-    <section
-  className="w-full flex flex-col items-center justify-center gap-12 px-4 py-8 sm:px-8 lg:flex-row lg:items-center lg:justify-center lg:gap-16 lg:py-10 bg-transparent"
-    >
+    <section className="w-full flex flex-col items-center justify-center gap-12 px-4 py-8 sm:px-8 lg:flex-row lg:items-center lg:justify-center lg:gap-16 lg:py-10 bg-transparent">
       <div className="flex justify-center lg:justify-end w-full max-w-[500px]">
         <RegistrationIntro />
       </div>
@@ -257,9 +255,14 @@ function RegistrationForm() {
 
       {/* Botão */}
       <div className="flex justify-center mt-4 md:flex-shrink-0">
-        <Link to="/projetos" className="btn btn--round btn--md btn--degrade">
-          <span className="btn__label">Criar minha conta</span>
-        </Link>
+        <Button
+          unstyled
+          type="button"
+          aria-label="Salvar rascunho e sair"
+          className="btn btn--round btn--md btn--degrade confirm-exit-btn"
+        >
+          Criar minha conta
+        </Button>
       </div>
     </form>
   );
