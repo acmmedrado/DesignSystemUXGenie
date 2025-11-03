@@ -80,6 +80,10 @@
     border: 1px solid var(--topbar-border);
     border-radius: var(--topbar-radius);
     cursor: pointer;
+    font: inherit;
+    line-height: 1;
+    appearance: none;
+    -webkit-tap-highlight-color: transparent;
     transition: background-color .2s ease, box-shadow .2s ease, border-color .2s ease, transform .05s ease;
 }
 
@@ -101,6 +105,11 @@
 
 .userName {
     color: var(--independence);
+}
+
+.userWrapper {
+    position: relative;
+    display: inline-flex;
 }
 
 /* Ações (sem show/hide por CSS; isso é controlado no JSX) */
