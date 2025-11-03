@@ -25,14 +25,8 @@ const REGISTRATION_HIGHLIGHTS = [
   "Cocriar experiências junto à comunidade GenieUX",
 ];
 
-const AREA_OPTIONS = [
-  "Design",
-  "Pesquisa",
-  "Produto",
-  "Tecnologia",
-  "Engenharia",
-  "Outros",
-];
+// ✅ Valores compatíveis com o backend
+const AREA_OPTIONS = ["Design", "Engenharia", "Psicologia", "Outros"];
 
 const EXPERIENCE_OPTIONS = [
   "Estudante",
@@ -42,13 +36,11 @@ const EXPERIENCE_OPTIONS = [
   "Liderança / Estratégico",
 ];
 
+// ✅ Valores compatíveis com o backend
 const INTEREST_OPTIONS = [
-  "Testar funcionalidades",
   "Explorar o modelo",
-  "Pesquisa aplicada",
-  "Geração de personas",
-  "Insights analíticos",
-  "Cocriação com IA",
+  "Aplicar em pesquisa",
+  "Testar funcionalidades",
 ];
 
 interface RegistrationFormState {
@@ -217,7 +209,8 @@ function RegistrationForm() {
       setHttpClientAuthToken(null);
 
       toast.success(
-        response?.message ?? "Conta criada com sucesso! Faça o login para começar."
+        response?.message ??
+          "Conta criada com sucesso! Faça o login para começar."
       );
       navigate("/acessar");
     } catch (error) {
