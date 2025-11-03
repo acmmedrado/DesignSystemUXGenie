@@ -1,14 +1,16 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MultiStepDialogProvider } from "./contexts/MultiStepDialogContext";
-import { Persona } from "./pages/Persona/Persona";
-import { Home } from "./pages/Home/Home";
-import { Chat } from "./pages/Chat/Chat";
-import { CreatePersonaDialog } from "./design-system/components/create-persona/CreatePersonaDialog";
-import { FileProvider } from "./contexts/FileContext";
 import { BrowserRouter, Route, Routes } from "react-router";
+
+import { MultiStepDialogProvider } from "./contexts/MultiStepDialogContext";
+import { FileProvider } from "./contexts/FileContext";
+import { CreatePersonaDialog } from "./design-system/components/create-persona/CreatePersonaDialog";
+import { Chat } from "./pages/Chat/Chat";
+import { Home } from "./pages/Home/Home";
+import { Cadastro } from "./pages/Cadastro/Cadastro";
+import { Login } from "./pages/Login/Login";
 import { JourneyMap } from "@/pages/JourneyMap/JourneyMap";
+import { Persona } from "./pages/Persona/Persona";
 import { Projects } from "@/pages/Projects/Projects";
-import { Cadastro } from "@/pages/Cadastro/Cadastro";
 
 function App() {
   const queryClient = new QueryClient();
@@ -20,6 +22,7 @@ function App() {
           <MultiStepDialogProvider>
             <Routes>
               <Route index element={<Home />} />
+              <Route path="acessar" element={<Login />} />
               <Route path="cadastro" element={<Cadastro />} />
               <Route path="projetos" element={<Projects />} />
               <Route path="persona/:personaId" element={<Persona />} />

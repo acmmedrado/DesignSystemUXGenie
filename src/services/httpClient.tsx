@@ -1,5 +1,2 @@
-import axios from "axios";
-
-export const httpClient = axios.create({
-  baseURL: "http://localhost:3000",
-});
+export * from "./httpClient";
+export { httpClient as default } from "./httpClient";
