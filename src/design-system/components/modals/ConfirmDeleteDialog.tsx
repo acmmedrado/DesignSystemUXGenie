@@ -1,3 +1,4 @@
+// src/design-system/components/modals/ConfirmDeleteDialog.tsx
 import * as React from "react";
 import {
   Dialog,
@@ -26,6 +27,9 @@ type Props = {
   disabled?: boolean;
 };
 
+// Permite usar variáveis CSS (e.g. --foo) no style com tipagem segura
+type CSSVarStyle = React.CSSProperties & Record<`--${string}`, string | number>;
+
 export function ConfirmDeleteDialog({
   open,
   onOpenChange,
@@ -50,6 +54,12 @@ export function ConfirmDeleteDialog({
     else onConfirm();
   };
 
+  // Variáveis de estilo da casca (sem sombra, largura máxima)
+  const shellVars: CSSVarStyle = {
+    "--shell-shadow": "none",
+    "--dlg-maxw": "min(560px, calc(100vw - 48px))",
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -69,10 +79,7 @@ export function ConfirmDeleteDialog({
           className="confirm-exit-shell overflow-hidden mx-auto"
           role="dialog"
           onKeyDown={onKeyDown}
-          style={{
-            ["--shell-shadow"]: "none",
-            ["--dlg-maxw"]: "min(560px, calc(100vw - 48px))",
-          }}
+          style={shellVars}
         >
           {/* Raio interno -1px evita bleed do degradê */}
           <div
