@@ -1,3 +1,4 @@
+// src/pages/Home/components/homeMenu.tsx
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import LogoHome from "@/design-system/brand/LogoHome";
@@ -19,16 +20,20 @@ export function HomeMenu({ sections }: HomeMenuProps) {
     const root = document.documentElement;
 
     const updateHeaderMetrics = () => {
-      if (!headerRef.current) return;
-      const { height } = headerRef.current.getBoundingClientRect();
+      const el = headerRef.current;
+      if (!el) return;
+      const { height } = el.getBoundingClientRect();
       const offset = height + 48;
       root.style.setProperty("--home-header-height", `${height}px`);
       root.style.setProperty("--home-section-offset", `${offset}px`);
     };
 
     updateHeaderMetrics();
+
+    // Corrige TS2345: só observar se o elemento existir
     const resizeObserver = new ResizeObserver(updateHeaderMetrics);
-    resizeObserver.observe(headerRef.current);
+    const el = headerRef.current;
+    if (el) resizeObserver.observe(el);
 
     window.addEventListener("resize", updateHeaderMetrics);
     return () => {
@@ -72,7 +77,7 @@ export function HomeMenu({ sections }: HomeMenuProps) {
           />
         </Link>
 
-        {/* Navegação central — agora fluida */}
+        {/* Navegação central */}
         <nav className="flex flex-1 justify-center overflow-x-auto">
           <LandingNavigation sections={sections} variant="menu" className="flex gap-6 md:gap-10" />
         </nav>

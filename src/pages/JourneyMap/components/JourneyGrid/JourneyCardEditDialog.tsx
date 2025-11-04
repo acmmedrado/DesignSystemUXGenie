@@ -1,3 +1,4 @@
+// src/pages/JourneyMap/components/JourneyGrid/JourneyCardEditDialog.tsx
 import {
   useEffect,
   useMemo,
@@ -8,7 +9,6 @@ import {
 } from "react";
 
 import { cn } from "@/lib/utils";
-
 import { ChatSendButton } from "@/design-system/atoms/ChatSendButton";
 import type {
   JourneyEmotion,
@@ -69,12 +69,12 @@ export type JourneyCardEditPayload =
       value: string;
     }
   | {
-      type: "opportunity";
-      phaseIndex: number;
-      cardIndex: number;
-      itemIndex: number;
-      value: string;
-    }
+    type: "opportunity";
+    phaseIndex: number;
+    cardIndex: number;
+    itemIndex: number;
+    value: string;
+  }
   | { type: "emotion"; phaseIndex: number; cardIndex: number; value: string };
 
 type JourneyCardEditDialogProps = {
@@ -121,7 +121,6 @@ export function JourneyCardEditDialog({
       setValue("");
       return;
     }
-
     switch (selection.type) {
       case "stage":
         setValue(selection.data.description ?? "");
@@ -144,20 +143,15 @@ export function JourneyCardEditDialog({
     const handlePointerDown = (event: PointerEvent) => {
       const node = formRef.current;
       if (!node) return;
-      if (!node.contains(event.target as Node)) {
-        onClose();
-      }
+      if (!node.contains(event.target as Node)) onClose();
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
+      if (event.key === "Escape") onClose();
     };
 
     document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("keydown", handleKeyDown);
-
     return () => {
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
@@ -181,6 +175,7 @@ export function JourneyCardEditDialog({
 
     const viewportHeight =
       typeof window !== "undefined" ? window.innerHeight : 720;
+
     const maxHeight = Math.max(
       MIN_TEXTAREA_HEIGHT,
       Math.min(viewportHeight * 0.6, viewportHeight - 160),
@@ -210,10 +205,7 @@ export function JourneyCardEditDialog({
         : anchorRect.top + anchorRect.height;
 
     const maxWidth = Math.min(480, viewportWidth - 32);
-    const width = Math.max(
-      280,
-      Math.min(maxWidth, anchorRect.width + 80),
-    );
+    const width = Math.max(280, Math.min(maxWidth, anchorRect.width + 80));
 
     const baseLeft = anchorRect.left + anchorRect.width / 2 - width / 2;
     const left = Math.max(16, Math.min(baseLeft, viewportWidth - width - 16));
@@ -245,40 +237,44 @@ export function JourneyCardEditDialog({
     event.preventDefault();
     if (isSubmitDisabled) return;
 
+    // Revalidação local para satisfazer TS18047 e evitar race conditions
+    const sel = selection;
+    if (!sel) return;
+
     const trimmed = value.trim();
 
-    switch (selection.type) {
+    switch (sel.type) {
       case "stage":
         onSave({
           type: "stage",
-          phaseIndex: selection.phaseIndex,
-          cardIndex: selection.cardIndex,
+          phaseIndex: sel.phaseIndex,
+          cardIndex: sel.cardIndex,
           value: trimmed,
         });
         break;
       case "pain":
         onSave({
           type: "pain",
-          phaseIndex: selection.phaseIndex,
-          cardIndex: selection.cardIndex,
-          itemIndex: selection.itemIndex,
+          phaseIndex: sel.phaseIndex,
+          cardIndex: sel.cardIndex,
+          itemIndex: sel.itemIndex,
           value: trimmed,
         });
         break;
       case "opportunity":
         onSave({
           type: "opportunity",
-          phaseIndex: selection.phaseIndex,
-          cardIndex: selection.cardIndex,
-          itemIndex: selection.itemIndex,
+          phaseIndex: sel.phaseIndex,
+          cardIndex: sel.cardIndex,
+          itemIndex: sel.itemIndex,
           value: trimmed,
         });
         break;
       case "emotion":
         onSave({
           type: "emotion",
-          phaseIndex: selection.phaseIndex,
-          cardIndex: selection.cardIndex,
+          phaseIndex: sel.phaseIndex,
+          cardIndex: sel.cardIndex,
           value: trimmed,
         });
         break;
@@ -295,9 +291,7 @@ export function JourneyCardEditDialog({
       />
       <form
         ref={formRef}
-        className={cn(
-          "absolute z-10 flex max-w-full flex-col",
-        )}
+        className={cn("absolute z-10 flex max-w-full flex-col")}
         style={editorStyle}
         onSubmit={handleSubmit}
         role="dialog"

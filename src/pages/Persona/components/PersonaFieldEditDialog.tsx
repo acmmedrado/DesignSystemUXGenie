@@ -1,3 +1,4 @@
+// src/pages/Persona/components/PersonaFieldEditDialog.tsx
 import {
   useEffect,
   useMemo,
@@ -54,7 +55,6 @@ export function PersonaFieldEditDialog({
       setValue("");
       return;
     }
-
     setValue(selection.value ?? "");
   }, [selection]);
 
@@ -70,17 +70,19 @@ export function PersonaFieldEditDialog({
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
+      if (event.key === "Escape") onClose();
     };
 
-    document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
+    if (typeof document !== "undefined") {
+      document.addEventListener("pointerdown", handlePointerDown);
+      document.addEventListener("keydown", handleKeyDown);
+    }
 
     return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
+      if (typeof document !== "undefined") {
+        document.removeEventListener("pointerdown", handlePointerDown);
+        document.removeEventListener("keydown", handleKeyDown);
+      }
     };
   }, [selection, onClose]);
 
@@ -101,6 +103,7 @@ export function PersonaFieldEditDialog({
 
     const viewportHeight =
       typeof window !== "undefined" ? window.innerHeight : 720;
+
     const maxHeight = Math.max(
       MIN_TEXTAREA_HEIGHT,
       Math.min(viewportHeight * 0.6, viewportHeight - 160),
@@ -130,10 +133,7 @@ export function PersonaFieldEditDialog({
         : anchorRect.top + anchorRect.height;
 
     const maxWidth = Math.min(480, viewportWidth - 32);
-    const width = Math.max(
-      260,
-      Math.min(maxWidth, anchorRect.width + 80),
-    );
+    const width = Math.max(260, Math.min(maxWidth, anchorRect.width + 80));
 
     const baseLeft = anchorRect.left + anchorRect.width / 2 - width / 2;
     const left = Math.max(16, Math.min(baseLeft, viewportWidth - width - 16));
@@ -164,17 +164,22 @@ export function PersonaFieldEditDialog({
     event.preventDefault();
     if (isSubmitDisabled) return;
 
+    // Revalidação simples para satisfazer o TS18047 e evitar race conditions entre renders
+    const sel = selection;
+    if (!sel) return;
+
     const trimmed = value.trim();
-    const parsed = selection.parse ? selection.parse(trimmed) : trimmed;
+    const parsed = sel.parse ? sel.parse(trimmed) : trimmed;
     if (parsed === null) {
       onClose();
       return;
     }
 
     onSave({
-      path: selection.path,
+      path: sel.path,
       value: parsed,
     });
+
     onClose();
   }
 
