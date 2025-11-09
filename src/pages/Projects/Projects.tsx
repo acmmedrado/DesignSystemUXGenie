@@ -7,6 +7,8 @@ import { PersonasSection } from "@/pages/Home/components/personaSection";
 import { useQuery } from "@tanstack/react-query";
 import { httpClient } from "@/services/httpClient";
 import { Toaster } from "sonner";
+import { Button } from "@/design-system/atoms/button";
+import { useProjectDialog } from "@/contexts/ProjectDialogContext";
 
 type GetAllPersonasResponse = {
   id: string;
@@ -17,6 +19,7 @@ type GetAllPersonasResponse = {
 }[];
 
 export function Projects() {
+  const { openDialog: openProjectDialog } = useProjectDialog();
   const {
     data: personas = [],
     isLoading,
@@ -51,6 +54,24 @@ export function Projects() {
 
   return (
     <AppLayout>
+      <div className="flex items-center justify-between gap-4 pb-4">
+        <div>
+          <h2 className="typo-h5 text-[var(--dark-charcoal)]">Projetos</h2>
+          <p className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-80">
+            Crie um novo projeto para organizar personas, jornadas e artefatos.
+          </p>
+        </div>
+
+        <Button
+          unstyled
+          type="button"
+          className="btn btn--round btn--md btn--degrade"
+          onClick={openProjectDialog}
+        >
+          Criar projeto
+        </Button>
+      </div>
+
       <div className="flex flex-col lg:flex-row items-start w-full max-w-full gap-8 min-w-0">
         <div className="flex flex-col flex-1 gap-6 min-w-0">
           <div className="flex flex-col lg:flex-row items-start justify-between gap-4 min-w-0">
