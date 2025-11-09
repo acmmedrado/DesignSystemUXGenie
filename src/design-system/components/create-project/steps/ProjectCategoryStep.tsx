@@ -7,35 +7,31 @@ const CATEGORY_OPTIONS: Array<{
   value: CreateProjectFormData["category"]["type"];
   title: string;
   description: string;
-  badge: string;
+  pro?: boolean;
 }> = [
   {
     value: "Discovery",
     title: "Discovery",
-    description:
-      "Ideal para descobrir tendências, levantar hipóteses e preparar o time para decisões baseadas em aprendizados reais.",
-    badge: "Início",
+    description: "Ideal para levantar contexto, gerar personas e mapas de empatia",
+    pro: false,
   },
   {
     value: "Prototipação",
     title: "Prototipação",
-    description:
-      "Organiza testes rápidos com protótipos e fluxos interativos para validar usabilidade e percepção de valor.",
-    badge: "Iteração",
+    description: "Agrupe wireframes e protótipos interativos",
+    pro: true,
   },
   {
     value: "Validação",
     title: "Validação",
-    description:
-      "Focado em confirmar propostas de valor, medir aderência e reduzir incertezas antes de investimentos maiores.",
-    badge: "Decisão",
+    description: "Reúna testes de usabilidade, roteiros e feedbacks",
+    pro: true,
   },
   {
     value: "Acompanhamento",
     title: "Acompanhamento",
-    description:
-      "Monitora produtos vivos, identifica desvios na experiência e antecipa oportunidades de melhoria contínua.",
-    badge: "Ciclo",
+    description: "Centraliza relatórios de analytics, heatmaps e pesquisas contínuas",
+    pro: true,
   },
 ];
 
@@ -46,7 +42,7 @@ export function ProjectCategoryStep() {
   } = useFormContext<CreateProjectFormData>();
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col pt-10">
       <Controller
         control={control}
         name="category.type"
@@ -56,18 +52,9 @@ export function ProjectCategoryStep() {
           const hintId = `${fieldId}-hint`;
 
           return (
-            <div className="flex flex-col gap-3">
-              <span
-                id={fieldId}
-                className="typo-subtitle-2 text-[var(--dark-charcoal)]"
-              >
-                Qual categoria melhor descreve o projeto?
-              </span>
+            <div className="flex flex-col">
               <div
-                className={cn(
-                  "grid grid-cols-1 gap-3",
-                  "md:grid-cols-2",
-                )}
+                className="grid grid-cols-1 gap-8 md:grid-cols-2"
                 role="listbox"
                 aria-labelledby={fieldId}
                 aria-describedby={err ? hintId : undefined}
@@ -75,46 +62,33 @@ export function ProjectCategoryStep() {
                 {CATEGORY_OPTIONS.map((option) => {
                   const selected = field.value === option.value;
                   return (
-                    <div
-                      key={option.value}
-                      className={cn(
-                        "rounded-[12px] transition-all",
-                        selected
-                          ? "p-[1px] bg-[linear-gradient(90deg,#9124FF_4.27%,#FF6682_63.34%,#F2E461_113.12%)]"
-                          : "border border-[var(--lavender-gray)]",
+                    <div key={option.value} className="relative">
+                      {option.pro && (
+                        <div className="absolute -top-4 right-4 z-10 flex items-center gap-1 rounded-[6px] bg-[var(--tiffany-blue)] px-2 py-[3px] text-[13px] font-medium text-white shadow-sm">
+                          <span aria-hidden>✓</span> PRO
+                        </div>
                       )}
-                    >
+
                       <Button
                         unstyled
                         type="button"
                         role="option"
                         aria-selected={selected}
                         className={cn(
-                          "flex h-full w-full flex-col gap-2 rounded-[11px] bg-white p-4 text-left",
-                          "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tiffany-blue)]",
+                          "flex h-full w-full flex-col items-center justify-center gap-2 rounded-[12px] border border-[#D9D9D9] bg-white px-[22px] py-[22px] text-center transition-all",
+                          selected && "border-[var(--tiffany-blue)] shadow-sm",
+                          "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tiffany-blue)]"
                         )}
                         onClick={() => field.onChange(option.value)}
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="typo-overline uppercase text-[var(--independence)]">
-                            {option.badge}
-                          </span>
-                          <span
-                            className={cn(
-                              "inline-flex items-center justify-center rounded-full px-2 py-[3px] text-xs font-medium",
-                              selected
-                                ? "bg-[var(--tiffany-blue)] text-white"
-                                : "bg-[var(--ghost-white)] text-[var(--dark-charcoal)]",
-                            )}
-                            aria-hidden
-                          >
-                            {selected ? "Selecionado" : "Selecionar"}
-                          </span>
-                        </div>
-                        <strong className="typo-subtitle-1 text-[var(--dark-charcoal)]">
+                        <strong
+                          className="text-[#000] text-center font-[500] text-[16px] leading-[130%] tracking-[0.08px] font-[Poppins]"
+                        >
                           {option.title}
                         </strong>
-                        <p className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-90">
+                        <p
+                          className="typo-subtitle-2 text-[var(--dark-charcoal)"
+                        >
                           {option.description}
                         </p>
                       </Button>

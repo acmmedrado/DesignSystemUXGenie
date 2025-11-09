@@ -1,10 +1,10 @@
-import { useCallback } from "react";
+import IcoFigma from "@/design-system/icons/IcoFigma";
+import IcoGlobe from "@/design-system/icons/IcoGlobe";
 import { Controller, useFormContext } from "react-hook-form";
-import type { CreateProjectFormData } from "../CreateProjectSchema";
 import { Input } from "@/design-system/atoms/input";
 import { Checkbox } from "@/design-system/atoms/checkbox";
-import { Button } from "@/design-system/atoms/button";
-import { useDropzone } from "react-dropzone";
+import { FileUpload } from "@/design-system/atoms/FileUpload";
+import type { CreateProjectFormData } from "../CreateProjectSchema";
 
 interface ProjectContextFileEntry {
   key: string;
@@ -23,156 +23,65 @@ export function ProjectContextStep({
   onAddFiles,
   onRemoveFile,
 }: ProjectContextStepProps) {
-  const {
-    control,
-    formState: { errors },
-  } = useFormContext<CreateProjectFormData>();
-
-  const handleDrop = useCallback(
-    (accepted: File[]) => {
-      if (accepted.length) {
-        onAddFiles(accepted);
-      }
-    },
-    [onAddFiles]
-  );
-
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    noClick: false,
-    multiple: true,
-    onDrop: handleDrop,
-    accept: {
-      "application/pdf": [".pdf"],
-      "text/plain": [".txt"],
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [
-        ".docx",
-      ],
-      "image/png": [".png"],
-      "image/jpeg": [".jpg", ".jpeg"],
-    },
-  });
+  const { control } = useFormContext<CreateProjectFormData>();
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-[22px]">
+      {/* Área de upload */}
+      <FileUpload
+        files={files.map((f) => ({
+          key: f.key,
+          name: f.file?.name ?? f.meta.file_name,
+          status: f.meta.status === "uploaded" ? "completed" : "uploading",
+        }))}
+        onAddFiles={onAddFiles}
+        onRemoveFile={onRemoveFile}
+      />
+
+      {/* Campo Prototype link */}
       <Controller
         control={control}
         name="context.prototype_link"
-        render={({ field }) => {
-          const err = errors.context?.prototype_link?.message as string | undefined;
-          const id = "project-prototype";
-          const hintId = `${id}-hint`;
-
-          return (
-            <div className="flex flex-col gap-2">
-              <span className="typo-subtitle-2 text-[var(--dark-charcoal)]">
-                Vincule um protótipo ou artefato interativo (opcional)
-              </span>
-              <Input
-                id={id}
-                placeholder="https://"
-                value={field.value ?? ""}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                aria-invalid={Boolean(err)}
-                aria-describedby={err ? hintId : undefined}
-              />
-              {err && (
-                <p id={hintId} className="field-error" role="alert">
-                  {err}
-                </p>
-              )}
-            </div>
-          );
-        }}
+        render={({ field }) => (
+          <div className="flex flex-col gap-2">
+            <label
+              htmlFor="prototype-link"
+              className="flex items-center gap-[10px] font-[Poppins] text-[14px] font-medium text-[#000]"
+            >
+              <IcoFigma className="h-[18px] w-[18px]" />
+              Prototype link
+            </label>
+            <Input
+              id="prototype-link"
+              placeholder="https://"
+              value={field.value ?? ""}
+              onChange={field.onChange}
+            />
+            <p className="flex items-center gap-[6px] text-[13px] text-[#999]">
+              Set your prototype permissions to 
+              <IcoGlobe className="relative top-[0.5px] h-[10px] w-[10px]" />
+              <span className="ml-[2px] text-[#999]">Anyone and can view</span>
+            </p>
+          </div>
+        )}
       />
 
-      <div className="flex flex-col gap-2">
-        <span className="typo-subtitle-2 text-[var(--dark-charcoal)]">
-          Adicione documentos e referências
-        </span>
-        <div
-          {...getRootProps({
-            className:
-              "rounded-[12px] border border-dashed border-[var(--lavender-gray)] bg-[var(--ghost-white)] p-4 text-center transition hover:border-[var(--tiffany-blue)] hover:bg-white",
-          })}
-        >
-          <input {...getInputProps()} />
-          <p className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-80">
-            {isDragActive
-              ? "Solte os arquivos para adicionar"
-              : "Selecione ou arraste arquivos relevantes (PDF, imagens, textos)"}
-          </p>
-        </div>
-
-        {files.length > 0 && (
-          <ul className="flex flex-col gap-2">
-            {files.map((entry) => {
-              const uploadedAt = new Date(entry.meta.uploaded_at);
-              const formattedDate = Number.isNaN(uploadedAt.getTime())
-                ? "Data não disponível"
-                : uploadedAt.toLocaleString("pt-BR", {
-                    day: "2-digit",
-                    month: "2-digit",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  });
-              return (
-                <li
-                  key={entry.key}
-                  className="flex flex-col gap-1 rounded-[10px] bg-white px-3 py-3 shadow-sm"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="typo-body-2 text-[var(--dark-charcoal)]">
-                      {entry.file?.name ?? entry.meta.file_name}
-                    </span>
-                    <Button
-                      unstyled
-                      type="button"
-                      className="btn btn--round btn--sm btn--white btn--hover-teal-border"
-                      onClick={() => onRemoveFile(entry.key)}
-                    >
-                      Remover
-                    </Button>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[var(--dark-charcoal)] text-opacity-70">
-                    <span className="font-medium uppercase tracking-wide">
-                      {entry.meta.status === "pending" ? "Pendente" : entry.meta.status}
-                    </span>
-                    <span aria-hidden>•</span>
-                    <span>Enviado por {entry.meta.uploaded_by}</span>
-                    <span aria-hidden>•</span>
-                    <span>{formattedDate}</span>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+      {/* Checkbox final - alinhado conforme o design */}
+      <Controller
+        control={control}
+        name="context.allow_external_sources"
+        render={({ field }) => (
+          <label className="flex items-center gap-[8px] mt-2 cursor-pointer select-none">
+            <Checkbox
+              checked={field.value}
+              onCheckedChange={(checked) => field.onChange(Boolean(checked))}
+            />
+            <span className="typo-subtitle-2 text-[var(--dark-charcoal)">
+              Permitir que a IA considere os arquivos externos para gerar artefatos mais personalizados
+            </span>
+          </label>
         )}
-      </div>
-
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <Controller
-          control={control}
-          name="context.allow_external_sources"
-          render={({ field }) => (
-            <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-[var(--ghost-white)] bg-[var(--ghost-white)] p-3">
-              <Checkbox
-                className="check"
-                sizePx={18}
-                radiusPx={7}
-                checked={field.value}
-                onCheckedChange={(checked) => field.onChange(Boolean(checked))}
-              />
-              <span className="flex flex-col gap-1">
-                <span className="typo-subtitle-2 text-[var(--dark-charcoal)]">
-                  Permitir que a IA considere os arquivos externos para gerar artefatos mais personalizados
-                </span>
-              </span>
-            </label>
-          )}
-        />
-      </div>
+      />
     </div>
   );
 }

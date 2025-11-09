@@ -1,5 +1,5 @@
 import { Controller, useFormContext, useWatch } from "react-hook-form";
-import { Checkbox } from "@/design-system/atoms/checkbox";
+import { SwitchSmall } from "@/design-system/atoms/SwitchSmall";
 import {
   Select,
   SelectContent,
@@ -29,30 +29,29 @@ export function ProjectConfigurationStep() {
   const isHybridMode = Boolean(creationStyle?.concise && creationStyle?.exploratory);
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <span className="typo-subtitle-2 text-[var(--dark-charcoal)]">
-          Como você quer que a IA atue neste projeto?
+    <div className="flex flex-col gap-[24px]">
+      {/* Estilo de criação */}
+      <div className="flex flex-col gap-[12px]">
+        <span className="text-[14px] font-[400] leading-[140%] text-[var(--basic-323333,#323333)] font-[Poppins]">
+          Defina o estilo de criação dos artefatos:
         </span>
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+
+        <div className="flex flex-col gap-[16px]">
           <Controller
             control={control}
             name="settings.creation_style.concise"
             render={({ field }) => (
-              <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-[var(--ghost-white)] bg-[var(--ghost-white)] p-3">
-                <Checkbox
-                  className="check"
-                  sizePx={18}
-                  radiusPx={7}
+              <label className="flex cursor-pointer items-start gap-[12px]">
+                <SwitchSmall
                   checked={field.value}
                   onCheckedChange={(checked) => field.onChange(Boolean(checked))}
                 />
-                <span className="flex flex-col gap-1">
-                  <span className="typo-subtitle-2 text-[var(--dark-charcoal)]">
+                <span className="flex flex-col gap-[2px]">
+                  <span className="text-[14px] font-[400] leading-[140%] text-[var(--basic-323333,#323333)] font-[Poppins]">
                     Conciso
                   </span>
-                  <span className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-80">
-                    Entregáveis sintetizados, indo direto ao ponto para decisões rápidas.
+                  <span className="text-[14px] font-[400] leading-[140%] text-[var(--basic-323333,#323333)] font-[Poppins]">
+                    Criações objetivas e diretas, focadas no essencial.
                   </span>
                 </span>
               </label>
@@ -63,20 +62,17 @@ export function ProjectConfigurationStep() {
             control={control}
             name="settings.creation_style.exploratory"
             render={({ field }) => (
-              <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-[var(--ghost-white)] bg-[var(--ghost-white)] p-3">
-                <Checkbox
-                  className="check"
-                  sizePx={18}
-                  radiusPx={7}
+              <label className="flex cursor-pointer items-start gap-[12px]">
+                <SwitchSmall
                   checked={field.value}
                   onCheckedChange={(checked) => field.onChange(Boolean(checked))}
                 />
-                <span className="flex flex-col gap-1">
-                  <span className="typo-subtitle-2 text-[var(--dark-charcoal)]">
+                <span className="flex flex-col gap-[2px]">
+                  <span className="text-[14px] font-[400] leading-[140%] text-[var(--basic-323333,#323333)] font-[Poppins]">
                     Exploratório
                   </span>
-                  <span className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-80">
-                    Entregáveis aprofundados, com narrativas, hipóteses e caminhos alternativos.
+                  <span className="text-[14px] font-[400] leading-[140%] text-[var(--basic-323333,#323333)] font-[Poppins]">
+                    Criações mais ricas, com variações, detalhes e sugestões alternativas.
                   </span>
                 </span>
               </label>
@@ -85,17 +81,19 @@ export function ProjectConfigurationStep() {
         </div>
       </div>
 
+      {/* Modo híbrido */}
       {isHybridMode && (
-        <div className="flex flex-col gap-1 rounded-[12px] border border-[var(--tiffany-blue)] bg-[var(--mint-cream,#F0FFFA)] p-4">
-          <span className="typo-subtitle-2 text-[var(--tiffany-blue)]">
+        <div className="flex flex-col gap-[6px] rounded-[12px] border border-[var(--tiffany-blue)] bg-[var(--mint-cream,#F0FFFA)] p-[14px]">
+          <span className="font-[Poppins] text-[14px] font-[400] leading-[140%] text-[var(--tiffany-blue)]">
             Modo híbrido ativo
           </span>
-          <span className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-80">
+          <span className="font-[Poppins] text-[14px] font-[400] leading-[140%] text-[var(--basic-323333,#323333)]">
             As respostas combinarão síntese e exploração para equilibrar velocidade e profundidade.
           </span>
         </div>
       )}
 
+      {/* Idioma */}
       <Controller
         control={control}
         name="settings.language"
@@ -105,22 +103,28 @@ export function ProjectConfigurationStep() {
           const hintId = `${id}-hint`;
 
           return (
-            <div className="flex flex-col gap-2">
-              <span className="typo-subtitle-2 text-[var(--dark-charcoal)]">
-                Escolha o idioma padrão dos artefatos gerados
+            <div className="flex flex-col gap-[10px]">
+              <span className="text-[14px] font-[400] leading-[140%] text-[var(--basic-323333,#323333)] font-[Poppins]">
+                Selecione o idioma para os artefatos gerados pela IA
               </span>
-              <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger id={id} aria-describedby={err ? hintId : undefined}>
-                  <SelectValue placeholder="Idioma" />
-                </SelectTrigger>
-                <SelectContent>
-                  {LANGUAGE_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <div className="w-full">
+                <Select value={field.value} onValueChange={field.onChange}>
+                  <SelectTrigger
+                    id={id}
+                    aria-describedby={err ? hintId : undefined}
+                    className="w-full"
+                  >
+                    <SelectValue placeholder="Idioma" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {LANGUAGE_OPTIONS.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
               {err && (
                 <p id={hintId} className="field-error" role="alert">
                   {err}
