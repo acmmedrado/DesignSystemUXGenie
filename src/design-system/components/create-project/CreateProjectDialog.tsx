@@ -9,11 +9,12 @@ import { Button } from "@/design-system/atoms/button";
 import { Progress } from "@/design-system/atoms/progress";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { httpClient } from "@/services/httpClient";
 import { isAxiosError } from "axios";
 import { useProjectDialog } from "@/contexts/ProjectDialogContext";
+import { updateProject, type ProjectRecord } from "@/services/projects";
 import {
   useCallback,
   useEffect,
@@ -102,9 +103,77 @@ const getDefaultProjectValues = (): CreateProjectFormData => ({
   },
 });
 
+const allowedCategories: ProjectCategoryType[] = [
+  "Discovery",
+  "Prototipação",
+  "Validação",
+  "Acompanhamento",
+];
+
+const normalizeCategoryType = (
+  value: string | undefined
+): ProjectCategoryType => {
+  if (value && allowedCategories.includes(value as ProjectCategoryType)) {
+    return value as ProjectCategoryType;
+  }
+
+  return undefined as unknown as ProjectCategoryType;
+};
+
+const mapProjectToFormValues = (
+  project: ProjectRecord
+): CreateProjectFormData => {
+  const defaults = getDefaultProjectValues();
+
+  const externalFiles: ProjectExternalFile[] =
+    project.context?.external_files?.map((file) => ({
+      file_name: file?.file_name ?? "",
+      file_url: file?.file_url ?? "",
+      status: file?.status ?? "",
+      uploaded_at: file?.uploaded_at ?? "",
+      uploaded_by: file?.uploaded_by ?? "",
+    })) ?? [];
+
+  return {
+    category: {
+      type: normalizeCategoryType(project.category?.type),
+    },
+    basic_info: {
+      name: project.basicInfo?.name ?? project.name ?? "",
+      description:
+        project.basicInfo?.description ?? project.description ?? "",
+    },
+    context: {
+      external_files: externalFiles,
+      prototype_link: project.context?.prototype_link ?? "",
+      allow_external_sources:
+        project.context?.allow_external_sources ??
+        defaults.context.allow_external_sources,
+    },
+    settings: {
+      creation_style: {
+        concise:
+          project.settings?.creation_style?.concise ??
+          defaults.settings.creation_style.concise,
+        exploratory:
+          project.settings?.creation_style?.exploratory ??
+          defaults.settings.creation_style.exploratory,
+      },
+      language: project.settings?.language ?? defaults.settings.language,
+    },
+  };
+};
+
 export function CreateProjectDialog() {
-  const { isOpen, closeDialog, currentStepIndex, handleNextStep, handlePrevStep } =
-    useProjectDialog();
+  const {
+    isOpen,
+    closeDialog,
+    currentStepIndex,
+    handleNextStep,
+    handlePrevStep,
+    mode,
+    editingProject,
+  } = useProjectDialog();
 
   const defaultValuesRef = useRef<CreateProjectFormData>(
     getDefaultProjectValues()
@@ -113,6 +182,7 @@ export function CreateProjectDialog() {
   const saveTimerRef = useRef<number | null>(null);
   const autosaveEnabledRef = useRef(true);
   const requestAbortRef = useRef<AbortController | null>(null);
+  const queryClient = useQueryClient();
 
   const form = useForm<CreateProjectFormData>({
     resolver: zodResolver(CreateProjectSchema),
@@ -151,20 +221,25 @@ export function CreateProjectDialog() {
     [form]
   );
 
-  const resetDialogState = useCallback(() => {
-    autosaveEnabledRef.current = false;
-    if (saveTimerRef.current) {
-      window.clearTimeout(saveTimerRef.current);
-      saveTimerRef.current = null;
-    }
+  const resetDialogState = useCallback(
+    (options?: { shouldClearDraft?: boolean }) => {
+      autosaveEnabledRef.current = false;
+      if (saveTimerRef.current) {
+        window.clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
 
-    const freshDefaults = getDefaultProjectValues();
-    defaultValuesRef.current = freshDefaults;
-    form.reset(freshDefaults);
-    setReferenceFiles([]);
-    syncExternalFilesField([], { shouldDirty: false });
-    clearDraft();
-  }, [clearDraft, form, syncExternalFilesField]);
+      const freshDefaults = getDefaultProjectValues();
+      defaultValuesRef.current = freshDefaults;
+      form.reset(freshDefaults);
+      setReferenceFiles([]);
+      syncExternalFilesField([], { shouldDirty: false });
+      if (options?.shouldClearDraft ?? true) {
+        clearDraft();
+      }
+    },
+    [clearDraft, form, syncExternalFilesField]
+  );
 
   const closeWithoutPrompt = useCallback(() => {
     suppressOnOpenChangeRef.current = true;
@@ -174,11 +249,17 @@ export function CreateProjectDialog() {
     }, 0);
   }, [closeDialog]);
 
-  const performClearAndClose = useCallback(() => {
-    setConfirmCloseOpen(false);
-    resetDialogState();
-    closeWithoutPrompt();
-  }, [closeWithoutPrompt, resetDialogState]);
+  const performClearAndClose = useCallback(
+    (options?: { shouldClearDraft?: boolean }) => {
+      setConfirmCloseOpen(false);
+      resetDialogState({
+        shouldClearDraft:
+          options?.shouldClearDraft ?? (mode === "create"),
+      });
+      closeWithoutPrompt();
+    },
+    [closeWithoutPrompt, mode, resetDialogState]
+  );
 
   const performKeepAndClose = useCallback(() => {
     setConfirmCloseOpen(false);
@@ -249,8 +330,13 @@ export function CreateProjectDialog() {
     );
   }, [form, referenceFiles]);
 
-  const { mutateAsync: createProject, isPending } = useMutation({
+  const { mutateAsync: persistProject, isPending } = useMutation({
     mutationFn: async (payload: CreateProjectPayload) => {
+      if (mode === "edit" && editingProject) {
+        const result = await updateProject(editingProject.id, payload);
+        return result;
+      }
+
       const endpointCandidates = ["/projects", "/project"] as const;
       let lastNotFoundError: unknown;
 
@@ -288,16 +374,38 @@ export function CreateProjectDialog() {
       throw new Error("Project creation endpoint is unavailable.");
     },
     onSuccess: () => {
-      toast.success("Projeto criado com sucesso.");
-      performClearAndClose();
+      const isEditMode = mode === "edit" && Boolean(editingProject);
+      toast.success(
+        isEditMode ? "Projeto atualizado com sucesso." : "Projeto criado com sucesso."
+      );
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
+      if (isEditMode && editingProject) {
+        queryClient.invalidateQueries({
+          queryKey: ["project", editingProject.id],
+        });
+        queryClient.invalidateQueries({
+          queryKey: ["project-personas", editingProject.id],
+        });
+      }
+      performClearAndClose({ shouldClearDraft: mode === "create" });
     },
     onError: (error) => {
+      const isEditMode = mode === "edit";
       if (isAxiosError(error)) {
         // eslint-disable-next-line no-console
         console.error(JSON.stringify(error.response?.data, null, 2));
-        toast.error(error.response?.data?.message ?? "Erro ao criar projeto.");
+        toast.error(
+          error.response?.data?.message ??
+            (isEditMode
+              ? "Erro ao atualizar projeto."
+              : "Erro ao criar projeto.")
+        );
       } else {
-        toast.error("Erro ao criar projeto. Tente novamente.");
+        toast.error(
+          isEditMode
+            ? "Erro ao atualizar projeto. Tente novamente."
+            : "Erro ao criar projeto. Tente novamente."
+        );
       }
     },
     onSettled: () => {
@@ -340,114 +448,131 @@ export function CreateProjectDialog() {
       return;
     }
 
-    autosaveEnabledRef.current = true;
+    autosaveEnabledRef.current = mode === "create";
 
     let nextValues = getDefaultProjectValues();
+    let initialEntries: ProjectReferenceFileEntry[] = [];
 
-    try {
-      const raw = localStorage.getItem(PROJECT_DRAFT_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<CreateProjectFormData>;
+    if (mode === "edit" && editingProject) {
+      nextValues = mapProjectToFormValues(editingProject);
+      initialEntries =
+        nextValues.context.external_files?.map((meta) => ({
+          key: createReferenceKey(),
+          file: null,
+          meta,
+        })) ?? [];
+    } else {
+      try {
+        const raw = localStorage.getItem(PROJECT_DRAFT_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as Partial<CreateProjectFormData>;
 
-        nextValues = {
-          ...nextValues,
-          ...parsed,
-          category: {
-            ...nextValues.category,
-            ...(parsed.category ?? {}),
-          },
-          basic_info: {
-            ...nextValues.basic_info,
-            ...(parsed.basic_info ?? {}),
-          },
-          context: {
-            ...nextValues.context,
-            ...(parsed.context ?? {}),
-          },
-          settings: {
-            ...nextValues.settings,
-            ...(parsed.settings ?? {}),
-            creation_style: {
-              ...nextValues.settings.creation_style,
-              ...(parsed.settings?.creation_style ?? {}),
+          nextValues = {
+            ...nextValues,
+            ...parsed,
+            category: {
+              ...nextValues.category,
+              ...(parsed.category ?? {}),
             },
-          },
-        };
-      }
-    } catch {}
+            basic_info: {
+              ...nextValues.basic_info,
+              ...(parsed.basic_info ?? {}),
+            },
+            context: {
+              ...nextValues.context,
+              ...(parsed.context ?? {}),
+            },
+            settings: {
+              ...nextValues.settings,
+              ...(parsed.settings ?? {}),
+              creation_style: {
+                ...nextValues.settings.creation_style,
+                ...(parsed.settings?.creation_style ?? {}),
+              },
+            },
+          };
+        }
+      } catch {}
 
+      initialEntries =
+        (nextValues.context.external_files ?? [])
+          .filter((file): file is ProjectExternalFile => Boolean(file))
+          .map((meta) => ({
+            key: createReferenceKey(),
+            file: null,
+            meta,
+          }));
+    }
+
+    defaultValuesRef.current = nextValues;
     form.reset(nextValues);
 
-    const storedFiles = (nextValues.context.external_files ?? []).filter(
-      (file): file is ProjectExternalFile => Boolean(file)
-    );
-    if (storedFiles.length > 0) {
-      const entries = storedFiles.map((meta) => ({
-        key: createReferenceKey(),
-        file: null,
-        meta,
-      }));
-      setReferenceFiles(entries);
-      syncExternalFilesField(entries, { shouldDirty: false });
+    if (initialEntries.length > 0) {
+      setReferenceFiles(initialEntries);
+      syncExternalFilesField(initialEntries, { shouldDirty: false });
     } else {
       setReferenceFiles([]);
       syncExternalFilesField([], { shouldDirty: false });
     }
 
-    const subscription = form.watch((values) => {
-      if (!autosaveEnabledRef.current) {
-        return;
-      }
+    let subscription: ReturnType<typeof form.watch> | null = null;
 
-      if (saveTimerRef.current) {
-        window.clearTimeout(saveTimerRef.current);
-      }
+    if (mode === "create") {
+      subscription = form.watch((values) => {
+        if (!autosaveEnabledRef.current) {
+          return;
+        }
 
-      saveTimerRef.current = window.setTimeout(() => {
-        try {
-          const serializable: Partial<CreateProjectFormData> = {
-            ...(values.category?.type
-              ? { category: { type: values.category.type } }
-              : {}),
-            basic_info: {
-              name: values.basic_info?.name ?? "",
-              description: values.basic_info?.description ?? "",
-            },
-            context: {
-              external_files:
-                values.context?.external_files?.filter(
-                  (file): file is ProjectExternalFile => Boolean(file)
-                ) ?? [],
-              prototype_link: values.context?.prototype_link ?? "",
-              allow_external_sources:
-                values.context?.allow_external_sources ?? true,
-            },
-            settings: {
-              creation_style: {
-                concise: values.settings?.creation_style?.concise ?? true,
-                exploratory:
-                  values.settings?.creation_style?.exploratory ?? false,
+        if (saveTimerRef.current) {
+          window.clearTimeout(saveTimerRef.current);
+        }
+
+        saveTimerRef.current = window.setTimeout(() => {
+          try {
+            const serializable: Partial<CreateProjectFormData> = {
+              ...(values.category?.type
+                ? { category: { type: values.category.type } }
+                : {}),
+              basic_info: {
+                name: values.basic_info?.name ?? "",
+                description: values.basic_info?.description ?? "",
               },
-              language: values.settings?.language ?? "Português",
-            },
-          };
+              context: {
+                external_files:
+                  values.context?.external_files?.filter(
+                    (file): file is ProjectExternalFile => Boolean(file)
+                  ) ?? [],
+                prototype_link: values.context?.prototype_link ?? "",
+                allow_external_sources:
+                  values.context?.allow_external_sources ?? true,
+              },
+              settings: {
+                creation_style: {
+                  concise: values.settings?.creation_style?.concise ?? true,
+                  exploratory:
+                    values.settings?.creation_style?.exploratory ?? false,
+                },
+                language: values.settings?.language ?? "Português",
+              },
+            };
 
-          localStorage.setItem(
-            PROJECT_DRAFT_STORAGE_KEY,
-            JSON.stringify(serializable)
-          );
-        } catch {}
-      }, SAVE_DEBOUNCE_MS);
-    });
+            localStorage.setItem(
+              PROJECT_DRAFT_STORAGE_KEY,
+              JSON.stringify(serializable)
+            );
+          } catch {}
+        }, SAVE_DEBOUNCE_MS);
+      });
+    }
 
     return () => {
-      subscription.unsubscribe();
+      subscription?.unsubscribe();
       if (saveTimerRef.current) {
         window.clearTimeout(saveTimerRef.current);
         saveTimerRef.current = null;
       }
     };
-  }, [form, isOpen, syncExternalFilesField]);
+  }, [editingProject, form, isOpen, mode, syncExternalFilesField]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -472,10 +597,10 @@ export function CreateProjectDialog() {
     () =>
       form.handleSubmit(async (formData) => {
         try {
-          await createProject({
-            category: {
-              type: formData.category.type,
-            },
+      await persistProject({
+        category: {
+          type: formData.category.type,
+        },
             basic_info: {
               name: formData.basic_info.name,
               description: formData.basic_info.description?.trim()
@@ -500,7 +625,7 @@ export function CreateProjectDialog() {
           }
         }
       }),
-    [createProject, form]
+    [form, persistProject]
   );
 
   const handleExplicitSubmit = useCallback(() => {

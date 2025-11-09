@@ -7,6 +7,9 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { useNavigate } from "react-router-dom";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { isAxiosError } from "axios";
 
 import {
   Table,
@@ -21,8 +24,16 @@ import { Button } from "@/design-system/atoms/button";
 import { Pagination } from "@/design-system/atoms/pagination";
 import IcoArrowRight from "@/design-system/icons/IcoArrowCircleRight";
 import IcoMagicpen from "@/design-system/icons/IcoMagicpen";
+import IcoTrash from "@/design-system/icons/IcoTrash";
+import IcoSetting from "@/design-system/icons/IcoSetting";
 
 import PeopleGroup from "@/assets/people-group.svg";
+import { ConfirmDeleteDialog } from "@/design-system/components/modals/ConfirmDeleteDialog";
+import { useProjectDialog } from "@/contexts/ProjectDialogContext";
+import {
+  deleteProject,
+  type ProjectRecord,
+} from "@/services/projects";
 
 type ColMeta = { headerClassName?: string; cellClassName?: string };
 
@@ -33,6 +44,7 @@ type ProjectRow = {
   categoryLabel?: string;
   updatedAt?: Date | string | null;
   createdAt?: Date | string | null;
+  record: ProjectRecord;
 };
 
 type Props = {
@@ -111,11 +123,15 @@ function MobileList({
   rowSelection,
   setRowSelection,
   onOpenProject,
+  onEditProject,
+  onDeleteProject,
 }: {
   rows: ProjectRow[];
   rowSelection: RowSelectionState;
   setRowSelection: React.Dispatch<React.SetStateAction<RowSelectionState>>;
   onOpenProject: (id: string) => void;
+  onEditProject: (project: ProjectRecord) => void;
+  onDeleteProject: (project: { id: string; name: string }) => void;
 }) {
   return (
     <div className="flex flex-col gap-3 tbl--persona is-mobile">
@@ -171,7 +187,23 @@ function MobileList({
             )}
 
             <div className="mt-3 flex justify-end gap-2">
-              <IconButton Icon={IcoArrowRight} title="Abrir" onClick={() => onOpenProject(project.id)} />
+              <IconButton
+                Icon={IcoTrash}
+                title="Excluir projeto"
+                onClick={() =>
+                  onDeleteProject({ id: project.id, name: project.name })
+                }
+              />
+              <IconButton
+                Icon={IcoSetting}
+                title="Editar projeto"
+                onClick={() => onEditProject(project.record)}
+              />
+              <IconButton
+                Icon={IcoArrowRight}
+                title="Abrir"
+                onClick={() => onOpenProject(project.id)}
+              />
             </div>
           </div>
         );
@@ -193,6 +225,69 @@ function normalizeQuery(value?: string): string {
 
 export function ProjectTable({ data, query = "", onCreateProject }: Props) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { openDialog } = useProjectDialog();
+  const [deleteTarget, setDeleteTarget] = React.useState<{
+    id: string;
+    name: string;
+  } | null>(null);
+
+  const { mutateAsync: removeProject, isPending: isDeleting } = useMutation({
+    mutationFn: async (projectId: string) => {
+      await deleteProject(projectId);
+      return projectId;
+    },
+    onSuccess: (projectId) => {
+      toast.success("Projeto excluído com sucesso.");
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
+      queryClient.invalidateQueries({ queryKey: ["project", projectId] });
+      queryClient.invalidateQueries({ queryKey: ["project-personas", projectId] });
+    },
+    onError: (error) => {
+      if (isAxiosError(error)) {
+        // eslint-disable-next-line no-console
+        console.error(JSON.stringify(error.response?.data, null, 2));
+        toast.error(
+          error.response?.data?.message ?? "Erro ao excluir projeto."
+        );
+      } else {
+        toast.error("Erro ao excluir projeto. Tente novamente.");
+      }
+    },
+    onSettled: () => {
+      setDeleteTarget(null);
+    },
+  });
+
+  const handleOpenProject = React.useCallback(
+    (id: string) => {
+      navigate(`/projetos/${id}`);
+    },
+    [navigate]
+  );
+
+  const handleEditProject = React.useCallback(
+    (project: ProjectRecord) => {
+      openDialog({ project });
+    },
+    [openDialog]
+  );
+
+  const handlePromptDelete = React.useCallback(
+    (project: { id: string; name: string }) => {
+      setDeleteTarget(project);
+    },
+    [setDeleteTarget]
+  );
+
+  const handleConfirmDelete = React.useCallback(async () => {
+    if (!deleteTarget) {
+      return;
+    }
+
+    await removeProject(deleteTarget.id);
+  }, [deleteTarget, removeProject]);
+
   const q = normalizeQuery(query);
 
   const filteredData = useMemo(() => {
@@ -327,22 +422,37 @@ export function ProjectTable({ data, query = "", onCreateProject }: Props) {
       {
         id: "actions",
         header: "Ações",
-        cell: ({ row }) => (
-          <div className="flex items-center gap-2 justify-end">
-            <IconButton
-              Icon={IcoArrowRight}
-              title="Abrir projeto"
-              onClick={() => navigate(`/projetos/${row.original.id}`)}
-            />
-          </div>
-        ),
+        cell: ({ row }) => {
+          const project = row.original;
+          return (
+            <div className="flex items-center gap-2 justify-end">
+              <IconButton
+                Icon={IcoTrash}
+                title="Excluir projeto"
+                onClick={() =>
+                  handlePromptDelete({ id: project.id, name: project.name })
+                }
+              />
+              <IconButton
+                Icon={IcoSetting}
+                title="Editar projeto"
+                onClick={() => handleEditProject(project.record)}
+              />
+              <IconButton
+                Icon={IcoArrowRight}
+                title="Abrir projeto"
+                onClick={() => handleOpenProject(project.id)}
+              />
+            </div>
+          );
+        },
         meta: {
-          headerClassName: "text-right w-[120px]",
-          cellClassName: "text-right w-[120px]",
+          headerClassName: "text-right w-[180px]",
+          cellClassName: "text-right w-[180px]",
         } as ColMeta,
       },
     ],
-    [navigate]
+    [handleEditProject, handleOpenProject, handlePromptDelete]
   );
 
   const table = useReactTable({
@@ -368,7 +478,9 @@ export function ProjectTable({ data, query = "", onCreateProject }: Props) {
             rows={pageData}
             rowSelection={rowSelection}
             setRowSelection={setRowSelection}
-            onOpenProject={(id) => navigate(`/projetos/${id}`)}
+            onOpenProject={handleOpenProject}
+            onEditProject={handleEditProject}
+            onDeleteProject={handlePromptDelete}
           />
         </div>
         <div className="flex items-center justify-end px-3 py-3 bg-[var(--tbl-head-bg,#F7F7F8)]">
@@ -432,7 +544,7 @@ export function ProjectTable({ data, query = "", onCreateProject }: Props) {
             )}
           </TableBody>
         </Table>
-        <div className="flex items-center justify-end px-3 py-3 bg-[var(--tbl-head-bg,#F7F7F8)]">
+        <div className="flex items-center justify-end px-4 py-3 bg-[var(--tbl-head-bg,#F7F7F8)]">
           <Pagination
             currentPage={page}
             totalItems={totalItems}
@@ -442,10 +554,32 @@ export function ProjectTable({ data, query = "", onCreateProject }: Props) {
               setPage(nextPage);
             }}
             maxButtons={5}
-            size="sm"
+            size="md"
           />
         </div>
       </div>
+
+      <ConfirmDeleteDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => {
+          if (!open) {
+            setDeleteTarget(null);
+          }
+        }}
+        onConfirm={() => {
+          void handleConfirmDelete();
+        }}
+        onCancel={() => setDeleteTarget(null)}
+        title={
+          deleteTarget
+            ? `Excluir “${deleteTarget.name}” definitivamente?`
+            : ""
+        }
+        description="Esta ação não pode ser desfeita. Tem certeza de que deseja excluir?"
+        confirmLabel={isDeleting ? "Excluindo…" : "Excluir"}
+        cancelLabel="Cancelar"
+        disabled={isDeleting}
+      />
     </div>
   );
 }

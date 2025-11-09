@@ -7,10 +7,16 @@ import {
   type ReactNode,
 } from "react";
 
+import { type ProjectRecord } from "@/services/projects";
+
+type ProjectDialogMode = "create" | "edit";
+
 interface ProjectDialogContextValue {
   isOpen: boolean;
   currentStepIndex: number;
-  openDialog: () => void;
+  mode: ProjectDialogMode;
+  editingProject: ProjectRecord | null;
+  openDialog: (options?: { project?: ProjectRecord }) => void;
   closeDialog: () => void;
   handleNextStep: () => void;
   handlePrevStep: () => void;
@@ -28,15 +34,31 @@ export function ProjectDialogProvider({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [mode, setMode] = useState<ProjectDialogMode>("create");
+  const [editingProject, setEditingProject] = useState<ProjectRecord | null>(
+    null
+  );
 
-  const openDialog = useCallback(() => {
-    setCurrentStepIndex(0);
-    setIsOpen(true);
-  }, []);
+  const openDialog = useCallback(
+    (options?: { project?: ProjectRecord }) => {
+      setCurrentStepIndex(0);
+      if (options?.project) {
+        setMode("edit");
+        setEditingProject(options.project);
+      } else {
+        setMode("create");
+        setEditingProject(null);
+      }
+      setIsOpen(true);
+    },
+    []
+  );
 
   const closeDialog = useCallback(() => {
     setIsOpen(false);
     setCurrentStepIndex(0);
+    setMode("create");
+    setEditingProject(null);
   }, []);
 
   const handleNextStep = useCallback(() => {
@@ -55,6 +77,8 @@ export function ProjectDialogProvider({
     () => ({
       isOpen,
       currentStepIndex,
+      mode,
+      editingProject,
       openDialog,
       closeDialog,
       handleNextStep,
@@ -64,6 +88,8 @@ export function ProjectDialogProvider({
     [
       isOpen,
       currentStepIndex,
+      mode,
+      editingProject,
       openDialog,
       closeDialog,
       handleNextStep,

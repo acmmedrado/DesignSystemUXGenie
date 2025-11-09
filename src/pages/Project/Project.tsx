@@ -10,16 +10,12 @@ import { Notifications } from "@/pages/Home/components/notifications";
 import { PersonasSection } from "@/pages/Home/components/personaSection";
 import { Button } from "@/design-system/atoms/button";
 import { useProjectDialog } from "@/contexts/ProjectDialogContext";
-import { httpClient } from "@/services/httpClient";
-import { fetchProjectById, type ProjectRecord } from "@/services/projects";
-
-type GetAllPersonasResponse = {
-  id: string;
-  name: string;
-  info: string;
-  mainObjective: string;
-  updatedAt: string;
-}[];
+import {
+  fetchProjectById,
+  fetchProjectPersonas,
+  type ProjectRecord,
+} from "@/services/projects";
+import { type PersonaRow } from "@/design-system/components/PersonaTable";
 
 export function Project() {
   const { projectId } = useParams<{ projectId: string }>();
@@ -39,12 +35,23 @@ export function Project() {
     data: personas = [],
     isLoading: isLoadingPersonas,
     isError: isPersonasError,
-  } = useQuery<GetAllPersonasResponse>({
-    queryKey: ["getAllPersonas"],
+  } = useQuery({
+    queryKey: ["project-personas", projectId],
     queryFn: async () => {
-      const { data } = await httpClient.get("/persona");
-      return data;
+      if (!projectId) {
+        return [] as PersonaRow[];
+      }
+
+      const records = await fetchProjectPersonas(projectId);
+      return records.map((persona) => ({
+        id: persona.id,
+        name: persona.name || "Persona sem nome",
+        info: persona.info || "",
+        mainObjective: persona.mainObjective || "",
+        updatedAt: persona.updatedAt ?? "",
+      }));
     },
+    enabled: Boolean(projectId),
   });
 
   if (!projectId) {
@@ -121,7 +128,7 @@ export function Project() {
           unstyled
           type="button"
           className="btn btn--round btn--md btn--degrade"
-          onClick={openProjectDialog}
+          onClick={() => openProjectDialog()}
         >
           Criar projeto
         </Button>

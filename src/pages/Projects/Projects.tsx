@@ -65,19 +65,20 @@ export function Projects() {
       categoryLabel: project.category?.type ?? undefined,
       updatedAt: project.updatedAt ?? null,
       createdAt: project.createdAt ?? null,
+      record: project,
     }));
   }, [projects]);
 
   return (
     <AppLayout>
       <div className="flex flex-col gap-6 pb-6">
-        <ProjectsHero onCreateProject={openProjectDialog} />
+        <ProjectsHero onCreateProject={() => openProjectDialog()} />
 
         <ProjectsListSection
           projects={projectRows}
           isLoading={isLoading}
           isError={isError}
-          onCreateProject={openProjectDialog}
+          onCreateProject={() => openProjectDialog()}
         />
       </div>
 
