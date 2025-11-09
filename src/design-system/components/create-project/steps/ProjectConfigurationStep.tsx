@@ -1,30 +1,18 @@
-import { Controller, useFormContext } from "react-hook-form";
-import { Button } from "@/design-system/atoms/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/design-system/atoms/select";
+import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { Checkbox } from "@/design-system/atoms/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/design-system/atoms/select";
 import type { CreateProjectFormData } from "../CreateProjectSchema";
-import { cn } from "@/lib/utils";
 
-const ORIENTATION_OPTIONS: Array<{
-  value: CreateProjectFormData["orientation"];
-  label: string;
-  description: string;
-}> = [
-  {
-    value: "creative",
-    label: "Criativo",
-    description: "Explora ideias abertas, linguagem inspiradora e espaço para experimentação.",
-  },
-  {
-    value: "balanced",
-    label: "Equilibrado",
-    description: "Combina dados e intuição para decisões rápidas com alinhamento entre áreas.",
-  },
-  {
-    value: "structured",
-    label: "Disciplinado",
-    description: "Priorização rígida, linguagem objetiva e foco em documentação de evidências.",
-  },
+const LANGUAGE_OPTIONS = [
+  { label: "Português", value: "Português" },
+  { label: "Inglês", value: "Inglês" },
+  { label: "Espanhol", value: "Espanhol" },
 ];
 
 export function ProjectConfigurationStep() {
@@ -33,55 +21,95 @@ export function ProjectConfigurationStep() {
     formState: { errors },
   } = useFormContext<CreateProjectFormData>();
 
+  const creationStyle = useWatch({
+    control,
+    name: "settings.creation_style",
+  });
+
+  const isHybridMode = Boolean(creationStyle?.concise && creationStyle?.exploratory);
+
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <Controller
+          control={control}
+          name="settings.creation_style.concise"
+          render={({ field }) => (
+            <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-[var(--ghost-white)] bg-[var(--ghost-white)] p-3">
+              <Checkbox
+                checked={field.value}
+                onCheckedChange={(checked) => field.onChange(Boolean(checked))}
+              />
+              <span className="flex flex-col gap-1">
+                <span className="typo-subtitle-2 text-[var(--dark-charcoal)]">
+                  Respostas concisas
+                </span>
+                <span className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-80">
+                  Ideal para quando o time precisa de direcionamentos rápidos e diretos.
+                </span>
+              </span>
+            </label>
+          )}
+        />
+
+        <Controller
+          control={control}
+          name="settings.creation_style.exploratory"
+          render={({ field }) => (
+            <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-[var(--ghost-white)] bg-[var(--ghost-white)] p-3">
+              <Checkbox
+                checked={field.value}
+                onCheckedChange={(checked) => field.onChange(Boolean(checked))}
+              />
+              <span className="flex flex-col gap-1">
+                <span className="typo-subtitle-2 text-[var(--dark-charcoal)]">
+                  Modo exploratório
+                </span>
+                <span className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-80">
+                  Receba narrativas detalhadas com contexto ampliado para novas descobertas.
+                </span>
+              </span>
+            </label>
+          )}
+        />
+      </div>
+
+      {isHybridMode && (
+        <div className="flex flex-col gap-1 rounded-[12px] border border-[var(--tiffany-blue)] bg-[var(--mint-cream,#F0FFFA)] p-4">
+          <span className="typo-subtitle-2 text-[var(--tiffany-blue)]">
+            Modo híbrido ativo
+          </span>
+          <span className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-80">
+            As respostas combinarão objetividade e exploração para equilibrar velocidade e profundidade.
+          </span>
+        </div>
+      )}
+
       <Controller
         control={control}
-        name="orientation"
+        name="settings.language"
         render={({ field }) => {
-          const err = errors.orientation?.message as string | undefined;
-          const hintId = "project-orientation-hint";
+          const err = errors.settings?.language?.message as string | undefined;
+          const id = "project-language";
+          const hintId = `${id}-hint`;
 
           return (
-            <div className="flex flex-col gap-3">
-              <div className="flex flex-col gap-2">
-                <span className="typo-subtitle-2 text-[var(--dark-charcoal)]">
-                  Defina a orientação da narrativa do projeto
-                </span>
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                  {ORIENTATION_OPTIONS.map((option) => {
-                    const selected = field.value === option.value;
-                    return (
-                      <Button
-                        key={option.value}
-                        unstyled
-                        type="button"
-                        className={cn(
-                          "flex flex-col items-start gap-1 rounded-[12px] border p-4 text-left transition",
-                          selected
-                            ? "border-transparent bg-[linear-gradient(90deg,#9124FF_4.27%,#FF6682_63.34%,#F2E461_113.12%)] text-white"
-                            : "border-[var(--lavender-gray)] bg-white text-[var(--dark-charcoal)]",
-                        )}
-                        onClick={() => field.onChange(option.value)}
-                        aria-pressed={selected}
-                      >
-                        <span className="typo-subtitle-1 font-semibold">
-                          {option.label}
-                        </span>
-                        <span
-                          className={cn(
-                            "typo-body-2",
-                            selected ? "text-white" : "text-[var(--dark-charcoal)] text-opacity-90",
-                          )}
-                        >
-                          {option.description}
-                        </span>
-                      </Button>
-                    );
-                  })}
-                </div>
-              </div>
-
+            <div className="flex flex-col gap-2">
+              <span className="typo-subtitle-2 text-[var(--dark-charcoal)]">
+                Idioma principal do projeto
+              </span>
+              <Select value={field.value} onValueChange={field.onChange}>
+                <SelectTrigger id={id} aria-describedby={err ? hintId : undefined}>
+                  <SelectValue placeholder="Idioma" />
+                </SelectTrigger>
+                <SelectContent>
+                  {LANGUAGE_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               {err && (
                 <p id={hintId} className="field-error" role="alert">
                   {err}
@@ -91,85 +119,6 @@ export function ProjectConfigurationStep() {
           );
         }}
       />
-
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Controller
-          control={control}
-          name="language"
-          render={({ field }) => {
-            const err = errors.language?.message as string | undefined;
-            const id = "project-language";
-            const hintId = `${id}-hint`;
-
-            return (
-              <div className="flex flex-col gap-2">
-                <span className="typo-subtitle-2 text-[var(--dark-charcoal)]">
-                  Selecione o idioma principal
-                </span>
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger id={id} aria-describedby={err ? hintId : undefined}>
-                    <SelectValue placeholder="Idioma" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="pt-BR">Português</SelectItem>
-                    <SelectItem value="en-US">Inglês</SelectItem>
-                    <SelectItem value="es-ES">Espanhol</SelectItem>
-                  </SelectContent>
-                </Select>
-                {err && (
-                  <p id={hintId} className="field-error" role="alert">
-                    {err}
-                  </p>
-                )}
-              </div>
-            );
-          }}
-        />
-
-        <div className="flex flex-col gap-3">
-          <Controller
-            control={control}
-            name="shareWithTeam"
-            render={({ field }) => (
-              <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-[var(--ghost-white)] bg-[var(--ghost-white)] p-3">
-                <Checkbox
-                  checked={field.value}
-                  onCheckedChange={(checked) => field.onChange(Boolean(checked))}
-                />
-                <span className="flex flex-col gap-1">
-                  <span className="typo-subtitle-2 text-[var(--dark-charcoal)]">
-                    Compartilhar automaticamente com o time
-                  </span>
-                  <span className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-80">
-                    Envia notificações para colaboradores convidados assim que o projeto for criado.
-                  </span>
-                </span>
-              </label>
-            )}
-          />
-
-          <Controller
-            control={control}
-            name="enableSmartSuggestions"
-            render={({ field }) => (
-              <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-[var(--ghost-white)] bg-[var(--ghost-white)] p-3">
-                <Checkbox
-                  checked={field.value}
-                  onCheckedChange={(checked) => field.onChange(Boolean(checked))}
-                />
-                <span className="flex flex-col gap-1">
-                  <span className="typo-subtitle-2 text-[var(--dark-charcoal)]">
-                    Ativar sugestões inteligentes
-                  </span>
-                  <span className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-80">
-                    Receba recomendações automáticas de perguntas e próximos passos alinhados ao objetivo do projeto.
-                  </span>
-                </span>
-              </label>
-            )}
-          />
-        </div>
-      </div>
     </div>
   );
 }

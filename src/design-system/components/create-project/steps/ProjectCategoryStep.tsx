@@ -4,35 +4,35 @@ import type { CreateProjectFormData } from "../CreateProjectSchema";
 import { cn } from "@/lib/utils";
 
 const CATEGORY_OPTIONS: Array<{
-  value: CreateProjectFormData["category"];
+  value: CreateProjectFormData["category"]["type"];
   title: string;
   description: string;
   badge: string;
 }> = [
   {
-    value: "discovery",
+    value: "Discovery",
     title: "Discovery",
     description:
       "Ideal para descobrir tendências, levantar hipóteses e preparar o time para decisões baseadas em aprendizados reais.",
     badge: "Início",
   },
   {
-    value: "prototyping",
+    value: "Prototipação",
     title: "Prototipação",
     description:
       "Organiza testes rápidos com protótipos e fluxos interativos para validar usabilidade e percepção de valor.",
     badge: "Iteração",
   },
   {
-    value: "validation",
+    value: "Validação",
     title: "Validação",
     description:
       "Focado em confirmar propostas de valor, medir aderência e reduzir incertezas antes de investimentos maiores.",
     badge: "Decisão",
   },
   {
-    value: "monitoring",
-    title: "Acompanhamentos",
+    value: "Acompanhamento",
+    title: "Acompanhamento",
     description:
       "Monitora produtos vivos, identifica desvios na experiência e antecipa oportunidades de melhoria contínua.",
     badge: "Ciclo",
@@ -49,9 +49,9 @@ export function ProjectCategoryStep() {
     <div className="flex flex-col gap-4">
       <Controller
         control={control}
-        name="category"
+        name="category.type"
         render={({ field }) => {
-          const err = errors.category?.message as string | undefined;
+          const err = errors.category?.type?.message as string | undefined;
           const fieldId = "project-category";
           const hintId = `${fieldId}-hint`;
 

@@ -13,9 +13,9 @@ export function ProjectBasicsStep() {
     <div className="flex flex-col gap-4">
       <Controller
         control={control}
-        name="name"
+        name="basic_info.name"
         render={({ field }) => {
-          const err = errors.name?.message as string | undefined;
+          const err = errors.basic_info?.name?.message as string | undefined;
           const id = "project-name";
           const hintId = `${id}-hint`;
 
@@ -45,9 +45,9 @@ export function ProjectBasicsStep() {
 
       <Controller
         control={control}
-        name="description"
+        name="basic_info.description"
         render={({ field }) => {
-          const err = errors.description?.message as string | undefined;
+          const err = errors.basic_info?.description?.message as string | undefined;
           const id = "project-description";
           const hintId = `${id}-hint`;
 

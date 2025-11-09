@@ -2,13 +2,18 @@ import { useCallback } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 import type { CreateProjectFormData } from "../CreateProjectSchema";
 import { Input } from "@/design-system/atoms/input";
-import { Textarea } from "@/design-system/atoms/textarea";
 import { Checkbox } from "@/design-system/atoms/checkbox";
 import { Button } from "@/design-system/atoms/button";
 import { useDropzone } from "react-dropzone";
 
+interface ProjectContextFileEntry {
+  key: string;
+  file: File;
+  meta: CreateProjectFormData["context"]["external_files"][number];
+}
+
 interface ProjectContextStepProps {
-  files: File[];
+  files: ProjectContextFileEntry[];
   onAddFiles: (files: File[]) => void;
   onRemoveFile: (fileKey: string) => void;
 }
@@ -51,9 +56,9 @@ export function ProjectContextStep({
     <div className="flex flex-col gap-4">
       <Controller
         control={control}
-        name="prototypeLink"
+        name="context.prototype_link"
         render={({ field }) => {
-          const err = errors.prototypeLink?.message as string | undefined;
+          const err = errors.context?.prototype_link?.message as string | undefined;
           const id = "project-prototype";
           const hintId = `${id}-hint`;
 
@@ -101,24 +106,44 @@ export function ProjectContextStep({
 
         {files.length > 0 && (
           <ul className="flex flex-col gap-2">
-            {files.map((file) => {
-              const fileKey = `${file.name}-${file.size}`;
+            {files.map((entry) => {
+              const uploadedAt = new Date(entry.meta.uploaded_at);
+              const formattedDate = Number.isNaN(uploadedAt.getTime())
+                ? "Data não disponível"
+                : uploadedAt.toLocaleString("pt-BR", {
+                    day: "2-digit",
+                    month: "2-digit",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  });
               return (
                 <li
-                  key={fileKey}
-                  className="flex items-center justify-between rounded-[10px] bg-white px-3 py-2"
+                  key={entry.key}
+                  className="flex flex-col gap-1 rounded-[10px] bg-white px-3 py-3 shadow-sm"
                 >
-                  <span className="typo-body-2 text-[var(--dark-charcoal)]">
-                    {file.name}
-                  </span>
-                  <Button
-                    unstyled
-                    type="button"
-                    className="btn btn--round btn--sm btn--white btn--hover-teal-border"
-                    onClick={() => onRemoveFile(fileKey)}
-                  >
-                    Remover
-                  </Button>
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="typo-body-2 text-[var(--dark-charcoal)]">
+                      {entry.file.name}
+                    </span>
+                    <Button
+                      unstyled
+                      type="button"
+                      className="btn btn--round btn--sm btn--white btn--hover-teal-border"
+                      onClick={() => onRemoveFile(entry.key)}
+                    >
+                      Remover
+                    </Button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[var(--dark-charcoal)] text-opacity-70">
+                    <span className="font-medium uppercase tracking-wide">
+                      {entry.meta.status === "pending" ? "Pendente" : entry.meta.status}
+                    </span>
+                    <span aria-hidden>•</span>
+                    <span>Enviado por {entry.meta.uploaded_by}</span>
+                    <span aria-hidden>•</span>
+                    <span>{formattedDate}</span>
+                  </div>
                 </li>
               );
             })}
@@ -126,43 +151,10 @@ export function ProjectContextStep({
         )}
       </div>
 
-      <Controller
-        control={control}
-        name="contextNotes"
-        render={({ field }) => {
-          const err = errors.contextNotes?.message as string | undefined;
-          const id = "project-context-notes";
-          const hintId = `${id}-hint`;
-
-          return (
-            <div className="flex flex-col gap-2">
-              <span className="typo-subtitle-2 text-[var(--dark-charcoal)]">
-                Conteúdo adicional para orientar a IA (opcional)
-              </span>
-              <Textarea
-                id={id}
-                placeholder="Descreva o cenário, premissas ou restrições do projeto."
-                value={field.value ?? ""}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                aria-invalid={Boolean(err)}
-                aria-describedby={err ? hintId : undefined}
-                rows={4}
-              />
-              {err && (
-                <p id={hintId} className="field-error" role="alert">
-                  {err}
-                </p>
-              )}
-            </div>
-          );
-        }}
-      />
-
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <Controller
           control={control}
-          name="allowExternalSources"
+          name="context.allow_external_sources"
           render={({ field }) => (
             <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-[var(--ghost-white)] bg-[var(--ghost-white)] p-3">
               <Checkbox
@@ -176,30 +168,9 @@ export function ProjectContextStep({
                 <span className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-80">
                   Habilita que outras pessoas adicionem documentos de apoio diretamente no projeto.
                 </span>
-              </span>
-            </label>
-          )}
-        />
-
-        <Controller
-          control={control}
-          name="enableAdaptiveInsights"
-          render={({ field }) => (
-            <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-[var(--ghost-white)] bg-[var(--ghost-white)] p-3">
-              <Checkbox
-                checked={field.value}
-                onCheckedChange={(checked) => field.onChange(Boolean(checked))}
-              />
-              <span className="flex flex-col gap-1">
-                <span className="typo-subtitle-2 text-[var(--dark-charcoal)]">
-                  Permitir insights adaptativos
                 </span>
-                <span className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-80">
-                  Usa os anexos e o contexto para gerar sugestões personalizadas durante a jornada.
-                </span>
-              </span>
-            </label>
-          )}
+              </label>
+            )}
         />
       </div>
     </div>

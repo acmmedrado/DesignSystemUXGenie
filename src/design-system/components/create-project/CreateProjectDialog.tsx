@@ -15,8 +15,12 @@ import { toast } from "sonner";
 import { httpClient } from "@/services/httpClient";
 import { isAxiosError } from "axios";
 import { useProjectDialog } from "@/contexts/ProjectDialogContext";
-import { useMemo, useState, type ComponentType } from "react";
-import { CreateProjectSchema, type CreateProjectFormData } from "./CreateProjectSchema";
+import { useCallback, useMemo, useState, type ComponentType } from "react";
+import {
+  CreateProjectSchema,
+  type CreateProjectFormData,
+  type ProjectExternalFile,
+} from "./CreateProjectSchema";
 import { ProjectCategoryStep } from "./steps/ProjectCategoryStep";
 import { ProjectConfigurationStep } from "./steps/ProjectConfigurationStep";
 import { ProjectContextStep } from "./steps/ProjectContextStep";
@@ -33,10 +37,32 @@ interface CreateProjectResponse {
   id: string;
 }
 
+type ProjectCategoryType = CreateProjectFormData["category"]["type"];
+
+interface CreateProjectPayload {
+  category: { type: ProjectCategoryType };
+  basic_info: {
+    name: string;
+    description?: string;
+  };
+  context: {
+    external_files: ProjectExternalFile[];
+    prototype_link?: string;
+    allow_external_sources: boolean;
+  };
+  settings: CreateProjectFormData["settings"];
+}
+
 interface CreateProjectParams {
-  payload: CreateProjectFormData;
+  payload: CreateProjectPayload;
   attachments: File[];
 }
+
+type ProjectReferenceFileEntry = {
+  key: string;
+  file: File;
+  meta: ProjectExternalFile;
+};
 
 export function CreateProjectDialog() {
   const { isOpen, closeDialog, currentStepIndex, handleNextStep, handlePrevStep } =
@@ -45,37 +71,59 @@ export function CreateProjectDialog() {
   const form = useForm<CreateProjectFormData>({
     resolver: zodResolver(CreateProjectSchema),
     defaultValues: {
-      category: "discovery",
-      orientation: "creative",
-      language: "pt-BR",
-      shareWithTeam: true,
-      enableSmartSuggestions: true,
-      allowExternalSources: true,
-      enableAdaptiveInsights: true,
-      prototypeLink: "",
-      contextNotes: "",
-      name: "",
-      description: "",
+      category: {
+        type: undefined as unknown as ProjectCategoryType,
+      },
+      basic_info: {
+        name: "",
+        description: "",
+      },
+      context: {
+        external_files: [],
+        prototype_link: "",
+        allow_external_sources: true,
+      },
+      settings: {
+        creation_style: {
+          concise: true,
+          exploratory: false,
+        },
+        language: "Português",
+      },
     },
     mode: "onTouched",
   });
 
-  const [referenceFiles, setReferenceFiles] = useState<File[]>([]);
+  const [referenceFiles, setReferenceFiles] = useState<ProjectReferenceFileEntry[]>([]);
+
+  const syncExternalFilesField = useCallback(
+    (entries: ProjectReferenceFileEntry[]) => {
+      form.setValue(
+        "context.external_files",
+        entries.map((entry) => entry.meta),
+        {
+          shouldDirty: true,
+          shouldValidate: false,
+        }
+      );
+    },
+    [form]
+  );
 
   const steps = useMemo<StepDefinition[]>(
     () =>
       [
         {
-          title: "Categorias do seu projeto",
+          title: "Categoria do projeto",
           subtitle:
             "Selecione a categoria que melhor representa o objetivo do estudo para manter toda a equipe alinhada desde o início.",
           Component: ProjectCategoryStep,
         },
         {
-          title: "Configurações do projeto",
+          title: "Informações básicas",
           subtitle:
-            "Ajuste tom, idioma e preferências para personalizar a jornada conforme o momento do seu time.",
-          Component: ProjectConfigurationStep,
+            "Defina nome e objetivo para identificar rapidamente o projeto em relatórios e jornadas.",
+          Component: ProjectBasicsStep,
         },
         {
           title: "Contexto e fontes externas",
@@ -85,39 +133,34 @@ export function CreateProjectDialog() {
           kind: "context",
         },
         {
-          title: "Informações básicas do projeto",
+          title: "Configurações do projeto",
           subtitle:
-            "Defina um nome e uma descrição para facilitar a identificação do projeto em artefatos e dashboards.",
-          Component: ProjectBasicsStep,
+            "Defina idioma e estilo de respostas para personalizar a atuação da IA durante a criação.",
+          Component: ProjectConfigurationStep,
         },
       ] as const,
     []
   );
 
-  const stepFields: readonly (keyof CreateProjectFormData)[][] = useMemo(
-    () => [
-      ["category"],
-      ["orientation", "language"],
-      ["prototypeLink", "contextNotes"],
-      ["name", "description"],
-    ],
+  const stepFields = useMemo(
+    () =>
+      [
+        ["category.type"],
+        ["basic_info.name", "basic_info.description"],
+        ["context.prototype_link", "context.allow_external_sources"],
+        [
+          "settings.creation_style.concise",
+          "settings.creation_style.exploratory",
+          "settings.language",
+        ],
+      ] as const,
     []
   );
 
   const { mutateAsync: createProject, isPending } = useMutation({
     mutationFn: async ({ payload, attachments }: CreateProjectParams) => {
       const formData = new FormData();
-      formData.append("category", payload.category);
-      formData.append("orientation", payload.orientation);
-      formData.append("language", payload.language);
-      formData.append("shareWithTeam", String(payload.shareWithTeam));
-      formData.append("enableSmartSuggestions", String(payload.enableSmartSuggestions));
-      formData.append("allowExternalSources", String(payload.allowExternalSources));
-      formData.append("enableAdaptiveInsights", String(payload.enableAdaptiveInsights));
-      formData.append("prototypeLink", payload.prototypeLink ?? "");
-      formData.append("contextNotes", payload.contextNotes ?? "");
-      formData.append("name", payload.name);
-      formData.append("description", payload.description ?? "");
+      formData.append("payload", JSON.stringify(payload));
 
       attachments.forEach((file) => {
         formData.append("files", file);
@@ -167,8 +210,26 @@ export function CreateProjectDialog() {
     handleDialogClose();
 
     await createProject({
-      payload: formData,
-      attachments: referenceFiles,
+      payload: {
+        category: {
+          type: formData.category.type,
+        },
+        basic_info: {
+          name: formData.basic_info.name,
+          description: formData.basic_info.description?.trim()
+            ? formData.basic_info.description
+            : undefined,
+        },
+        context: {
+          external_files: formData.context.external_files,
+          prototype_link: formData.context.prototype_link?.trim()
+            ? formData.context.prototype_link
+            : undefined,
+          allow_external_sources: formData.context.allow_external_sources,
+        },
+        settings: formData.settings,
+      },
+      attachments: referenceFiles.map((entry) => entry.file),
     });
   });
 
@@ -207,18 +268,42 @@ export function CreateProjectDialog() {
                     <ProjectContextStep
                       files={referenceFiles}
                       onAddFiles={(files) => {
+                        if (!files.length) return;
                         setReferenceFiles((prev) => {
-                          const map = new Map<string, File>();
-                          [...prev, ...files].forEach((file) => map.set(`${file.name}-${file.size}`, file));
-                          return Array.from(map.values());
+                          const entriesMap = new Map<string, ProjectReferenceFileEntry>();
+                          prev.forEach((entry) => {
+                            entriesMap.set(entry.key, entry);
+                          });
+
+                          files.forEach((file) => {
+                            const key = `${file.name}-${file.size}`;
+
+                            if (entriesMap.has(key)) return;
+
+                            entriesMap.set(key, {
+                              key,
+                              file,
+                              meta: {
+                                file_name: file.name,
+                                file_url: "",
+                                status: "pending",
+                                uploaded_at: new Date().toISOString(),
+                                uploaded_by: "Você",
+                              },
+                            });
+                          });
+
+                          const nextEntries = Array.from(entriesMap.values());
+                          syncExternalFilesField(nextEntries);
+                          return nextEntries;
                         });
                       }}
                       onRemoveFile={(fileKey) => {
-                        setReferenceFiles((prev) =>
-                          prev.filter(
-                            (file) => `${file.name}-${file.size}` !== fileKey
-                          )
-                        );
+                        setReferenceFiles((prev) => {
+                          const nextEntries = prev.filter((entry) => entry.key !== fileKey);
+                          syncExternalFilesField(nextEntries);
+                          return nextEntries;
+                        });
                       }}
                     />
                   ) : (
