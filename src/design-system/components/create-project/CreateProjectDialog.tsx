@@ -53,11 +53,6 @@ interface CreateProjectPayload {
   settings: CreateProjectFormData["settings"];
 }
 
-interface CreateProjectParams {
-  payload: CreateProjectPayload;
-  attachments: File[];
-}
-
 type ProjectReferenceFileEntry = {
   key: string;
   file: File;
@@ -96,25 +91,29 @@ export function CreateProjectDialog() {
 
   const [referenceFiles, setReferenceFiles] = useState<ProjectReferenceFileEntry[]>([]);
 
-  const handleDialogClose = useCallback(() => {
-    form.reset();
-    setReferenceFiles([]);
-    closeDialog();
-  }, [closeDialog, form]);
-
   const syncExternalFilesField = useCallback(
-    (entries: ProjectReferenceFileEntry[]) => {
+    (
+      entries: ProjectReferenceFileEntry[],
+      options?: { shouldDirty?: boolean }
+    ) => {
       form.setValue(
         "context.external_files",
         entries.map((entry) => entry.meta),
         {
-          shouldDirty: true,
+          shouldDirty: options?.shouldDirty ?? true,
           shouldValidate: false,
         }
       );
     },
     [form]
   );
+
+  const handleDialogClose = useCallback(() => {
+    form.reset();
+    setReferenceFiles([]);
+    syncExternalFilesField([], { shouldDirty: false });
+    closeDialog();
+  }, [closeDialog, form, syncExternalFilesField]);
 
   const steps = useMemo<StepDefinition[]>(
     () =>
@@ -164,43 +163,33 @@ export function CreateProjectDialog() {
   );
 
   const { mutateAsync: createProject, isPending } = useMutation({
-    mutationFn: async ({ payload, attachments }: CreateProjectParams) => {
-      const buildFormData = () => {
-        const formData = new FormData();
-        formData.append("payload", JSON.stringify(payload));
+    mutationFn: async (payload: CreateProjectPayload) => {
+      const endpointCandidates = ["/projects", "/project"] as const;
+      let lastNotFoundError: unknown;
 
-        attachments.forEach((file) => {
-          formData.append("files", file);
-        });
-
-        return formData;
-      };
-
-      try {
-        const { data } = await httpClient.post<CreateProjectResponse>(
-          "/project",
-          buildFormData(),
-          {
-            headers: { "Content-Type": "multipart/form-data" },
-          }
-        );
-
-        return data;
-      } catch (error) {
-        if (isAxiosError(error) && error.response?.status === 404) {
+      for (const endpoint of endpointCandidates) {
+        try {
           const { data } = await httpClient.post<CreateProjectResponse>(
-            "/projects",
-            buildFormData(),
-            {
-              headers: { "Content-Type": "multipart/form-data" },
-            }
+            endpoint,
+            payload
           );
 
           return data;
-        }
+        } catch (error) {
+          if (isAxiosError(error) && error.response?.status === 404) {
+            lastNotFoundError = error;
+            continue;
+          }
 
-        throw error;
+          throw error;
+        }
       }
+
+      if (lastNotFoundError) {
+        throw lastNotFoundError;
+      }
+
+      throw new Error("Project creation endpoint is unavailable.");
     },
     onSuccess: () => {
       toast.success("Projeto criado com sucesso.");
@@ -231,26 +220,23 @@ export function CreateProjectDialog() {
   const handleSubmit = form.handleSubmit(async (formData) => {
     try {
       await createProject({
-        payload: {
-          category: {
-            type: formData.category.type,
-          },
-          basic_info: {
-            name: formData.basic_info.name,
-            description: formData.basic_info.description?.trim()
-              ? formData.basic_info.description
-              : undefined,
-          },
-          context: {
-            external_files: formData.context.external_files,
-            prototype_link: formData.context.prototype_link?.trim()
-              ? formData.context.prototype_link
-              : undefined,
-            allow_external_sources: formData.context.allow_external_sources,
-          },
-          settings: formData.settings,
+        category: {
+          type: formData.category.type,
         },
-        attachments: referenceFiles.map((entry) => entry.file),
+        basic_info: {
+          name: formData.basic_info.name,
+          description: formData.basic_info.description?.trim()
+            ? formData.basic_info.description
+            : undefined,
+        },
+        context: {
+          external_files: formData.context.external_files,
+          prototype_link: formData.context.prototype_link?.trim()
+            ? formData.context.prototype_link
+            : undefined,
+          allow_external_sources: formData.context.allow_external_sources,
+        },
+        settings: formData.settings,
       });
     } catch (error) {
       // Errors are handled by the mutation callbacks.
