@@ -1,6 +1,5 @@
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -15,7 +14,16 @@ import { toast } from "sonner";
 import { httpClient } from "@/services/httpClient";
 import { isAxiosError } from "axios";
 import { useProjectDialog } from "@/contexts/ProjectDialogContext";
-import { useCallback, useMemo, useState, type ComponentType } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+  type KeyboardEvent,
+} from "react";
 import {
   CreateProjectSchema,
   type CreateProjectFormData,
@@ -25,6 +33,8 @@ import { ProjectCategoryStep } from "./steps/ProjectCategoryStep";
 import { ProjectConfigurationStep } from "./steps/ProjectConfigurationStep";
 import { ProjectContextStep } from "./steps/ProjectContextStep";
 import { ProjectBasicsStep } from "./steps/ProjectBasicsStep";
+import IcoArrowLeftVariant from "@/design-system/icons/IcoArrowLeftVariant";
+import { ConfirmExitDialog } from "@/design-system/components/modals/ConfirmExitDialog";
 
 type StepDefinition = {
   title: string;
@@ -59,37 +69,49 @@ type ProjectReferenceFileEntry = {
   meta: ProjectExternalFile;
 };
 
+const getDefaultProjectValues = (): CreateProjectFormData => ({
+  category: {
+    type: undefined as unknown as ProjectCategoryType,
+  },
+  basic_info: {
+    name: "",
+    description: "",
+  },
+  context: {
+    external_files: [],
+    prototype_link: "",
+    allow_external_sources: true,
+  },
+  settings: {
+    creation_style: {
+      concise: true,
+      exploratory: false,
+    },
+    language: "Português",
+  },
+});
+
 export function CreateProjectDialog() {
   const { isOpen, closeDialog, currentStepIndex, handleNextStep, handlePrevStep } =
     useProjectDialog();
 
+  const defaultValuesRef = useRef<CreateProjectFormData>(
+    getDefaultProjectValues()
+  );
+
   const form = useForm<CreateProjectFormData>({
     resolver: zodResolver(CreateProjectSchema),
-    defaultValues: {
-      category: {
-        type: undefined as unknown as ProjectCategoryType,
-      },
-      basic_info: {
-        name: "",
-        description: "",
-      },
-      context: {
-        external_files: [],
-        prototype_link: "",
-        allow_external_sources: true,
-      },
-      settings: {
-        creation_style: {
-          concise: true,
-          exploratory: false,
-        },
-        language: "Português",
-      },
-    },
+    defaultValues: defaultValuesRef.current,
     mode: "onTouched",
   });
 
   const [referenceFiles, setReferenceFiles] = useState<ProjectReferenceFileEntry[]>([]);
+  const [confirmCloseOpen, setConfirmCloseOpen] = useState(false);
+
+  const suppressOnOpenChangeRef = useRef(false);
+  const stepHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const titleId = useId();
+  const descId = useId();
 
   const syncExternalFilesField = useCallback(
     (
@@ -108,12 +130,32 @@ export function CreateProjectDialog() {
     [form]
   );
 
-  const handleDialogClose = useCallback(() => {
-    form.reset();
+  const resetDialogState = useCallback(() => {
+    const freshDefaults = getDefaultProjectValues();
+    defaultValuesRef.current = freshDefaults;
+    form.reset(freshDefaults);
     setReferenceFiles([]);
     syncExternalFilesField([], { shouldDirty: false });
+  }, [form, syncExternalFilesField]);
+
+  const closeWithoutPrompt = useCallback(() => {
+    suppressOnOpenChangeRef.current = true;
     closeDialog();
-  }, [closeDialog, form, syncExternalFilesField]);
+    setTimeout(() => {
+      suppressOnOpenChangeRef.current = false;
+    }, 0);
+  }, [closeDialog]);
+
+  const performClearAndClose = useCallback(() => {
+    setConfirmCloseOpen(false);
+    resetDialogState();
+    closeWithoutPrompt();
+  }, [closeWithoutPrompt, resetDialogState]);
+
+  const performKeepAndClose = useCallback(() => {
+    setConfirmCloseOpen(false);
+    closeWithoutPrompt();
+  }, [closeWithoutPrompt]);
 
   const steps = useMemo<StepDefinition[]>(
     () =>
@@ -140,7 +182,7 @@ export function CreateProjectDialog() {
         {
           title: "Configurações do projeto",
           subtitle:
-            "Defina idioma e estilo de respostas para personalizar a atuação da IA durante a criação.",
+            "Ajuste as configurações de generatividade e idioma para personalizar a geração dos artefatos, conforme a necessidade do seu projeto.",
           Component: ProjectConfigurationStep,
         },
       ] as const,
@@ -161,6 +203,23 @@ export function CreateProjectDialog() {
       ] as const,
     []
   );
+
+  const hasAnyData = useCallback(() => {
+    const values = form.getValues();
+
+    return Boolean(
+      values.category?.type ||
+        values.basic_info?.name?.trim() ||
+        values.basic_info?.description?.trim() ||
+        values.context?.prototype_link?.trim() ||
+        values.context?.external_files?.length ||
+        referenceFiles.length ||
+        values.context?.allow_external_sources !== true ||
+        values.settings?.creation_style?.exploratory ||
+        !values.settings?.creation_style?.concise ||
+        (values.settings?.language && values.settings.language !== "Português")
+    );
+  }, [form, referenceFiles]);
 
   const { mutateAsync: createProject, isPending } = useMutation({
     mutationFn: async (payload: CreateProjectPayload) => {
@@ -193,7 +252,7 @@ export function CreateProjectDialog() {
     },
     onSuccess: () => {
       toast.success("Projeto criado com sucesso.");
-      handleDialogClose();
+      performClearAndClose();
     },
     onError: (error) => {
       if (isAxiosError(error)) {
@@ -206,6 +265,19 @@ export function CreateProjectDialog() {
     },
   });
 
+  const requestClose = useCallback(() => {
+    if (isPending) {
+      return;
+    }
+
+    if (!hasAnyData()) {
+      performClearAndClose();
+      return;
+    }
+
+    setConfirmCloseOpen(true);
+  }, [hasAnyData, isPending, performClearAndClose]);
+
   const safeStepIndex = Math.min(
     Math.max(currentStepIndex, 0),
     steps.length - 1
@@ -216,6 +288,12 @@ export function CreateProjectDialog() {
   const isLastStep = safeStepIndex === steps.length - 1;
   const isFirstStep = safeStepIndex === 0;
   const progress = ((safeStepIndex + 1) / steps.length) * 100;
+
+  useEffect(() => {
+    if (isOpen && stepHeadingRef.current) {
+      stepHeadingRef.current.focus();
+    }
+  }, [isOpen, safeStepIndex]);
 
   const handleSubmit = form.handleSubmit(async (formData) => {
     try {
@@ -247,147 +325,260 @@ export function CreateProjectDialog() {
     }
   });
 
-  async function handleContinue() {
+  const handleContinue = useCallback(async () => {
+    if (isPending) {
+      return;
+    }
+
     const fields = stepFields[safeStepIndex] ?? [];
     const isValid = await form.trigger(fields as any, { shouldFocus: true });
 
     if (isValid) {
       handleNextStep();
     }
-  }
+  }, [form, handleNextStep, isPending, safeStepIndex, stepFields]);
+
+  const handleDialogKeyDown = useCallback(
+    async (event: KeyboardEvent<HTMLDivElement>) => {
+      if (event.key !== "Enter") {
+        return;
+      }
+
+      const target = event.target as HTMLElement | null;
+      if (!target || target.tagName.toLowerCase() === "textarea") {
+        return;
+      }
+
+      event.preventDefault();
+
+      if (isLastStep) {
+        return;
+      }
+
+      await handleContinue();
+    },
+    [handleContinue, isLastStep]
+  );
+
+  const firstStepError = (() => {
+    const errors = form.formState.errors as Record<string, any>;
+    const fields = stepFields[safeStepIndex] ?? [];
+
+    for (const field of fields) {
+      const segments = field.split(".");
+      let node: any = errors;
+      for (const segment of segments) {
+        node = node?.[segment];
+      }
+      const message = node?.message as string | undefined;
+      if (message) {
+        return message;
+      }
+    }
+
+    return undefined;
+  })();
 
   return (
-    <form onSubmit={handleSubmit} id="create-project-form" noValidate>
-      <Dialog
-        open={isOpen}
-        onOpenChange={(open) => {
-          if (!open) handleDialogClose();
-        }}
+    <>
+      <form
+        onSubmit={handleSubmit}
+        id="create-project-form"
+        aria-busy={isPending ? "true" : "false"}
+        noValidate
       >
-        <DialogContent className="p-0 border-0 bg-transparent [&_button.absolute.right-4.top-4]:hidden">
-          <div className="rounded-[12px] p-[1px] bg-[linear-gradient(90deg,#9124FF_4.27%,#FF6682_63.34%,#F2E461_113.12%)]">
-            <div className="persona-modal flex flex-col items-start gap-[42px] rounded-[12px] bg-[var(--basic-ffffff,#FFF)] px-[22px] pt-[42px] pb-[12px]">
-              <DialogHeader className="w-full">
-                <DialogTitle className="typo-h6 text-[var(--dark-charcoal)]">
-                  {currentStep.title}
-                </DialogTitle>
-                <DialogDescription className="typo-subtitle-2 text-[var(--dark-charcoal)]">
-                  {currentStep.subtitle}
-                </DialogDescription>
-              </DialogHeader>
+        <Dialog
+          open={isOpen}
+          onOpenChange={(open) => {
+            if (!open) {
+              if (suppressOnOpenChangeRef.current) {
+                return;
+              }
+              requestClose();
+            }
+          }}
+        >
+          <DialogContent
+            className="p-0 border-0 bg-transparent max-h-[92svh] md:max-h-[92dvh] overflow-auto overscroll-contain [-webkit-overflow-scrolling:touch] [&_button.absolute.right-4.top-4]:hidden"
+            aria-labelledby={titleId}
+            aria-describedby={descId}
+          >
+            <div
+              className="
+                rounded-[12px] p-[1px] overflow-hidden w-full mx-auto
+                bg-[linear-gradient(90deg,_#9124FF_4.27%,_#FF6682_63.34%,_#F2E461_113.12%)]
+                max-w-[min(560px,calc(100vw-32px))]
+                sm:max-w-[min(640px,calc(100vw-40px))]
+                md:max-w-[min(720px,calc(100vw-64px))]
+                lg:max-w-[min(840px,calc(100vw-96px))]
+                xl:max-w-[min(960px,calc(100vw-128px))]
+              "
+            >
+              <div
+                className="persona-modal box-border flex flex-col items-start w-full px-[22px] pt-[42px] pb-[12px] gap-[20px] rounded-[11px] bg-[var(--basic-ffffff,#FFF)]"
+                onKeyDown={handleDialogKeyDown}
+              >
+                <DialogHeader className="w-full">
+                  <DialogTitle
+                    id={titleId}
+                    ref={stepHeadingRef}
+                    tabIndex={-1}
+                    className="typo-h6 text-[var(--dark-charcoal)] focus:outline-none"
+                  >
+                    {currentStep.title}
+                  </DialogTitle>
+                  <DialogDescription
+                    id={descId}
+                    className="typo-subtitle-2 text-[var(--dark-charcoal)]"
+                  >
+                    {currentStep.subtitle}
+                  </DialogDescription>
+                </DialogHeader>
 
-              <FormProvider {...form}>
-                <div className="w-full">
-                  {StepComponent === ProjectContextStep ? (
-                    <ProjectContextStep
-                      files={referenceFiles}
-                      onAddFiles={(files) => {
-                        if (!files.length) return;
-                        setReferenceFiles((prev) => {
-                          const entriesMap = new Map<string, ProjectReferenceFileEntry>();
-                          prev.forEach((entry) => {
-                            entriesMap.set(entry.key, entry);
-                          });
-
-                          files.forEach((file) => {
-                            const key = `${file.name}-${file.size}`;
-
-                            if (entriesMap.has(key)) return;
-
-                            entriesMap.set(key, {
-                              key,
-                              file,
-                              meta: {
-                                file_name: file.name,
-                                file_url: "",
-                                status: "pending",
-                                uploaded_at: new Date().toISOString(),
-                                uploaded_by: "Você",
-                              },
+                <FormProvider {...form}>
+                  <div className="w-full">
+                    {StepComponent === ProjectContextStep ? (
+                      <ProjectContextStep
+                        files={referenceFiles}
+                        onAddFiles={(files) => {
+                          if (!files.length) return;
+                          setReferenceFiles((prev) => {
+                            const entriesMap = new Map<string, ProjectReferenceFileEntry>();
+                            prev.forEach((entry) => {
+                              entriesMap.set(entry.key, entry);
                             });
+
+                            files.forEach((file) => {
+                              const key = `${file.name}-${file.size}`;
+
+                              if (entriesMap.has(key)) return;
+
+                              entriesMap.set(key, {
+                                key,
+                                file,
+                                meta: {
+                                  file_name: file.name,
+                                  file_url: "",
+                                  status: "pending",
+                                  uploaded_at: new Date().toISOString(),
+                                  uploaded_by: "Você",
+                                },
+                              });
+                            });
+
+                            const nextEntries = Array.from(entriesMap.values());
+                            syncExternalFilesField(nextEntries);
+                            return nextEntries;
                           });
+                        }}
+                        onRemoveFile={(fileKey) => {
+                          setReferenceFiles((prev) => {
+                            const nextEntries = prev.filter((entry) => entry.key !== fileKey);
+                            syncExternalFilesField(nextEntries);
+                            return nextEntries;
+                          });
+                        }}
+                      />
+                    ) : (
+                      <StepComponent />
+                    )}
+                  </div>
+                </FormProvider>
 
-                          const nextEntries = Array.from(entriesMap.values());
-                          syncExternalFilesField(nextEntries);
-                          return nextEntries;
-                        });
-                      }}
-                      onRemoveFile={(fileKey) => {
-                        setReferenceFiles((prev) => {
-                          const nextEntries = prev.filter((entry) => entry.key !== fileKey);
-                          syncExternalFilesField(nextEntries);
-                          return nextEntries;
-                        });
-                      }}
-                    />
-                  ) : (
-                    <StepComponent />
-                  )}
-                </div>
-              </FormProvider>
-
-              <div className="flex w-full items-center justify-between gap-3">
-                {isFirstStep ? (
-                  <DialogClose asChild>
+                <div className="flex w-full items-center justify-between gap-3 mt-6 max-[480px]:flex-col">
+                  {isFirstStep ? (
                     <Button
                       unstyled
                       type="button"
-                      className="btn btn--round btn--md btn--white btn--hover-teal-border"
+                      className="btn btn--round btn--md btn--white btn--hover-teal-border w-auto max-[480px]:w-full"
+                      aria-label="Cancelar"
+                      disabled={isPending}
+                      onClick={requestClose}
                     >
                       Cancelar
                     </Button>
-                  </DialogClose>
-                ) : (
-                  <div className="flex flex-row items-center gap-3">
-                    <Button
-                      unstyled
-                      type="button"
-                      className="btn btn--round btn--md btn--white btn--hover-teal-border"
-                      onClick={handlePrevStep}
-                    >
-                      Voltar
-                    </Button>
-                    <DialogClose asChild>
+                  ) : (
+                    <div className="flex flex-row items-center gap-3 w-auto max-[480px]:w-full">
                       <Button
                         unstyled
                         type="button"
-                        className="btn btn--round btn--md btn--white btn--hover-teal-border"
-                        onClick={handleDialogClose}
+                        aria-label="Voltar"
+                        onClick={handlePrevStep}
+                        className="btn btn--icon-only btn--white btn--hover-teal-border"
+                        disabled={isPending}
+                      >
+                        <IcoArrowLeftVariant
+                          size={20}
+                          color="currentColor"
+                          aria-hidden="true"
+                        />
+                      </Button>
+
+                      <Button
+                        unstyled
+                        type="button"
+                        className="btn btn--round btn--md btn--white btn--hover-teal-border w-auto max-[480px]:flex-1"
+                        aria-label="Cancelar"
+                        disabled={isPending}
+                        onClick={requestClose}
                       >
                         Cancelar
                       </Button>
-                    </DialogClose>
-                  </div>
-                )}
+                    </div>
+                  )}
 
-                {isLastStep ? (
-                  <Button
-                    unstyled
-                    type="submit"
-                    form="create-project-form"
-                    className="btn btn--round btn--md btn--degrade"
-                    aria-label="Criar projeto"
-                  >
-                    {isPending ? "Criando…" : "Criar projeto"}
-                  </Button>
-                ) : (
-                  <Button
-                    unstyled
-                    type="button"
-                    className="btn btn--round btn--md btn--degrade"
-                    onClick={handleContinue}
-                    aria-label="Continuar"
-                  >
-                    Continuar
-                  </Button>
+                  {isLastStep ? (
+                    <Button
+                      unstyled
+                      type="submit"
+                      form="create-project-form"
+                      className="btn btn--round btn--md btn--degrade w-auto max-[480px]:w-full"
+                      aria-label="Criar Projeto"
+                      disabled={isPending}
+                    >
+                      {isPending ? "Criando…" : "Criar Projeto"}
+                    </Button>
+                  ) : (
+                    <Button
+                      unstyled
+                      type="button"
+                      className="btn btn--round btn--md btn--degrade w-auto max-[480px]:w-full"
+                      onClick={handleContinue}
+                      aria-label="Continuar"
+                      disabled={isPending}
+                    >
+                      Continuar
+                    </Button>
+                  )}
+                </div>
+
+                <Progress
+                  className="w-full"
+                  value={progress}
+                  segments={steps.length}
+                  size="md"
+                  color="teal"
+                />
+                <span className="sr-only" role="status" aria-live="polite">
+                  Etapa {safeStepIndex + 1} de {steps.length}
+                </span>
+                {firstStepError && (
+                  <span className="sr-only" aria-live="polite">
+                    {firstStepError}
+                  </span>
                 )}
               </div>
-
-              <Progress className="w-full" value={progress} segments={steps.length} size="md" color="teal" />
             </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </form>
+          </DialogContent>
+        </Dialog>
+      </form>
+
+      <ConfirmExitDialog
+        open={confirmCloseOpen}
+        onOpenChange={setConfirmCloseOpen}
+        onPrimary={performKeepAndClose}
+        onSecondary={performClearAndClose}
+      />
+    </>
   );
 }

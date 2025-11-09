@@ -158,15 +158,15 @@ export function ProjectContextStep({
           render={({ field }) => (
             <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-[var(--ghost-white)] bg-[var(--ghost-white)] p-3">
               <Checkbox
+                className="check"
+                sizePx={18}
+                radiusPx={7}
                 checked={field.value}
                 onCheckedChange={(checked) => field.onChange(Boolean(checked))}
               />
               <span className="flex flex-col gap-1">
                 <span className="typo-subtitle-2 text-[var(--dark-charcoal)]">
-                  Permitir anexos colaborativos
-                </span>
-                <span className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-80">
-                  Habilita que outras pessoas adicionem documentos de apoio diretamente no projeto.
+                  Permitir que a IA considere os arquivos externos para gerar artefatos mais personalizados
                 </span>
               </span>
             </label>

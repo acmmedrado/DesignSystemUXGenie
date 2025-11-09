@@ -30,48 +30,59 @@ export function ProjectConfigurationStep() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <Controller
-          control={control}
-          name="settings.creation_style.concise"
-          render={({ field }) => (
-            <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-[var(--ghost-white)] bg-[var(--ghost-white)] p-3">
-              <Checkbox
-                checked={field.value}
-                onCheckedChange={(checked) => field.onChange(Boolean(checked))}
-              />
-              <span className="flex flex-col gap-1">
-                <span className="typo-subtitle-2 text-[var(--dark-charcoal)]">
-                  Respostas concisas
+      <div className="flex flex-col gap-2">
+        <span className="typo-subtitle-2 text-[var(--dark-charcoal)]">
+          Defina o estilo de criação dos artefatos
+        </span>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <Controller
+            control={control}
+            name="settings.creation_style.concise"
+            render={({ field }) => (
+              <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-[var(--ghost-white)] bg-[var(--ghost-white)] p-3">
+                <Checkbox
+                  className="check"
+                  sizePx={18}
+                  radiusPx={7}
+                  checked={field.value}
+                  onCheckedChange={(checked) => field.onChange(Boolean(checked))}
+                />
+                <span className="flex flex-col gap-1">
+                  <span className="typo-subtitle-2 text-[var(--dark-charcoal)]">
+                    Conciso
+                  </span>
+                  <span className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-80">
+                    Criações objetivas e diretas, focadas no essencial.
+                  </span>
                 </span>
-                <span className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-80">
-                  Ideal para quando o time precisa de direcionamentos rápidos e diretos.
-                </span>
-              </span>
-            </label>
-          )}
-        />
+              </label>
+            )}
+          />
 
-        <Controller
-          control={control}
-          name="settings.creation_style.exploratory"
-          render={({ field }) => (
-            <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-[var(--ghost-white)] bg-[var(--ghost-white)] p-3">
-              <Checkbox
-                checked={field.value}
-                onCheckedChange={(checked) => field.onChange(Boolean(checked))}
-              />
-              <span className="flex flex-col gap-1">
-                <span className="typo-subtitle-2 text-[var(--dark-charcoal)]">
-                  Modo exploratório
+          <Controller
+            control={control}
+            name="settings.creation_style.exploratory"
+            render={({ field }) => (
+              <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-[var(--ghost-white)] bg-[var(--ghost-white)] p-3">
+                <Checkbox
+                  className="check"
+                  sizePx={18}
+                  radiusPx={7}
+                  checked={field.value}
+                  onCheckedChange={(checked) => field.onChange(Boolean(checked))}
+                />
+                <span className="flex flex-col gap-1">
+                  <span className="typo-subtitle-2 text-[var(--dark-charcoal)]">
+                    Exploratório
+                  </span>
+                  <span className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-80">
+                    Criações mais ricas, com narrativas detalhadas e sugestões alternativas.
+                  </span>
                 </span>
-                <span className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-80">
-                  Receba narrativas detalhadas com contexto ampliado para novas descobertas.
-                </span>
-              </span>
-            </label>
-          )}
-        />
+              </label>
+            )}
+          />
+        </div>
       </div>
 
       {isHybridMode && (
@@ -96,7 +107,7 @@ export function ProjectConfigurationStep() {
           return (
             <div className="flex flex-col gap-2">
               <span className="typo-subtitle-2 text-[var(--dark-charcoal)]">
-                Idioma principal do projeto
+                Selecione o idioma para os artefatos gerados pela IA
               </span>
               <Select value={field.value} onValueChange={field.onChange}>
                 <SelectTrigger id={id} aria-describedby={err ? hintId : undefined}>
