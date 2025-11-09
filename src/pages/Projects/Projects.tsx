@@ -1,56 +1,76 @@
-import { AppLayout } from "@/layouts/AppLayout";
-import { ProjectHeader } from "@/pages/Home/components/projectHeader";
-import { InfoCardList } from "@/pages/Home/components/infoCardList";
-import { ExternalSources } from "@/pages/Home/components/externalSources";
-import { Notifications } from "@/pages/Home/components/notifications";
-import { PersonasSection } from "@/pages/Home/components/personaSection";
+import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { httpClient } from "@/services/httpClient";
 import { Toaster } from "sonner";
+
+import { AppLayout } from "@/layouts/AppLayout";
 import { Button } from "@/design-system/atoms/button";
 import { useProjectDialog } from "@/contexts/ProjectDialogContext";
+import { fetchProjects, type ProjectRecord } from "@/services/projects";
 
-type GetAllPersonasResponse = {
-  id: string;
-  name: string;
-  info: string;
-  mainObjective: string;
-  updatedAt: string;
-}[];
+function formatDate(value: string | undefined): string | null {
+  if (!value) {
+    return null;
+  }
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return null;
+  }
+
+  return new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(date);
+}
+
+function ProjectListItem({ project }: { project: ProjectRecord }) {
+  const categoryLabel = project.category?.type ?? "Projeto";
+  const name = project.name ?? project.basicInfo?.name ?? "Projeto sem nome";
+  const description = project.description ?? project.basicInfo?.description ??
+    "Adicione uma descrição para contextualizar o time sobre este projeto.";
+  const createdAt = formatDate(project.createdAt);
+  const updatedAt = formatDate(project.updatedAt);
+
+  return (
+    <li>
+      <Link
+        to={`/projetos/${project.id}`}
+        className="group flex flex-col gap-3 rounded-[12px] border border-[var(--lavender-gray)] bg-white p-4 transition-colors hover:border-[var(--charleston-green)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--charleston-green)]"
+      >
+        <div className="flex flex-col gap-2">
+          <span className="inline-flex items-center rounded-full bg-[var(--tiffany-blue)]/20 px-2 py-1 text-xs font-medium uppercase tracking-wide text-[var(--tiffany-blue)]">
+            {categoryLabel}
+          </span>
+
+          <h3 className="typo-h6 text-[var(--dark-charcoal)] group-hover:text-[var(--charleston-green)]">
+            {name}
+          </h3>
+
+          <p className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-80">
+            {description}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-3 text-[13px] text-[var(--dark-charcoal)] text-opacity-70">
+          {createdAt && <span>Criado em {createdAt}</span>}
+          {updatedAt && <span>• Atualizado em {updatedAt}</span>}
+        </div>
+      </Link>
+    </li>
+  );
+}
 
 export function Projects() {
   const { openDialog: openProjectDialog } = useProjectDialog();
   const {
-    data: personas = [],
+    data: projects = [],
     isLoading,
     isError,
-  } = useQuery<GetAllPersonasResponse>({
-    queryKey: ["getAllPersonas"],
-    queryFn: async () => {
-      const { data } = await httpClient.get("/persona");
-      return data;
-    },
+  } = useQuery<ProjectRecord[]>({
+    queryKey: ["projects"],
+    queryFn: fetchProjects,
   });
-
-  if (isLoading) {
-    return (
-      <AppLayout>
-        <div className="flex items-center justify-center h-full">
-          Carregando personas...
-        </div>
-      </AppLayout>
-    );
-  }
-
-  if (isError) {
-    return (
-      <AppLayout>
-        <div className="flex items-center justify-center h-full">
-          Ocorreu um erro ao buscar as personas.
-        </div>
-      </AppLayout>
-    );
-  }
 
   return (
     <AppLayout>
@@ -58,7 +78,8 @@ export function Projects() {
         <div>
           <h2 className="typo-h5 text-[var(--dark-charcoal)]">Projetos</h2>
           <p className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-80">
-            Crie um novo projeto para organizar personas, jornadas e artefatos.
+            Selecione um projeto existente ou crie um novo para centralizar personas,
+            jornadas e artefatos.
           </p>
         </div>
 
@@ -72,21 +93,30 @@ export function Projects() {
         </Button>
       </div>
 
-      <div className="flex flex-col lg:flex-row items-start w-full max-w-full gap-8 min-w-0">
-        <div className="flex flex-col flex-1 gap-6 min-w-0">
-          <div className="flex flex-col lg:flex-row items-start justify-between gap-4 min-w-0">
-            <ProjectHeader className="flex-1 min-w-0" />
-            <InfoCardList className="w-full lg:w-auto flex-shrink-0 min-w-0" />
-          </div>
-
-          <PersonasSection personas={personas} className="min-w-0" />
+      {isLoading ? (
+        <div className="flex h-full flex-1 items-center justify-center text-center">
+          Carregando projetos...
         </div>
-
-        <aside className="flex flex-col gap-6 w-full lg:max-w-[320px] flex-shrink-0 min-w-0">
-          <ExternalSources />
-          <Notifications />
-        </aside>
-      </div>
+      ) : isError ? (
+        <div className="flex h-full flex-1 items-center justify-center text-center">
+          Ocorreu um erro ao carregar os projetos.
+        </div>
+      ) : projects.length === 0 ? (
+        <div className="flex h-full flex-1 flex-col items-center justify-center gap-3 rounded-[12px] border border-dashed border-[var(--lavender-gray)] bg-white p-8 text-center">
+          <p className="typo-body-1 text-[var(--dark-charcoal)]">
+            Nenhum projeto cadastrado ainda.
+          </p>
+          <p className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-70">
+            Clique em “Criar projeto” para iniciar um novo workspace.
+          </p>
+        </div>
+      ) : (
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {projects.map((project) => (
+            <ProjectListItem key={project.id} project={project} />
+          ))}
+        </ul>
+      )}
 
       <Toaster richColors position="bottom-right" />
     </AppLayout>

@@ -13,6 +13,7 @@ import { Login } from "./pages/Login/Login";
 import { JourneyMap } from "@/pages/JourneyMap/JourneyMap";
 import { Persona } from "./pages/Persona/Persona";
 import { Projects } from "@/pages/Projects/Projects";
+import { Project } from "@/pages/Project/Project";
 
 function App() {
   const queryClient = new QueryClient();
@@ -28,6 +29,7 @@ function App() {
                 <Route path="acessar" element={<Login />} />
                 <Route path="cadastro" element={<Cadastro />} />
                 <Route path="projetos" element={<Projects />} />
+                <Route path="projetos/:projectId" element={<Project />} />
                 <Route path="persona/:personaId" element={<Persona />} />
                 <Route path="persona/chat/:personaId" element={<Chat />} />
                 <Route
