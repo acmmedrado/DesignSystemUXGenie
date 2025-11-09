@@ -8,7 +8,7 @@ import { useDropzone } from "react-dropzone";
 
 interface ProjectContextFileEntry {
   key: string;
-  file: File;
+  file: File | null;
   meta: CreateProjectFormData["context"]["external_files"][number];
 }
 
@@ -123,7 +123,7 @@ export function ProjectContextStep({
                 >
                   <div className="flex items-start justify-between gap-3">
                     <span className="typo-body-2 text-[var(--dark-charcoal)]">
-                      {entry.file.name}
+                      {entry.file?.name ?? entry.meta.file_name}
                     </span>
                     <Button
                       unstyled

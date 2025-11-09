@@ -32,7 +32,7 @@ export function ProjectConfigurationStep() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <span className="typo-subtitle-2 text-[var(--dark-charcoal)]">
-          Defina o estilo de criação dos artefatos
+          Como você quer que a IA atue neste projeto?
         </span>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <Controller
@@ -52,7 +52,7 @@ export function ProjectConfigurationStep() {
                     Conciso
                   </span>
                   <span className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-80">
-                    Criações objetivas e diretas, focadas no essencial.
+                    Entregáveis sintetizados, indo direto ao ponto para decisões rápidas.
                   </span>
                 </span>
               </label>
@@ -76,7 +76,7 @@ export function ProjectConfigurationStep() {
                     Exploratório
                   </span>
                   <span className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-80">
-                    Criações mais ricas, com narrativas detalhadas e sugestões alternativas.
+                    Entregáveis aprofundados, com narrativas, hipóteses e caminhos alternativos.
                   </span>
                 </span>
               </label>
@@ -91,7 +91,7 @@ export function ProjectConfigurationStep() {
             Modo híbrido ativo
           </span>
           <span className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-80">
-            As respostas combinarão objetividade e exploração para equilibrar velocidade e profundidade.
+            As respostas combinarão síntese e exploração para equilibrar velocidade e profundidade.
           </span>
         </div>
       )}
@@ -107,7 +107,7 @@ export function ProjectConfigurationStep() {
           return (
             <div className="flex flex-col gap-2">
               <span className="typo-subtitle-2 text-[var(--dark-charcoal)]">
-                Selecione o idioma para os artefatos gerados pela IA
+                Escolha o idioma padrão dos artefatos gerados
               </span>
               <Select value={field.value} onValueChange={field.onChange}>
                 <SelectTrigger id={id} aria-describedby={err ? hintId : undefined}>

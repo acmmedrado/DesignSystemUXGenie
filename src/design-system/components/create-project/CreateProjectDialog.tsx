@@ -65,8 +65,19 @@ interface CreateProjectPayload {
 
 type ProjectReferenceFileEntry = {
   key: string;
-  file: File;
+  file: File | null;
   meta: ProjectExternalFile;
+};
+
+const PROJECT_DRAFT_STORAGE_KEY = "uxg.createProjectDialog.draft.v1";
+const SAVE_DEBOUNCE_MS = 300;
+
+const createReferenceKey = () => {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return crypto.randomUUID();
+  }
+
+  return `ref-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 };
 
 const getDefaultProjectValues = (): CreateProjectFormData => ({
@@ -99,6 +110,10 @@ export function CreateProjectDialog() {
     getDefaultProjectValues()
   );
 
+  const saveTimerRef = useRef<number | null>(null);
+  const autosaveEnabledRef = useRef(true);
+  const requestAbortRef = useRef<AbortController | null>(null);
+
   const form = useForm<CreateProjectFormData>({
     resolver: zodResolver(CreateProjectSchema),
     defaultValues: defaultValuesRef.current,
@@ -112,6 +127,12 @@ export function CreateProjectDialog() {
   const stepHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const titleId = useId();
   const descId = useId();
+
+  const clearDraft = useCallback(() => {
+    try {
+      localStorage.removeItem(PROJECT_DRAFT_STORAGE_KEY);
+    } catch {}
+  }, []);
 
   const syncExternalFilesField = useCallback(
     (
@@ -131,12 +152,19 @@ export function CreateProjectDialog() {
   );
 
   const resetDialogState = useCallback(() => {
+    autosaveEnabledRef.current = false;
+    if (saveTimerRef.current) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+
     const freshDefaults = getDefaultProjectValues();
     defaultValuesRef.current = freshDefaults;
     form.reset(freshDefaults);
     setReferenceFiles([]);
     syncExternalFilesField([], { shouldDirty: false });
-  }, [form, syncExternalFilesField]);
+    clearDraft();
+  }, [clearDraft, form, syncExternalFilesField]);
 
   const closeWithoutPrompt = useCallback(() => {
     suppressOnOpenChangeRef.current = true;
@@ -227,10 +255,15 @@ export function CreateProjectDialog() {
       let lastNotFoundError: unknown;
 
       for (const endpoint of endpointCandidates) {
+        const controller = new AbortController();
+        requestAbortRef.current = controller;
         try {
           const { data } = await httpClient.post<CreateProjectResponse>(
             endpoint,
-            payload
+            payload,
+            {
+              signal: controller.signal,
+            }
           );
 
           return data;
@@ -241,6 +274,10 @@ export function CreateProjectDialog() {
           }
 
           throw error;
+        } finally {
+          if (requestAbortRef.current === controller) {
+            requestAbortRef.current = null;
+          }
         }
       }
 
@@ -262,6 +299,9 @@ export function CreateProjectDialog() {
       } else {
         toast.error("Erro ao criar projeto. Tente novamente.");
       }
+    },
+    onSettled: () => {
+      requestAbortRef.current = null;
     },
   });
 
@@ -294,6 +334,139 @@ export function CreateProjectDialog() {
       stepHeadingRef.current.focus();
     }
   }, [isOpen, safeStepIndex]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    autosaveEnabledRef.current = true;
+
+    let nextValues = getDefaultProjectValues();
+
+    try {
+      const raw = localStorage.getItem(PROJECT_DRAFT_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<CreateProjectFormData>;
+
+        nextValues = {
+          ...nextValues,
+          ...parsed,
+          category: {
+            ...nextValues.category,
+            ...(parsed.category ?? {}),
+          },
+          basic_info: {
+            ...nextValues.basic_info,
+            ...(parsed.basic_info ?? {}),
+          },
+          context: {
+            ...nextValues.context,
+            ...(parsed.context ?? {}),
+          },
+          settings: {
+            ...nextValues.settings,
+            ...(parsed.settings ?? {}),
+            creation_style: {
+              ...nextValues.settings.creation_style,
+              ...(parsed.settings?.creation_style ?? {}),
+            },
+          },
+        };
+      }
+    } catch {}
+
+    form.reset(nextValues);
+
+    const storedFiles = (nextValues.context.external_files ?? []).filter(
+      (file): file is ProjectExternalFile => Boolean(file)
+    );
+    if (storedFiles.length > 0) {
+      const entries = storedFiles.map((meta) => ({
+        key: createReferenceKey(),
+        file: null,
+        meta,
+      }));
+      setReferenceFiles(entries);
+      syncExternalFilesField(entries, { shouldDirty: false });
+    } else {
+      setReferenceFiles([]);
+      syncExternalFilesField([], { shouldDirty: false });
+    }
+
+    const subscription = form.watch((values) => {
+      if (!autosaveEnabledRef.current) {
+        return;
+      }
+
+      if (saveTimerRef.current) {
+        window.clearTimeout(saveTimerRef.current);
+      }
+
+      saveTimerRef.current = window.setTimeout(() => {
+        try {
+          const serializable: Partial<CreateProjectFormData> = {
+            ...(values.category?.type
+              ? { category: { type: values.category.type } }
+              : {}),
+            basic_info: {
+              name: values.basic_info?.name ?? "",
+              description: values.basic_info?.description ?? "",
+            },
+            context: {
+              external_files:
+                values.context?.external_files?.filter(
+                  (file): file is ProjectExternalFile => Boolean(file)
+                ) ?? [],
+              prototype_link: values.context?.prototype_link ?? "",
+              allow_external_sources:
+                values.context?.allow_external_sources ?? true,
+            },
+            settings: {
+              creation_style: {
+                concise: values.settings?.creation_style?.concise ?? true,
+                exploratory:
+                  values.settings?.creation_style?.exploratory ?? false,
+              },
+              language: values.settings?.language ?? "Português",
+            },
+          };
+
+          localStorage.setItem(
+            PROJECT_DRAFT_STORAGE_KEY,
+            JSON.stringify(serializable)
+          );
+        } catch {}
+      }, SAVE_DEBOUNCE_MS);
+    });
+
+    return () => {
+      subscription.unsubscribe();
+      if (saveTimerRef.current) {
+        window.clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
+    };
+  }, [form, isOpen, syncExternalFilesField]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (hasAnyData()) {
+        event.preventDefault();
+        event.returnValue = "";
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [hasAnyData, isOpen]);
 
   const handleSubmit = form.handleSubmit(async (formData) => {
     try {
@@ -394,6 +567,9 @@ export function CreateProjectDialog() {
               if (suppressOnOpenChangeRef.current) {
                 return;
               }
+              if (isPending && requestAbortRef.current) {
+                requestAbortRef.current.abort();
+              }
               requestClose();
             }
           }}
@@ -444,17 +620,21 @@ export function CreateProjectDialog() {
                           if (!files.length) return;
                           setReferenceFiles((prev) => {
                             const entriesMap = new Map<string, ProjectReferenceFileEntry>();
+
                             prev.forEach((entry) => {
-                              entriesMap.set(entry.key, entry);
+                              const dedupeKey = entry.meta.file_name || entry.key;
+                              entriesMap.set(dedupeKey, entry);
                             });
 
                             files.forEach((file) => {
-                              const key = `${file.name}-${file.size}`;
+                              const dedupeKey = file.name;
 
-                              if (entriesMap.has(key)) return;
+                              if (entriesMap.has(dedupeKey)) {
+                                return;
+                              }
 
-                              entriesMap.set(key, {
-                                key,
+                              entriesMap.set(dedupeKey, {
+                                key: createReferenceKey(),
                                 file,
                                 meta: {
                                   file_name: file.name,
