@@ -1,122 +1,85 @@
-import { Link } from "react-router-dom";
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 
 import { AppLayout } from "@/layouts/AppLayout";
-import { Button } from "@/design-system/atoms/button";
 import { useProjectDialog } from "@/contexts/ProjectDialogContext";
+import BrandHome from "@/design-system/brand/BrandHome";
+import { Button } from "@/design-system/atoms/button";
+import { HeroStatsCard } from "@/pages/Home/components/HeroStatsCard";
+import { ProjectsListSection } from "./components/ProjectsListSection";
 import { fetchProjects, type ProjectRecord } from "@/services/projects";
+import { type ProjectRow } from "@/design-system/components/ProjectTable";
 
-function formatDate(value: string | undefined): string | null {
-  if (!value) {
-    return null;
-  }
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return null;
-  }
-
-  return new Intl.DateTimeFormat("pt-BR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  }).format(date);
-}
-
-function ProjectListItem({ project }: { project: ProjectRecord }) {
-  const categoryLabel = project.category?.type ?? "Projeto";
-  const name = project.name ?? project.basicInfo?.name ?? "Projeto sem nome";
-  const description = project.description ?? project.basicInfo?.description ??
-    "Adicione uma descrição para contextualizar o time sobre este projeto.";
-  const createdAt = formatDate(project.createdAt);
-  const updatedAt = formatDate(project.updatedAt);
-
+function ProjectsHero({ onCreateProject }: { onCreateProject: () => void }) {
   return (
-    <li>
-      <Link
-        to={`/projetos/${project.id}`}
-        className="group flex flex-col gap-3 rounded-[12px] border border-[var(--lavender-gray)] bg-white p-4 transition-colors hover:border-[var(--charleston-green)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--charleston-green)]"
-      >
-        <div className="flex flex-col gap-2">
-          <span className="inline-flex items-center rounded-full bg-[var(--tiffany-blue)]/20 px-2 py-1 text-xs font-medium uppercase tracking-wide text-[var(--tiffany-blue)]">
-            {categoryLabel}
-          </span>
+    <section className="flex flex-col gap-8 rounded-[12px] bg-white p-6 sm:p-8 shadow-[0_12px_40px_rgba(19,31,53,0.08)]">
+      <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
+        <div className="flex max-w-2xl flex-col gap-[42px]">
+          <div className="flex flex-wrap items-start gap-6 lg:gap-8">
+            <p className="origin-top-left -rotate-[4deg] text-center font-['Caveat',cursive] text-[82.1px] font-bold leading-[62.83px] text-[#EAEAEA]">
+              Sua nova IA
+            </p>
 
-          <h3 className="typo-h6 text-[var(--dark-charcoal)] group-hover:text-[var(--charleston-green)]">
-            {name}
-          </h3>
+            <div className="flex w-full min-h-[100px] max-w-[900px] flex-col items-start justify-between gap-8 rounded-[1px] lg:-mt-[45px] lg:flex-row">
+              <BrandHome />
 
-          <p className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-80">
-            {description}
+              <p className="max-w-[320px] text-center text-[16px] leading-[22px] tracking-[0.02em] text-[#323333] lg:text-left">
+                Entre a lógica da máquina e a <span className="italic font-semibold">sensibilidade</span> humana
+              </p>
+            </div>
+          </div>
+
+          <p className="max-w-[496.21px] text-[18px] leading-[23.4px] tracking-[0.03em] text-[#323333]">
+            Explorando como a inteligência artificial <span className="font-medium">pode compreender, representar e simular o comportamento humano</span> no design de experiências.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-3 text-[13px] text-[var(--dark-charcoal)] text-opacity-70">
-          {createdAt && <span>Criado em {createdAt}</span>}
-          {updatedAt && <span>• Atualizado em {updatedAt}</span>}
+        <div className="flex w-full items-center justify-center lg:w-auto">
+          <HeroStatsCard />
         </div>
-      </Link>
-    </li>
+      </div>
+
+      <div className="flex justify-end">
+        <Button unstyled type="button" className="btn btn--round btn--md btn--degrade" onClick={onCreateProject}>
+          Criar projeto
+        </Button>
+      </div>
+    </section>
   );
 }
 
 export function Projects() {
   const { openDialog: openProjectDialog } = useProjectDialog();
-  const {
-    data: projects = [],
-    isLoading,
-    isError,
-  } = useQuery<ProjectRecord[]>({
+  const { data: projects = [], isLoading, isError } = useQuery<ProjectRecord[]>({
     queryKey: ["projects"],
     queryFn: fetchProjects,
   });
 
+  const projectRows = useMemo<ProjectRow[]>(() => {
+    return projects.map((project) => ({
+      id: project.id,
+      name: project.name ?? project.basicInfo?.name ?? "Projeto sem nome",
+      description:
+        project.description ?? project.basicInfo?.description ?? "Adicione uma descrição ao projeto",
+      categoryLabel: project.category?.type ?? undefined,
+      updatedAt: project.updatedAt ?? null,
+      createdAt: project.createdAt ?? null,
+    }));
+  }, [projects]);
+
   return (
     <AppLayout>
-      <div className="flex items-center justify-between gap-4 pb-4">
-        <div>
-          <h2 className="typo-h5 text-[var(--dark-charcoal)]">Projetos</h2>
-          <p className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-80">
-            Selecione um projeto existente ou crie um novo para centralizar personas,
-            jornadas e artefatos.
-          </p>
-        </div>
+      <div className="flex flex-col gap-6 pb-6">
+        <ProjectsHero onCreateProject={openProjectDialog} />
 
-        <Button
-          unstyled
-          type="button"
-          className="btn btn--round btn--md btn--degrade"
-          onClick={openProjectDialog}
-        >
-          Criar projeto
-        </Button>
+        <ProjectsListSection
+          projects={projectRows}
+          isLoading={isLoading}
+          isError={isError}
+          onCreateProject={openProjectDialog}
+        />
       </div>
-
-      {isLoading ? (
-        <div className="flex h-full flex-1 items-center justify-center text-center">
-          Carregando projetos...
-        </div>
-      ) : isError ? (
-        <div className="flex h-full flex-1 items-center justify-center text-center">
-          Ocorreu um erro ao carregar os projetos.
-        </div>
-      ) : projects.length === 0 ? (
-        <div className="flex h-full flex-1 flex-col items-center justify-center gap-3 rounded-[12px] border border-dashed border-[var(--lavender-gray)] bg-white p-8 text-center">
-          <p className="typo-body-1 text-[var(--dark-charcoal)]">
-            Nenhum projeto cadastrado ainda.
-          </p>
-          <p className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-70">
-            Clique em “Criar projeto” para iniciar um novo workspace.
-          </p>
-        </div>
-      ) : (
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {projects.map((project) => (
-            <ProjectListItem key={project.id} project={project} />
-          ))}
-        </ul>
-      )}
 
       <Toaster richColors position="bottom-right" />
     </AppLayout>
