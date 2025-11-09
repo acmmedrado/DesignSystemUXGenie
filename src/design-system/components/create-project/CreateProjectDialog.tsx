@@ -468,35 +468,48 @@ export function CreateProjectDialog() {
     };
   }, [hasAnyData, isOpen]);
 
-  const handleSubmit = form.handleSubmit(async (formData) => {
-    try {
-      await createProject({
-        category: {
-          type: formData.category.type,
-        },
-        basic_info: {
-          name: formData.basic_info.name,
-          description: formData.basic_info.description?.trim()
-            ? formData.basic_info.description
-            : undefined,
-        },
-        context: {
-          external_files: formData.context.external_files,
-          prototype_link: formData.context.prototype_link?.trim()
-            ? formData.context.prototype_link
-            : undefined,
-          allow_external_sources: formData.context.allow_external_sources,
-        },
-        settings: formData.settings,
-      });
-    } catch (error) {
-      // Errors are handled by the mutation callbacks.
-      if (import.meta.env.DEV) {
-        // eslint-disable-next-line no-console
-        console.debug("createProject mutation failed", error);
-      }
+  const submitForm = useMemo(
+    () =>
+      form.handleSubmit(async (formData) => {
+        try {
+          await createProject({
+            category: {
+              type: formData.category.type,
+            },
+            basic_info: {
+              name: formData.basic_info.name,
+              description: formData.basic_info.description?.trim()
+                ? formData.basic_info.description
+                : undefined,
+            },
+            context: {
+              external_files: formData.context.external_files,
+              prototype_link: formData.context.prototype_link?.trim()
+                ? formData.context.prototype_link
+                : undefined,
+              allow_external_sources:
+                formData.context.allow_external_sources,
+            },
+            settings: formData.settings,
+          });
+        } catch (error) {
+          // Errors are handled by the mutation callbacks.
+          if (import.meta.env.DEV) {
+            // eslint-disable-next-line no-console
+            console.debug("createProject mutation failed", error);
+          }
+        }
+      }),
+    [createProject, form]
+  );
+
+  const handleExplicitSubmit = useCallback(() => {
+    if (isPending) {
+      return;
     }
-  });
+
+    void submitForm();
+  }, [isPending, submitForm]);
 
   const handleContinue = useCallback(async () => {
     if (isPending) {
@@ -555,7 +568,9 @@ export function CreateProjectDialog() {
   return (
     <>
       <form
-        onSubmit={handleSubmit}
+        onSubmit={(event) => {
+          event.preventDefault();
+        }}
         id="create-project-form"
         aria-busy={isPending ? "true" : "false"}
         noValidate
@@ -710,11 +725,12 @@ export function CreateProjectDialog() {
                   {isLastStep ? (
                     <Button
                       unstyled
-                      type="submit"
+                      type="button"
                       form="create-project-form"
                       className="btn btn--round btn--md btn--degrade w-auto max-[480px]:w-full"
                       aria-label="Criar Projeto"
                       disabled={isPending}
+                      onClick={handleExplicitSubmit}
                     >
                       {isPending ? "Criando…" : "Criar Projeto"}
                     </Button>
