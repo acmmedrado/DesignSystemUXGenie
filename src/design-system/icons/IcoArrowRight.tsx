@@ -23,8 +23,8 @@ export default function IcoArrowRight({
         stroke={color}
         strokeWidth={1.5}
         strokeMiterlimit={10}
-        stroke-linecap="round"
-        stroke-linejoin="round"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );

@@ -96,6 +96,12 @@ export function CreateProjectDialog() {
 
   const [referenceFiles, setReferenceFiles] = useState<ProjectReferenceFileEntry[]>([]);
 
+  const handleDialogClose = useCallback(() => {
+    form.reset();
+    setReferenceFiles([]);
+    closeDialog();
+  }, [closeDialog, form]);
+
   const syncExternalFilesField = useCallback(
     (entries: ProjectReferenceFileEntry[]) => {
       form.setValue(
@@ -159,21 +165,46 @@ export function CreateProjectDialog() {
 
   const { mutateAsync: createProject, isPending } = useMutation({
     mutationFn: async ({ payload, attachments }: CreateProjectParams) => {
-      const formData = new FormData();
-      formData.append("payload", JSON.stringify(payload));
+      const buildFormData = () => {
+        const formData = new FormData();
+        formData.append("payload", JSON.stringify(payload));
 
-      attachments.forEach((file) => {
-        formData.append("files", file);
-      });
+        attachments.forEach((file) => {
+          formData.append("files", file);
+        });
 
-      const { data } = await httpClient.post<CreateProjectResponse>("/project", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+        return formData;
+      };
 
-      return data;
+      try {
+        const { data } = await httpClient.post<CreateProjectResponse>(
+          "/project",
+          buildFormData(),
+          {
+            headers: { "Content-Type": "multipart/form-data" },
+          }
+        );
+
+        return data;
+      } catch (error) {
+        if (isAxiosError(error) && error.response?.status === 404) {
+          const { data } = await httpClient.post<CreateProjectResponse>(
+            "/projects",
+            buildFormData(),
+            {
+              headers: { "Content-Type": "multipart/form-data" },
+            }
+          );
+
+          return data;
+        }
+
+        throw error;
+      }
     },
     onSuccess: () => {
       toast.success("Projeto criado com sucesso.");
+      handleDialogClose();
     },
     onError: (error) => {
       if (isAxiosError(error)) {
@@ -183,9 +214,6 @@ export function CreateProjectDialog() {
       } else {
         toast.error("Erro ao criar projeto. Tente novamente.");
       }
-    },
-    onSettled: () => {
-      setReferenceFiles([]);
     },
   });
 
@@ -200,37 +228,37 @@ export function CreateProjectDialog() {
   const isFirstStep = safeStepIndex === 0;
   const progress = ((safeStepIndex + 1) / steps.length) * 100;
 
-  function handleDialogClose() {
-    form.reset();
-    setReferenceFiles([]);
-    closeDialog();
-  }
-
   const handleSubmit = form.handleSubmit(async (formData) => {
-    handleDialogClose();
-
-    await createProject({
-      payload: {
-        category: {
-          type: formData.category.type,
+    try {
+      await createProject({
+        payload: {
+          category: {
+            type: formData.category.type,
+          },
+          basic_info: {
+            name: formData.basic_info.name,
+            description: formData.basic_info.description?.trim()
+              ? formData.basic_info.description
+              : undefined,
+          },
+          context: {
+            external_files: formData.context.external_files,
+            prototype_link: formData.context.prototype_link?.trim()
+              ? formData.context.prototype_link
+              : undefined,
+            allow_external_sources: formData.context.allow_external_sources,
+          },
+          settings: formData.settings,
         },
-        basic_info: {
-          name: formData.basic_info.name,
-          description: formData.basic_info.description?.trim()
-            ? formData.basic_info.description
-            : undefined,
-        },
-        context: {
-          external_files: formData.context.external_files,
-          prototype_link: formData.context.prototype_link?.trim()
-            ? formData.context.prototype_link
-            : undefined,
-          allow_external_sources: formData.context.allow_external_sources,
-        },
-        settings: formData.settings,
-      },
-      attachments: referenceFiles.map((entry) => entry.file),
-    });
+        attachments: referenceFiles.map((entry) => entry.file),
+      });
+    } catch (error) {
+      // Errors are handled by the mutation callbacks.
+      if (import.meta.env.DEV) {
+        // eslint-disable-next-line no-console
+        console.debug("createProject mutation failed", error);
+      }
+    }
   });
 
   async function handleContinue() {

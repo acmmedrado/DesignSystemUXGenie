@@ -57,6 +57,12 @@ export function ProjectCategoryStep() {
 
           return (
             <div className="flex flex-col gap-3">
+              <span
+                id={fieldId}
+                className="typo-subtitle-2 text-[var(--dark-charcoal)]"
+              >
+                Qual categoria melhor descreve o projeto?
+              </span>
               <div
                 className={cn(
                   "grid grid-cols-1 gap-3",
@@ -64,6 +70,7 @@ export function ProjectCategoryStep() {
                 )}
                 role="listbox"
                 aria-labelledby={fieldId}
+                aria-describedby={err ? hintId : undefined}
               >
                 {CATEGORY_OPTIONS.map((option) => {
                   const selected = field.value === option.value;

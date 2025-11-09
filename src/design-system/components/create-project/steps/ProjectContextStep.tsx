@@ -168,9 +168,9 @@ export function ProjectContextStep({
                 <span className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-80">
                   Habilita que outras pessoas adicionem documentos de apoio diretamente no projeto.
                 </span>
-                </span>
-              </label>
-            )}
+              </span>
+            </label>
+          )}
         />
       </div>
     </div>
