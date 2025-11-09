@@ -30,6 +30,7 @@ interface ProjectStatsRecord {
   artifacts?: number;
   documents?: number;
   knowledgeBase?: number;
+  personas?: number;
 }
 
 export interface ProjectRecord {
@@ -201,6 +202,7 @@ function normalizeProject(data: unknown): ProjectRecord | null {
         artifacts: getNumber(rawStats.artifacts),
         documents: getNumber(rawStats.documents),
         knowledgeBase: getNumber(rawStats.knowledgeBase),
+        personas: getNumber(rawStats.personas),
       }
     : undefined;
 
@@ -215,7 +217,8 @@ function normalizeProject(data: unknown): ProjectRecord | null {
     context,
     settings,
     stats,
-    personasCount: getNumber((data as UnknownRecord)["personasCount"]),
+    personasCount:
+      getNumber((data as UnknownRecord)["personasCount"]) ?? stats?.personas,
     artifactsCount: getNumber((data as UnknownRecord)["artifactsCount"]),
     documentsCount: getNumber((data as UnknownRecord)["documentsCount"]),
     knowledgeBaseCount: getNumber((data as UnknownRecord)["knowledgeBaseCount"]),

@@ -44,6 +44,7 @@ type ProjectRow = {
   categoryLabel?: string;
   updatedAt?: Date | string | null;
   createdAt?: Date | string | null;
+  personasCount?: number | null;
   record: ProjectRecord;
 };
 
@@ -99,6 +100,19 @@ function formatDateLabel(value?: Date | string | null): string | null {
   }).format(asDate);
 }
 
+function getProjectPersonaCount(project: ProjectRow): number | null {
+  const count =
+    project.personasCount ??
+    project.record.personasCount ??
+    project.record.stats?.personas;
+
+  if (typeof count === "number" && Number.isFinite(count)) {
+    return count;
+  }
+
+  return null;
+}
+
 function EmptyState({ onCreateProject }: { onCreateProject: () => void }) {
   return (
     <div className="h-full min-h-0 flex flex-col items-center justify-center gap-9 p-10 text-center">
@@ -139,6 +153,8 @@ function MobileList({
         const checked = !!rowSelection[project.id];
         const description = project.description ?? "Adicione uma descrição ao projeto";
         const updatedAt = formatDateLabel(project.updatedAt);
+        const createdAt = formatDateLabel(project.createdAt);
+        const personasCount = getProjectPersonaCount(project);
 
         return (
           <div key={project.id} className="rounded-[8px] bg-white p-3">
@@ -177,14 +193,32 @@ function MobileList({
               </div>
             </div>
 
-            {updatedAt && (
-              <div className="mt-3">
-                <div className="typo-overline opacity-70">Última atualização</div>
-                <div className="typo-label" title={updatedAt}>
-                  {updatedAt}
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <div className="typo-overline opacity-70">Data de criação</div>
+                <div className="typo-label" title={createdAt ?? "Sem registro"}>
+                  {createdAt ?? "--"}
                 </div>
               </div>
-            )}
+
+              <div>
+                <div className="typo-overline opacity-70">Última atualização</div>
+                <div className="typo-label" title={updatedAt ?? "Sem registro"}>
+                  {updatedAt ?? "--"}
+                </div>
+              </div>
+
+              <div>
+                <div className="typo-overline opacity-70">Personas criadas</div>
+                <div className="typo-label" title={
+                  personasCount !== null && personasCount !== undefined
+                    ? String(personasCount)
+                    : "Nenhuma persona cadastrada"
+                }>
+                  {personasCount ?? 0}
+                </div>
+              </div>
+            </div>
 
             <div className="mt-3 flex justify-end gap-2">
               <IconButton
@@ -401,6 +435,43 @@ export function ProjectTable({ data, query = "", onCreateProject }: Props) {
         meta: {
           headerClassName: "w-[35%]",
           cellClassName: "w-[35%] pr-3",
+        } as ColMeta,
+      },
+      {
+        id: "personasCount",
+        header: "Personas",
+        cell: ({ row }) => {
+          const count = getProjectPersonaCount(row.original);
+          return (
+            <p
+              className="typo-label opacity-80"
+              title={
+                count !== null ? `${count} persona${count === 1 ? "" : "s"}` : "Nenhuma persona cadastrada"
+              }
+            >
+              {count ?? 0}
+            </p>
+          );
+        },
+        meta: {
+          headerClassName: "w-[8%] text-right",
+          cellClassName: "w-[8%] text-right",
+        } as ColMeta,
+      },
+      {
+        id: "createdAt",
+        header: "Data de criação",
+        cell: ({ row }) => {
+          const createdAt = formatDateLabel(row.original.createdAt);
+          return (
+            <p className="typo-label opacity-80" title={createdAt ?? "Sem registro"}>
+              {createdAt ?? "--"}
+            </p>
+          );
+        },
+        meta: {
+          headerClassName: "w-[12%]",
+          cellClassName: "w-[12%]",
         } as ColMeta,
       },
       {

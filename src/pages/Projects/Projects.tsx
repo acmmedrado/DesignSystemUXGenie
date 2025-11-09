@@ -65,6 +65,8 @@ export function Projects() {
       categoryLabel: project.category?.type ?? undefined,
       updatedAt: project.updatedAt ?? null,
       createdAt: project.createdAt ?? null,
+      personasCount:
+        project.personasCount ?? project.stats?.personas ?? null,
       record: project,
     }));
   }, [projects]);
