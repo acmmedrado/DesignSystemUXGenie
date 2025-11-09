@@ -4,9 +4,16 @@ import type { PersonaResponse } from "@/design-system/components/CreatePersonaMu
 type JourneyHeaderProps = {
   persona?: PersonaResponse | null;
   context?: string | null;
+  projectName?: string | null;
+  projectDescription?: string | null;
 };
 
-export function JourneyHeader({ persona, context }: JourneyHeaderProps) {
+export function JourneyHeader({
+  persona,
+  context,
+  projectName,
+  projectDescription,
+}: JourneyHeaderProps) {
   const personaRank = persona?.rank ?? "Persona";
   const personaName = persona?.name ?? "Nome da Persona";
   const personaType = persona?.type ?? "Tipo da persona";
@@ -14,8 +21,14 @@ export function JourneyHeader({ persona, context }: JourneyHeaderProps) {
     persona?.info ?? "Informações da persona não disponíveis no momento.";
   const personaQuote =
     persona?.quote ?? "Nenhuma citação disponível para esta persona.";
-  const scenarioText =
-    context ?? "O contexto da jornada não foi informado para esta persona.";
+
+  const resolvedProjectName = projectName ?? null;
+  const scenarioDescription =
+    context ??
+    projectDescription ??
+    (resolvedProjectName
+      ? "Utilize este projeto para gerar artefatos personalizados na jornada."
+      : "O projeto da jornada não foi informado para esta persona.");
 
   return (
     <header
@@ -122,13 +135,18 @@ export function JourneyHeader({ persona, context }: JourneyHeaderProps) {
           "
         >
           <h6 className="typo-h6 mb-1">Cenário</h6>
+          {resolvedProjectName ? (
+            <span className="typo-body-1 font-semibold leading-snug">
+              {resolvedProjectName}
+            </span>
+          ) : null}
           <p
             className="
               typo-body-2 opacity-90 leading-snug
               max-w-full break-words
             "
           >
-            {scenarioText}
+            {scenarioDescription}
           </p>
         </div>
       </div>
