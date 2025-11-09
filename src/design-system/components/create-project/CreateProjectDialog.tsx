@@ -524,13 +524,13 @@ export function CreateProjectDialog() {
 
       event.preventDefault();
 
-      if (isLastStep) {
+      if (isLastStep || isPending) {
         return;
       }
 
       await handleContinue();
     },
-    [handleContinue, isLastStep]
+    [handleContinue, isLastStep, isPending]
   );
 
   const firstStepError = (() => {
