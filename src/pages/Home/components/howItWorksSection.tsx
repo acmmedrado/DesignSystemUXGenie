@@ -140,16 +140,15 @@ export function HowItWorksSection() {
   };
 
   return (
-    <div className="grid lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] xl:gap-16 mt-20 ml-12">
-
-      <div className="flex flex-col justify-between w-[180px]">
+    <div className="mt-12 grid gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] lg:gap-16 lg:px-12 lg:mt-20">
+      <div className="flex w-full flex-col items-center justify-between gap-8 text-center lg:w-[180px] lg:items-start lg:gap-0 lg:text-left">
         <div className="flex flex-col gap-3">
           <span className="typo-overline uppercase tracking-[0.16em] text-[var(--purple)]">
             O que está por trás da nossa metodologia?
           </span>
         </div>
-        <div className="flex justify-end">
-          <div className="flex flex-col gap-4 self-end [width:fit-content]">
+        <div className="flex justify-center lg:justify-end">
+          <div className="flex flex-col gap-4 [width:fit-content] lg:self-end">
             <p className="typo-body-2 text-[var(--outer-space)]">
               Unimos pesquisa, design e inteligência artificial para compreender o comportamento humano em profundidade.
             </p>
@@ -178,7 +177,7 @@ export function HowItWorksSection() {
           </div>
         </div>
       </div>
-      <div className="flex flex-col gap-10">
+      <div className="flex flex-col gap-10 text-center lg:text-left">
         <p className="typo-h4 text-[var(--dark-charcoal)]">
           Somos um projeto que{" "}
           <span

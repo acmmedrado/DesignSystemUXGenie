@@ -98,8 +98,8 @@ export function LoginHeroSection() {
   };
 
   return (
-    <section className="flex  items-center justify-center px-4 py-10 ">
-      <div className="w-full max-w-[580px]">
+    <section className="flex items-center justify-center px-4 py-10 sm:px-6">
+      <div className="w-full max-w-[520px] sm:max-w-[580px]">
         <LoginForm
           formData={formData}
           setFormData={setFormData}
@@ -133,7 +133,7 @@ function LoginForm({
 }) {
   return (
     <form
-      className="flex flex-col gap-6 rounded-[12px] border border-[#E2E6EB] bg-white p-8 shadow-[0_24px_64px_rgba(31,39,51,0.06)]"
+      className="flex w-full flex-col gap-6 rounded-[12px] border border-[#E2E6EB] bg-white p-6 shadow-[0_24px_64px_rgba(31,39,51,0.06)] sm:p-8"
       onSubmit={handleSubmit}
     >
       <div className="flex justify-center ">
@@ -145,7 +145,7 @@ function LoginForm({
         style={{ height: "80px" }}
       >
         <p
-          className="absolute inset-x-0 top-0 -rotate-[4deg] font-['Caveat',cursive] text-[62px] font-bold leading-[62px] text-[#EAEAEA] select-none"
+          className="absolute inset-x-0 top-0 -rotate-[4deg] font-['Caveat',cursive] text-[52px] font-bold leading-[52px] text-[#EAEAEA] select-none sm:text-[62px] sm:leading-[62px]"
           style={{
             transformOrigin: "top center",
             zIndex: 1,
@@ -155,14 +155,12 @@ function LoginForm({
         </p>
 
         <p
-          className="absolute inset-x-0 bottom-0"
+          className="absolute inset-x-0 bottom-0 translate-y-[10px] text-[2.2rem] sm:text-[2.8rem]"
           style={{
             zIndex: 2,
             fontWeight: 700,
-            fontSize: "2.8rem",
             lineHeight: "1",
             textTransform: "uppercase",
-            transform: "translateY(10px)",
           }}
         >
           <span style={{ color: "#00B6C3" }}>Sua IA</span>{" "}

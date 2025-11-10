@@ -3,12 +3,12 @@ import { StartCreatingCta } from "@/design-system/components/buttons/StartCreati
 
 function HeroIntroHeading() {
   return (
-    <div className="flex flex-wrap items-start gap-6 lg:gap-8">
+    <div className="flex flex-col items-center gap-6 text-center lg:flex-row lg:flex-wrap lg:items-start lg:gap-8 lg:text-left">
       <p className="origin-top-left -rotate-[4deg] text-center font-['Caveat',cursive] text-[82.1px] font-bold leading-[62.83px] text-[#EAEAEA]">
         Sua nova IA
       </p>
 
-      <div className="flex w-full min-h-[100px] max-w-[900px] flex-col items-start justify-between gap-8 rounded-[1px] lg:flex-row -mt-[45px]">
+      <div className="flex w-full min-h-[100px] max-w-[900px] flex-col items-center justify-between gap-8 rounded-[1px] lg:-mt-[45px] lg:flex-row lg:items-start">
 
         <BrandHome />
 
@@ -22,7 +22,7 @@ function HeroIntroHeading() {
 
 function HeroIntroDescription() {
   return (
-    <p className="max-w-[496.21px] text-[18px] leading-[23.4px] tracking-[0.03em] text-[#323333]">
+    <p className="max-w-[496.21px] text-center text-[18px] leading-[23.4px] tracking-[0.03em] text-[#323333] lg:text-left">
       Explorando como a inteligência artificial{' '}
       <span className="font-medium">pode compreender, representar e simular o comportamento humano</span>{' '}
       no design de experiências.
@@ -32,9 +32,11 @@ function HeroIntroDescription() {
 
 export function HeroIntro() {
   return (
-    <div className="flex max-w-2xl flex-col gap-[42px]">
+    <div className="flex max-w-2xl flex-col items-center gap-[42px] text-center lg:items-start lg:text-left">
       <HeroIntroHeading />
-      <StartCreatingCta />
+      <div className="flex w-full justify-center lg:justify-start">
+        <StartCreatingCta />
+      </div>
       <HeroIntroDescription />
     </div>
   );
