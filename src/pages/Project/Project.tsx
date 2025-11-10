@@ -116,23 +116,7 @@ export function Project() {
 
   return (
     <AppLayout>
-      <div className="flex items-center justify-between gap-4 pb-4">
-        <div>
-          <h2 className="typo-h5 text-[var(--dark-charcoal)]">Projetos</h2>
-          <p className="typo-body-2 text-[var(--dark-charcoal)] text-opacity-80">
-            Crie um novo projeto para organizar personas, jornadas e artefatos.
-          </p>
-        </div>
-
-        <Button
-          unstyled
-          type="button"
-          className="btn btn--round btn--md btn--degrade"
-          onClick={() => openProjectDialog()}
-        >
-          Criar projeto
-        </Button>
-      </div>
+      
 
       <div className="flex w-full max-w-full flex-col items-start gap-8 min-w-0 lg:flex-row">
         <div className="flex min-w-0 flex-1 flex-col gap-6">
