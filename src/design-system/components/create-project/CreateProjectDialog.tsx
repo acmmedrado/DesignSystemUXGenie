@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { httpClient } from "@/services/httpClient";
 import { isAxiosError } from "axios";
 import { useProjectDialog } from "@/contexts/ProjectDialogContext";
+import { uploadProjectExternalFile } from "@/services/project-external-files";
 import { updateProject, type ProjectRecord } from "@/services/projects";
 import {
   useCallback,
@@ -64,10 +65,13 @@ interface CreateProjectPayload {
   settings: CreateProjectFormData["settings"];
 }
 
+type ProjectReferenceFileState = "uploaded" | "uploading" | "error";
+
 type ProjectReferenceFileEntry = {
   key: string;
   file: File | null;
   meta: ProjectExternalFile;
+  state: ProjectReferenceFileState;
 };
 
 const PROJECT_DRAFT_STORAGE_KEY = "uxg.createProjectDialog.draft.v1";
@@ -209,9 +213,20 @@ export function CreateProjectDialog() {
       entries: ProjectReferenceFileEntry[],
       options?: { shouldDirty?: boolean }
     ) => {
+      const normalizedEntries = entries
+        .filter((entry) => {
+          if (entry.state !== "uploaded") {
+            return false;
+          }
+
+          const url = entry.meta.file_url?.trim();
+          return Boolean(url && /^https?:\/\//i.test(url));
+        })
+        .map((entry) => entry.meta);
+
       form.setValue(
         "context.external_files",
-        entries.map((entry) => entry.meta),
+        normalizedEntries,
         {
           shouldDirty: options?.shouldDirty ?? true,
           shouldValidate: false,
@@ -219,6 +234,60 @@ export function CreateProjectDialog() {
       );
     },
     [form]
+  );
+
+  const handleReferenceFileUpload = useCallback(
+    async (entryKey: string, file: File) => {
+      try {
+        const result = await uploadProjectExternalFile(file);
+
+        setReferenceFiles((prev) => {
+          const next = prev.map((entry) => {
+            if (entry.key !== entryKey) {
+              return entry;
+            }
+
+            return {
+              ...entry,
+              file: null,
+              state: "uploaded" as const,
+              meta: {
+                file_name: result.file_name ?? entry.meta.file_name ?? file.name,
+                file_url: result.file_url,
+                status: result.status,
+                uploaded_at: result.uploaded_at ?? new Date().toISOString(),
+                uploaded_by: result.uploaded_by ?? entry.meta.uploaded_by ?? "Você",
+              },
+            };
+          });
+
+          syncExternalFilesField(next);
+          return next;
+        });
+      } catch (error) {
+        if (import.meta.env.DEV) {
+          // eslint-disable-next-line no-console
+          console.error("project file upload failed", error);
+        }
+
+        toast.error(`Erro ao enviar ${file.name}. Tente novamente.`);
+
+        setReferenceFiles((prev) => {
+          const next = prev.map((entry) =>
+            entry.key === entryKey
+              ? {
+                  ...entry,
+                  state: "error" as const,
+                }
+              : entry
+          );
+
+          syncExternalFilesField(next);
+          return next;
+        });
+      }
+    },
+    [syncExternalFilesField]
   );
 
   const resetDialogState = useCallback(
@@ -460,6 +529,7 @@ export function CreateProjectDialog() {
           key: createReferenceKey(),
           file: null,
           meta,
+          state: "uploaded" as const,
         })) ?? [];
     } else {
       try {
@@ -501,6 +571,7 @@ export function CreateProjectDialog() {
             key: createReferenceKey(),
             file: null,
             meta,
+            state: "uploaded" as const,
           }));
     }
 
@@ -758,6 +829,8 @@ export function CreateProjectDialog() {
                         files={referenceFiles}
                         onAddFiles={(files) => {
                           if (!files.length) return;
+                          const uploadsToStart: Array<{ key: string; file: File }> = [];
+
                           setReferenceFiles((prev) => {
                             const entriesMap = new Map<string, ProjectReferenceFileEntry>();
 
@@ -768,27 +841,43 @@ export function CreateProjectDialog() {
 
                             files.forEach((file) => {
                               const dedupeKey = file.name;
+                              const existing = entriesMap.get(dedupeKey);
 
-                              if (entriesMap.has(dedupeKey)) {
+                              if (existing && existing.state !== "error") {
                                 return;
                               }
 
-                              entriesMap.set(dedupeKey, {
-                                key: createReferenceKey(),
+                              if (existing?.state === "error") {
+                                entriesMap.delete(dedupeKey);
+                              }
+
+                              const entryKey = createReferenceKey();
+                              const uploadedAt = new Date().toISOString();
+
+                              const nextEntry: ProjectReferenceFileEntry = {
+                                key: entryKey,
                                 file,
+                                state: "uploading",
                                 meta: {
                                   file_name: file.name,
                                   file_url: "",
-                                  status: "pending",
-                                  uploaded_at: new Date().toISOString(),
+                                  status: "uploading",
+                                  uploaded_at: uploadedAt,
                                   uploaded_by: "Você",
                                 },
-                              });
+                              };
+
+                              entriesMap.set(dedupeKey, nextEntry);
+                              uploadsToStart.push({ key: entryKey, file });
                             });
 
                             const nextEntries = Array.from(entriesMap.values());
                             syncExternalFilesField(nextEntries);
                             return nextEntries;
+                          });
+
+                          uploadsToStart.forEach(({ key, file }) => {
+                            void handleReferenceFileUpload(key, file);
                           });
                         }}
                         onRemoveFile={(fileKey) => {

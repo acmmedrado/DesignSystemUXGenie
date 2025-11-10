@@ -4,41 +4,27 @@ import { Button } from "@/design-system/atoms/button";
 import IcoCloudPlus from "@/design-system/icons/IcoCloudPlus";
 import IcoDocument from "@/design-system/icons/IcoDocument";
 import IcoClose from "@/design-system/icons/IcoClose";
-import { CheckCircle2, Loader2 } from "lucide-react";
+import { CheckCircle2, CircleX, Loader2 } from "lucide-react";
+
+type FileUploadStatus = "uploading" | "uploaded" | "completed" | "error";
+
+interface FileUploadEntry {
+  key: string;
+  name: string;
+  status?: FileUploadStatus;
+}
 
 interface FileUploadProps {
-  files: {
-    key: string;
-    name: string;
-    status?: "pending" | "uploading" | "completed";
-  }[];
+  files: FileUploadEntry[];
   onAddFiles: (files: File[]) => void;
   onRemoveFile: (fileKey: string) => void;
 }
 
 export function FileUpload({ files, onAddFiles, onRemoveFile }: FileUploadProps) {
   const handleDrop = useCallback(
-    async (accepted: File[]) => {
+    (accepted: File[]) => {
       if (!accepted.length) return;
       onAddFiles(accepted);
-
-      // Upload automático (substitua pela URL real da API)
-      for (const file of accepted) {
-        const formData = new FormData();
-        formData.append("file", file);
-
-        try {
-          const res = await fetch("https://teu-backend/upload", {
-            method: "POST",
-            body: formData,
-          });
-
-          if (!res.ok) throw new Error("Falha no upload");
-          console.log(`Upload de ${file.name} concluído`);
-        } catch (error) {
-          console.error(`Erro ao enviar ${file.name}`, error);
-        }
-      }
     },
     [onAddFiles]
   );
@@ -124,11 +110,19 @@ export function FileUpload({ files, onAddFiles, onRemoveFile }: FileUploadProps)
                       </span>
                     </>
                   )}
-                  {file.status === "completed" && (
+                  {(file.status === "uploaded" || file.status === "completed") && (
                     <>
                       <CheckCircle2 className="h-[14px] w-[14px] text-[#20B369]" />
                       <span className="font-[Poppins] text-[10px] font-[400] text-[#999]">
                         Concluído
+                      </span>
+                    </>
+                  )}
+                  {file.status === "error" && (
+                    <>
+                      <CircleX className="h-[14px] w-[14px] text-[#FF4D4F]" />
+                      <span className="font-[Poppins] text-[10px] font-[400] text-[#FF4D4F]">
+                        Falha ao enviar
                       </span>
                     </>
                   )}

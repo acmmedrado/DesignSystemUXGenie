@@ -1,5 +1,5 @@
 import { FormEvent, useId, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { isAxiosError } from "axios";
 import { Check } from "lucide-react";
 import { toast } from "sonner";
@@ -411,13 +411,19 @@ function RegistrationForm() {
         />
         <span>
           Li e aceito os{" "}
-          <a className="text-[#00B6C3] underline underline-offset-2" href="#">
+          <Link
+            className="text-[#00B6C3] underline underline-offset-2"
+            to="/termos"
+          >
             Termos de uso
-          </a>{" "}
+          </Link>{" "}
           e{" "}
-          <a className="text-[#00B6C3] underline underline-offset-2" href="#">
+          <Link
+            className="text-[#00B6C3] underline underline-offset-2"
+            to="/politica-privacidade"
+          >
             Política de Privacidade
-          </a>
+          </Link>
         </span>
       </label>
 

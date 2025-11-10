@@ -1,4 +1,6 @@
 import { type ReactNode } from "react";
+
+import { PublicFooter } from "@/components/PublicFooter";
 import { HomeMenu } from "./components/homeMenu";
 import { LANDING_PAGE_SECTIONS } from "./sections";
 
@@ -17,6 +19,8 @@ export function Layout({ children }: LayoutProps) {
       >
         {children}
       </main>
+
+      <PublicFooter />
     </div>
   );
 }

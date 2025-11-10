@@ -145,6 +145,26 @@
     z-index: 50;
 }
 
+.dropdownHeader {
+    padding: 8px 12px 12px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--topbar-border);
+    text-align: left;
+}
+
+.dropdownHeaderTitle {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--independence);
+    line-height: 1.4;
+}
+
+.dropdownHeaderSubtitle {
+    font-size: 0.75rem;
+    color: var(--manatee, #7a869a);
+    line-height: 1.4;
+}
+
 .dropdownItem {
     width: 100%;
     display: inline-flex;
@@ -178,6 +198,17 @@
 
 .dropdownItemPrimary:hover {
     filter: brightness(.98);
+}
+
+.dropdownItemDanger {
+    color: #d92d20;
+    font-weight: 600;
+    justify-content: center;
+}
+
+.dropdownItemDanger:hover {
+    background-color: rgba(217, 45, 32, 0.1);
+    color: #b42318;
 }
 
 /* Responsivo de layout (empilha no mobile e esconde o nome para caber) */

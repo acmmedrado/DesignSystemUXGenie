@@ -1,11 +1,12 @@
+import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router";
 
+import { AuthProvider } from "./contexts/AuthContext";
 import { MultiStepDialogProvider } from "./contexts/MultiStepDialogContext";
 import { ProjectDialogProvider } from "./contexts/ProjectDialogContext";
 import { FileProvider } from "./contexts/FileContext";
-import { CreatePersonaDialog } from "./design-system/components/create-persona/CreatePersonaDialog";
-import { CreateProjectDialog } from "./design-system/components/create-project/CreateProjectDialog";
+import { ProtectedLayout } from "./layouts/ProtectedLayout";
 import { Chat } from "./pages/Chat/Chat";
 import { Home } from "./pages/Home/Home";
 import { Cadastro } from "./pages/Cadastro/Cadastro";
@@ -14,35 +15,43 @@ import { JourneyMap } from "@/pages/JourneyMap/JourneyMap";
 import { Persona } from "./pages/Persona/Persona";
 import { Projects } from "@/pages/Projects/Projects";
 import { Project } from "@/pages/Project/Project";
+import { ForgotPassword } from "./pages/ForgotPassword/ForgotPassword";
+import { Terms } from "./pages/Terms/Terms";
+import { PrivacyPolicy } from "./pages/PrivacyPolicy/PrivacyPolicy";
 
 function App() {
-  const queryClient = new QueryClient();
+  const [queryClient] = useState(() => new QueryClient());
 
   return (
     <BrowserRouter>
       <QueryClientProvider client={queryClient}>
-        <FileProvider>
-          <ProjectDialogProvider>
-            <MultiStepDialogProvider>
-              <Routes>
-                <Route index element={<Home />} />
-                <Route path="acessar" element={<Login />} />
-                <Route path="cadastro" element={<Cadastro />} />
-                <Route path="projetos" element={<Projects />} />
-                <Route path="projetos/:projectId" element={<Project />} />
-                <Route path="persona/:personaId" element={<Persona />} />
-                <Route path="persona/chat/:personaId" element={<Chat />} />
-                <Route
-                  path="persona/:personaId/journey"
-                  element={<JourneyMap />}
-                />
-              </Routes>
+        <AuthProvider>
+          <FileProvider>
+            <ProjectDialogProvider>
+              <MultiStepDialogProvider>
+                <Routes>
+                  <Route index element={<Home />} />
+                  <Route path="acessar" element={<Login />} />
+                  <Route path="cadastro" element={<Cadastro />} />
+                  <Route path="recuperar-senha" element={<ForgotPassword />} />
+                  <Route path="termos" element={<Terms />} />
+                  <Route path="politica-privacidade" element={<PrivacyPolicy />} />
 
-              <CreatePersonaDialog />
-              <CreateProjectDialog />
-            </MultiStepDialogProvider>
-          </ProjectDialogProvider>
-        </FileProvider>
+                  <Route element={<ProtectedLayout />}>
+                    <Route path="projetos" element={<Projects />} />
+                    <Route path="projetos/:projectId" element={<Project />} />
+                    <Route path="persona/:personaId" element={<Persona />} />
+                    <Route path="persona/chat/:personaId" element={<Chat />} />
+                    <Route
+                      path="persona/:personaId/journey"
+                      element={<JourneyMap />}
+                    />
+                  </Route>
+                </Routes>
+              </MultiStepDialogProvider>
+            </ProjectDialogProvider>
+          </FileProvider>
+        </AuthProvider>
       </QueryClientProvider>
     </BrowserRouter>
   );

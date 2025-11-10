@@ -8,6 +8,7 @@ import { Input } from "@/design-system/atoms/input";
 import { Checkbox } from "@/design-system/atoms/checkbox";
 import LogoHome from "@/design-system/brand/LogoGenieUXColor";
 import { loginUser, type LoginResponse } from "@/services/auth";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   clearAuthToken,
   getStoredToken,
@@ -31,6 +32,7 @@ export function LoginHeroSection() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const navigate = useNavigate();
+  const { refreshUser } = useAuth();
 
   const formBaseId = useId();
   const emailId = `${formBaseId}-email`;
@@ -70,6 +72,12 @@ export function LoginHeroSection() {
 
       storeAuthToken(token, formData.remember);
       setHttpClientAuthToken(token);
+
+      try {
+        await refreshUser();
+      } catch (error) {
+        console.error("Failed to load user profile after login.", error);
+      }
 
       toast.success(response?.message ?? "Login realizado com sucesso!");
       navigate("/projetos");
@@ -240,7 +248,7 @@ function LoginForm({
         </label>
 
         <Link
-          to="#"
+          to="/recuperar-senha"
           className="text-sm font-medium text-[#00B6C3] hover:underline"
         >
           Recuperar senha

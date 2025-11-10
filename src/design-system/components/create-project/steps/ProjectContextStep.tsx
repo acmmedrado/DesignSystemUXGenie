@@ -10,6 +10,7 @@ interface ProjectContextFileEntry {
   key: string;
   file: File | null;
   meta: CreateProjectFormData["context"]["external_files"][number];
+  state: "uploaded" | "uploading" | "error";
 }
 
 interface ProjectContextStepProps {
@@ -31,8 +32,13 @@ export function ProjectContextStep({
       <FileUpload
         files={files.map((f) => ({
           key: f.key,
-          name: f.file?.name ?? f.meta.file_name,
-          status: f.meta.status === "uploaded" ? "completed" : "uploading",
+          name: f.meta.file_name || f.file?.name || "Arquivo",
+          status:
+            f.state === "error"
+              ? "error"
+              : f.state === "uploaded" || f.meta.status === "uploaded"
+              ? "uploaded"
+              : "uploading",
         }))}
         onAddFiles={onAddFiles}
         onRemoveFile={onRemoveFile}

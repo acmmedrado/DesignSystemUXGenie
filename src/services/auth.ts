@@ -29,6 +29,14 @@ export interface LoginResponse {
   accessToken?: string;
   token?: string;
   message?: string;
+  user?: {
+    id?: string;
+    fullName?: string | null;
+    name?: string | null;
+    email?: string | null;
+    avatarUrl?: string | null;
+    [key: string]: unknown;
+  } | null;
   [key: string]: unknown;
 }
 
