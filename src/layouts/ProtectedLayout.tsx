@@ -1,7 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { AppLayout } from "./AppLayout";
 import { CreatePersonaDialog } from "@/design-system/components/create-persona/CreatePersonaDialog";
 import { CreateProjectDialog } from "@/design-system/components/create-project/CreateProjectDialog";
 
@@ -28,9 +27,7 @@ export function ProtectedLayout() {
 
   return (
     <>
-      <AppLayout>
-        <Outlet />
-      </AppLayout>
+      <Outlet />
 
       <CreatePersonaDialog />
       <CreateProjectDialog />
