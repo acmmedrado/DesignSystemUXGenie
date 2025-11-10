@@ -37,7 +37,9 @@ function App() {
                   <Route path="cadastro" element={<Cadastro />} />
                   <Route path="recuperar-senha" element={<ForgotPassword />} />
                   <Route path="redefinir-senha" element={<ResetPassword />} />
+                  <Route path="auth/reset-password" element={<ResetPassword />} />
                   <Route path="confirmar-email" element={<VerifyEmail />} />
+                  <Route path="auth/verify-email" element={<VerifyEmail />} />
                   <Route path="termos" element={<Terms />} />
                   <Route path="politica-privacidade" element={<PrivacyPolicy />} />
 
