@@ -46,7 +46,10 @@ export function AboutDeveloperSection() {
             Mestranda em Engenharia da Computação pela COPPE/UFRJ, pesquisadora em Design de Experiência e Inteligência
             Artificial.
           </p>
-         
+          <p className="typo-body-1 text-[var(--outer-space)]">
+            Autora do projeto GenieUX, propõe um modelo de personas cognitivas e simulações de UX orientadas por IA, explorando
+            como sistemas inteligentes podem compreender e representar o comportamento humano dentro de processos de design.
+          </p>
           {/* Botão CTA */}
         <div className="flex justify-center lg:justify-start">
           <Button
