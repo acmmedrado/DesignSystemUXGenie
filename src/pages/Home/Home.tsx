@@ -3,6 +3,7 @@ import { LANDING_PAGE_SECTIONS } from "./sections";
 import { LandingSection } from "./components/landingSection";
 import { HeroSection } from "./components/heroSection";
 import { HowItWorksSection } from "./components/howItWorksSection";
+import { HowItWorksSectionMobile } from "./components/howItWorksSectionMobile";
 import { AboutDeveloperSection } from "./components/aboutDeveloperSection";
 
 export function Home() {
@@ -23,7 +24,21 @@ export function Home() {
               className="bg-transparent"
             >
               {isHero && <HeroSection />}
-              {isHowItWorks && <HowItWorksSection />}
+
+              {isHowItWorks && (
+                <>
+                  {/* Mobile */}
+                  <div className="block lg:hidden">
+                    <HowItWorksSectionMobile />
+                  </div>
+
+                  {/* Desktop */}
+                  <div className="hidden lg:block">
+                    <HowItWorksSection />
+                  </div>
+                </>
+              )}
+
               {isAboutDeveloper && <AboutDeveloperSection />}
             </LandingSection>
           );
