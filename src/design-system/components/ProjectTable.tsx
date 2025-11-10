@@ -9,7 +9,6 @@ import {
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { isAxiosError } from "axios";
 
 import {
   Table,
@@ -34,6 +33,7 @@ import {
   deleteProject,
   type ProjectRecord,
 } from "@/services/projects";
+import { parseApiError } from "@/lib/parse-api-error";
 
 type ColMeta = { headerClassName?: string; cellClassName?: string };
 
@@ -278,15 +278,13 @@ export function ProjectTable({ data, query = "", onCreateProject }: Props) {
       queryClient.invalidateQueries({ queryKey: ["project-personas", projectId] });
     },
     onError: (error) => {
-      if (isAxiosError(error)) {
-        // eslint-disable-next-line no-console
-        console.error(JSON.stringify(error.response?.data, null, 2));
-        toast.error(
-          error.response?.data?.message ?? "Erro ao excluir projeto."
-        );
-      } else {
-        toast.error("Erro ao excluir projeto. Tente novamente.");
-      }
+      console.error("Failed to delete project.", error);
+      const { title, description } = parseApiError(error, {
+        fallbackMessage: "Erro ao excluir projeto.",
+        unexpectedMessage: "Erro ao excluir projeto. Tente novamente.",
+      });
+
+      toast.error(title, description ? { description } : undefined);
     },
     onSettled: () => {
       setDeleteTarget(null);

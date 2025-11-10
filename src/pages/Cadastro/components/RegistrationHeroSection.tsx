@@ -1,6 +1,5 @@
 import { FormEvent, useId, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { isAxiosError } from "axios";
 import { Check } from "lucide-react";
 import { toast } from "sonner";
 
@@ -17,6 +16,7 @@ import { Checkbox } from "@/design-system/atoms/checkbox";
 import { registerUser } from "@/services/auth";
 import { clearAuthToken } from "@/services/auth-storage";
 import { setHttpClientAuthToken } from "@/services/httpClient";
+import { parseApiError } from "@/lib/parse-api-error";
 
 const REGISTRATION_HIGHLIGHTS = [
   "Receber convites para testes experimentais do GenieUX",
@@ -210,14 +210,12 @@ function RegistrationForm() {
       );
       navigate("/acessar");
     } catch (error) {
-      if (isAxiosError(error)) {
-        const message =
-          (error.response?.data as { message?: string })?.message ??
-          "Não foi possível concluir seu cadastro. Tente novamente.";
-        toast.error(message);
-      } else {
-        toast.error("Erro inesperado ao realizar o cadastro.");
-      }
+      const { title, description } = parseApiError(error, {
+        fallbackMessage: "Não foi possível concluir seu cadastro. Tente novamente.",
+        unexpectedMessage: "Erro inesperado ao realizar o cadastro.",
+      });
+
+      toast.error(title, description ? { description } : undefined);
     } finally {
       setIsSubmitting(false);
     }

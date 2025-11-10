@@ -29,7 +29,6 @@ import IcoUserOctagon from "@/design-system/icons/IcoUserOctagon";
 import PeopleGroup from "@/assets/people-group.svg";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { httpClient } from "@/services/httpClient";
-import { isAxiosError } from "axios";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { useMultiStepDialog } from "@/contexts/MultiStepDialogContext";
@@ -38,6 +37,7 @@ import { Pagination } from "@/design-system/atoms/pagination";
 
 // ✅ novo: modal de confirmação de exclusão
 import { ConfirmDeleteDialog } from "@/design-system/components/modals/ConfirmDeleteDialog";
+import { parseApiError } from "@/lib/parse-api-error";
 
 export type PersonaRow = {
   id: string;
@@ -234,9 +234,13 @@ export default function PersonaTable({ data, query = "", projectId }: Props) {
       queryClient.invalidateQueries({ queryKey: ["getAllPersonas"] });
     },
     onError: (error) => {
-      if (isAxiosError(error))
-        console.log(JSON.stringify(error.response?.data, null, 2));
-      toast.error("Erro ao deletar persona. Tente novamente.");
+      console.error("Failed to delete persona.", error);
+      const { title, description } = parseApiError(error, {
+        fallbackMessage: "Erro ao deletar persona.",
+        unexpectedMessage: "Erro ao deletar persona. Tente novamente.",
+      });
+
+      toast.error(title, description ? { description } : undefined);
     },
     onSettled: () => {
       setDeleteTarget(null);

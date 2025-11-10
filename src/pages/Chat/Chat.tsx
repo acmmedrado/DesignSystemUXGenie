@@ -7,7 +7,6 @@ import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { httpClient } from "@/services/httpClient";
-import { isAxiosError } from "axios";
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import type { PersonaResponse } from "@/design-system/components/CreatePersonaMultiStepDialog";
@@ -16,6 +15,8 @@ import { ChatInput } from "@/design-system/atoms/ChatInput";
 import { ChatSendButton } from "@/design-system/atoms/ChatSendButton";
 import { ChatList } from "@/design-system/components/chat/ChatList";
 import type { ChatMessageType } from "@/design-system/components/chat/ChatMessage";
+import { toast } from "sonner";
+import { parseApiError } from "@/lib/parse-api-error";
 
 type Interaction = {
   id?: string;
@@ -81,9 +82,13 @@ export function Chat() {
       form.reset();
     },
     onError: (error) => {
-      if (isAxiosError(error)) {
-        console.error("Erro na API:", JSON.stringify(error.response?.data, null, 2));
-      }
+      console.error("Failed to send chat prompt.", error);
+      const { title, description } = parseApiError(error, {
+        fallbackMessage: "Não foi possível enviar sua mensagem.",
+        unexpectedMessage: "Não foi possível enviar sua mensagem. Tente novamente.",
+      });
+
+      toast.error(title, description ? { description } : undefined);
     },
   });
 

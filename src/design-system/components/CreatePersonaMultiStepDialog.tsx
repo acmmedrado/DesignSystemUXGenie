@@ -20,10 +20,11 @@ import { PersonaObjectiveStep } from "./create-persona/CreatePersonaSteps/Person
 import { useMultiStepDialog } from "@/contexts/MultiStepDialogContext";
 import { useMutation } from "@tanstack/react-query";
 import { httpClient } from "@/services/httpClient";
-import { isAxiosError } from "axios";
 import { useFilesContext } from "@/contexts/FileContext";
 import { useNavigate } from "react-router";
 import { LoadingOverlay } from "@/design-system/atoms/loadingOverlay";
+import { toast } from "sonner";
+import { parseApiError } from "@/lib/parse-api-error";
 
 export interface RadarChartData {
   usabilidade: number;
@@ -183,17 +184,20 @@ export function CreatePersonaMultiStepDialog() {
       navigate(`/persona/${data.id}`);
     },
     onError: (error) => {
-      if (isAxiosError(error)) {
-        console.log(JSON.stringify(error.response?.data, null, 2));
-      }
-      alert("Erro ao criar persona. Tente novamente.");
+      console.error("Failed to create persona from dialog.", error);
+      const { title, description } = parseApiError(error, {
+        fallbackMessage: "Erro ao criar persona.",
+        unexpectedMessage: "Erro ao criar persona. Tente novamente.",
+      });
+
+      toast.error(title, description ? { description } : undefined);
     },
   });
 
   const handleSubmit = form.handleSubmit(async (formData) => {
     const dialogProjectId = projectId?.trim();
     if (!dialogProjectId) {
-      alert("Selecione um projeto para criar a persona.");
+      toast.error("Selecione um projeto para criar a persona.");
       return;
     }
 

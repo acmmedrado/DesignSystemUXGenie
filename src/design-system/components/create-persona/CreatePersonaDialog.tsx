@@ -23,12 +23,12 @@ import IcoArrowLeftVariant from "@/design-system/icons/IcoArrowLeftVariant";
 import { useMultiStepDialog } from "@/contexts/MultiStepDialogContext";
 import { useMutation } from "@tanstack/react-query";
 import { httpClient } from "@/services/httpClient";
-import { isAxiosError } from "axios";
 import { useFilesContext } from "@/contexts/FileContext";
 import { useNavigate } from "react-router";
 import { LoadingOverlay } from "@/design-system/atoms/loadingOverlay";
 import { z } from "zod";
 import { toast } from "sonner";
+import { parseApiError } from "@/lib/parse-api-error";
 
 //Close modal
 import { ConfirmExitDialog } from "@/design-system/components/modals/ConfirmExitDialog";
@@ -305,13 +305,13 @@ export function CreatePersonaDialog() {
       navigate(`/persona/${data.id}`, { replace: true });
     },
     onError: (error) => {
-      if (isAxiosError(error)) {
-        // eslint-disable-next-line no-console
-        console.log(JSON.stringify(error.response?.data, null, 2));
-        toast.error(error.response?.data?.message ?? "Erro ao criar persona.");
-      } else {
-        toast.error("Erro ao criar persona. Tente novamente.");
-      }
+      console.error("Failed to create persona.", error);
+      const { title, description } = parseApiError(error, {
+        fallbackMessage: "Erro ao criar persona.",
+        unexpectedMessage: "Erro ao criar persona. Tente novamente.",
+      });
+
+      toast.error(title, description ? { description } : undefined);
     },
     onSettled: () => {
       requestAbortRef.current = null;
