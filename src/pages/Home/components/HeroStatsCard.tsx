@@ -2,7 +2,7 @@ import PeopleGroup from "@/assets/people-group.svg";
 
 function PersonaBackdropGrid() {
   return (
-    <div className="grid w-full grid-cols-2 gap-3 sm:w-[214px]">
+    <div className="hidden w-full grid-cols-2 gap-3 sm:grid sm:w-[214px]">
       <div className="h-[100px] rounded-[12px] bg-transparent" />
       <div className="h-[100px] rounded-[12px] border border-[#D8DCE1] bg-[#F9F9F9] p-[5.12px]" />
       <div className="h-[100px] rounded-[12px] border border-[#D8DCE1] bg-[#F9F9F9] p-[5.12px]" />
@@ -44,12 +44,10 @@ function HeroPersonaSummary() {
 
 export function HeroStatsCard() {
   return (
-<div className="flex w-full max-w-xl flex-col items-center gap-6 sm:flex-row sm:items-center sm:justify-center sm:gap-6 lg:max-w-none lg:-ml-[65px]">
-
+    <div className="flex w-full max-w-xl flex-col items-center gap-6 sm:flex-row sm:items-center sm:justify-center sm:gap-6 lg:max-w-none lg:-ml-[65px] lg:items-start">
       <PersonaBackdropGrid />
-
-      <div className="flex flex-1 flex-col items-center gap-6 sm:flex-none sm:items-start">
-        <p className="max-w-[231.54px] text-right text-[14px] leading-[18.2px] tracking-[0.02em] text-[#323333]">
+      <div className="flex flex-1 flex-col items-center gap-6 text-center sm:flex-none sm:items-start sm:text-left">
+        <p className="max-w-[231.54px] text-[14px] leading-[18.2px] tracking-[0.02em] text-[#323333] sm:text-right">
           Uma jornada entre teoria, simulação e prática{' '}
           <span className="font-semibold">para compreender como a IA pode ampliar o olhar do pesquisador de UX.</span>
         </p>

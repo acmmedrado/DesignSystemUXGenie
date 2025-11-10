@@ -55,12 +55,12 @@ interface RegistrationFormState {
 
 export function RegistrationHeroSection() {
   return (
-    <section className="w-full flex flex-col items-center justify-center gap-12 px-4 py-8 sm:px-8 lg:flex-row lg:items-center lg:justify-center lg:gap-16 lg:py-10 bg-transparent">
-      <div className="flex justify-center lg:justify-end w-full max-w-[500px]">
+    <section className="flex w-full flex-col items-center justify-center gap-12 bg-transparent px-4 py-8 sm:px-6 lg:flex-row lg:items-center lg:justify-center lg:gap-16 lg:py-10">
+      <div className="flex w-full max-w-[500px] justify-center lg:justify-end">
         <RegistrationIntro />
       </div>
 
-      <div className="flex justify-center lg:justify-start w-full max-w-[500px]">
+      <div className="flex w-full max-w-[500px] justify-center lg:justify-start">
         <RegistrationForm />
       </div>
     </section>
@@ -69,14 +69,13 @@ export function RegistrationHeroSection() {
 
 function RegistrationIntro() {
   return (
-    <div className="grid gap-20 xl:gap-24 text-center lg:text-left">
+    <div className="grid gap-20 text-center lg:text-left xl:gap-24">
       <div className="flex flex-col gap-12">
         <div className="relative inline-block" style={{ height: "120px" }}>
           <p
-            className="absolute left-0 top-0 -rotate-[4deg] text-center font-['Caveat',cursive] text-[82px] font-bold leading-[62px] text-[#EAEAEA] select-none"
+            className="absolute left-1/2 top-0 -translate-x-1/2 -rotate-[4deg] text-center font-['Caveat',cursive] text-[64px] font-bold leading-[52px] text-[#EAEAEA] select-none sm:text-[82px] sm:leading-[62px] lg:left-0 lg:translate-x-0"
             style={{
               transformOrigin: "top left",
-              transform: "translateY(0px)",
               zIndex: 1,
             }}
           >
@@ -86,14 +85,12 @@ function RegistrationIntro() {
             style={{
               position: "absolute",
               bottom: "0",
-              left: "0",
               zIndex: 2,
               fontWeight: 700,
-              fontSize: "2.8rem",
               lineHeight: "1",
               textTransform: "uppercase",
-              transform: "translateY(10px)",
             }}
+            className="absolute left-1/2 -translate-x-1/2 translate-y-[10px] text-[2.4rem] sm:left-0 sm:translate-x-0 sm:text-[2.8rem]"
           >
             <span style={{ color: "#00B6C3" }}>Comece a </span>
             <span
@@ -111,14 +108,13 @@ function RegistrationIntro() {
           </p>
         </div>
 
-        <p className="typo-body-1 text-[var(--outer-space)] text-[17px]">
-          Explore como a IA pode compreender e simular o comportamento humano no
-          design de experiências.
+        <p className="typo-body-1 text-[17px] text-[var(--outer-space)]">
+          Explore como a IA pode compreender e simular o comportamento humano no design de experiências.
         </p>
 
         <div className="flex flex-col gap-4">
           <p className="text-[18px] font-medium">Você poderá:</p>
-          <ul className="space-y-3">
+          <ul className="space-y-3 text-left">
             {REGISTRATION_HIGHLIGHTS.map((highlight) => (
               <li
                 key={highlight}
