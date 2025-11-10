@@ -210,13 +210,24 @@ const uploadEndpointCandidates = (
     : defaultUploadEndpointCandidates
 ) as readonly string[];
 
+interface UploadProjectExternalFileOptions {
+  projectId?: string;
+}
+
 export async function uploadProjectExternalFile(
-  file: File
+  file: File,
+  options?: UploadProjectExternalFileOptions
 ): Promise<UploadProjectExternalFileResult> {
   const formData = new FormData();
   formData.append("file", file);
   formData.append("file_name", file.name);
   formData.append("name", file.name);
+
+  const projectId = options?.projectId?.trim();
+  if (projectId) {
+    formData.append("projectId", projectId);
+    formData.append("project_id", projectId);
+  }
 
   let lastNotFoundError: unknown;
 
@@ -224,6 +235,7 @@ export async function uploadProjectExternalFile(
     try {
       const { data } = await httpClient.post(endpoint, formData, {
         headers: { "Content-Type": "multipart/form-data" },
+        params: projectId ? { projectId } : undefined,
       });
 
       const parsed = parseUploadPayload(data, file.name);

@@ -239,7 +239,9 @@ export function CreateProjectDialog() {
   const handleReferenceFileUpload = useCallback(
     async (entryKey: string, file: File) => {
       try {
-        const result = await uploadProjectExternalFile(file);
+        const result = await uploadProjectExternalFile(file, {
+          projectId: mode === "edit" ? editingProject?.id : undefined,
+        });
 
         setReferenceFiles((prev) => {
           const next = prev.map((entry) => {
