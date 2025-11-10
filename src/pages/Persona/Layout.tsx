@@ -7,6 +7,7 @@ import { useNavigate } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createJourney, fetchJourney, type JourneyRecord } from "@/services/journey";
 import { toast, Toaster } from "sonner";
+import { parseApiError } from "@/lib/parse-api-error";
 
 type LayoutProps = {
   children: ReactNode;
@@ -47,8 +48,13 @@ export function Layout({ children, personaId }: LayoutProps) {
 
       navigate(`/persona/${personaId}/journey`);
     } catch (error) {
-      console.error(error);
-      toast.error("Não foi possível aplicar o estudo. Tente novamente.");
+      console.error("Failed to apply journey study.", error);
+      const { title, description } = parseApiError(error, {
+        fallbackMessage: "Não foi possível aplicar o estudo.",
+        unexpectedMessage: "Não foi possível aplicar o estudo. Tente novamente.",
+      });
+
+      toast.error(title, description ? { description } : undefined);
     }
   }
 

@@ -37,6 +37,7 @@ import { ProjectContextStep } from "./steps/ProjectContextStep";
 import { ProjectBasicsStep } from "./steps/ProjectBasicsStep";
 import IcoArrowLeftVariant from "@/design-system/icons/IcoArrowLeftVariant";
 import { ConfirmExitDialog } from "@/design-system/components/modals/ConfirmExitDialog";
+import { parseApiError } from "@/lib/parse-api-error";
 
 type StepDefinition = {
   title: string;
@@ -272,7 +273,11 @@ export function CreateProjectDialog() {
           console.error("project file upload failed", error);
         }
 
-        toast.error(`Erro ao enviar ${file.name}. Tente novamente.`);
+        const { title, description } = parseApiError(error, {
+          fallbackMessage: `Erro ao enviar ${file.name}. Tente novamente.`,
+        });
+
+        toast.error(title, description ? { description } : undefined);
 
         setReferenceFiles((prev) => {
           const next = prev.map((entry) =>
@@ -462,22 +467,20 @@ export function CreateProjectDialog() {
     },
     onError: (error) => {
       const isEditMode = mode === "edit";
-      if (isAxiosError(error)) {
-        // eslint-disable-next-line no-console
-        console.error(JSON.stringify(error.response?.data, null, 2));
-        toast.error(
-          error.response?.data?.message ??
-            (isEditMode
-              ? "Erro ao atualizar projeto."
-              : "Erro ao criar projeto.")
-        );
-      } else {
-        toast.error(
-          isEditMode
-            ? "Erro ao atualizar projeto. Tente novamente."
-            : "Erro ao criar projeto. Tente novamente."
-        );
+      const fallbackMessage = isEditMode
+        ? "Erro ao atualizar projeto."
+        : "Erro ao criar projeto.";
+      const unexpectedMessage = `${fallbackMessage} Tente novamente.`;
+      const { title, description } = parseApiError(error, {
+        fallbackMessage,
+        unexpectedMessage,
+      });
+
+      if (import.meta.env.DEV) {
+        console.error("Project mutation failed", error);
       }
+
+      toast.error(title, description ? { description } : undefined);
     },
     onSettled: () => {
       requestAbortRef.current = null;

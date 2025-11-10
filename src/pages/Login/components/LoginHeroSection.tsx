@@ -1,6 +1,5 @@
 import { useId, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { isAxiosError } from "axios";
 import { toast } from "sonner";
 
 import { Button } from "@/design-system/atoms/button";
@@ -16,6 +15,7 @@ import {
   storeAuthToken,
 } from "@/services/auth-storage";
 import { setHttpClientAuthToken } from "@/services/httpClient";
+import { parseApiError } from "@/lib/parse-api-error";
 
 interface LoginFormState {
   institutionalEmail: string;
@@ -84,14 +84,13 @@ export function LoginHeroSection() {
     } catch (error) {
       clearAuthToken();
       setHttpClientAuthToken(null);
-      if (isAxiosError(error)) {
-        const message =
-          (error.response?.data as { message?: string })?.message ??
-          "Não foi possível entrar. Verifique seus dados e tente novamente.";
-        toast.error(message);
-      } else {
-        toast.error("Erro inesperado ao tentar acessar sua conta.");
-      }
+      const { title, description } = parseApiError(error, {
+        fallbackMessage:
+          "Não foi possível entrar. Verifique seus dados e tente novamente.",
+        unexpectedMessage: "Erro inesperado ao tentar acessar sua conta.",
+      });
+
+      toast.error(title, description ? { description } : undefined);
     } finally {
       setIsSubmitting(false);
     }
