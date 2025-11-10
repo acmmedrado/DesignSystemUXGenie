@@ -89,6 +89,7 @@ interface CreatePersonaParams {
   frustration: string;
   objective: string;
   files: File[];
+  projectId: string;
 }
 
 export function CreatePersonaMultiStepDialog() {
@@ -100,6 +101,7 @@ export function CreatePersonaMultiStepDialog() {
     currentStepIndex,
     handleNextStep,
     handlePrevStep,
+    projectId,
   } = useMultiStepDialog();
 
   const navigate = useNavigate();
@@ -167,8 +169,12 @@ export function CreatePersonaMultiStepDialog() {
         });
       }
 
+      formData.append("projectId", params.projectId);
+      formData.append("project_id", params.projectId);
+
       const { data } = await httpClient.post("/persona", formData, {
         headers: { "Content-Type": "multipart/form-data" },
+        params: { projectId: params.projectId },
       });
 
       return data;
@@ -185,6 +191,12 @@ export function CreatePersonaMultiStepDialog() {
   });
 
   const handleSubmit = form.handleSubmit(async (formData) => {
+    const dialogProjectId = projectId?.trim();
+    if (!dialogProjectId) {
+      alert("Selecione um projeto para criar a persona.");
+      return;
+    }
+
     handleDialogClose();
     await createPersona({
       name: formData.name,
@@ -196,6 +208,7 @@ export function CreatePersonaMultiStepDialog() {
       frustration: formData.frustration,
       objective: formData.objective,
       files,
+      projectId: dialogProjectId,
     });
   });
 

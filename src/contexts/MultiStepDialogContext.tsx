@@ -9,7 +9,8 @@ import React, {
 interface DialogContextType {
   isOpen: boolean;
   currentStepIndex: number;
-  openDialog: () => void;
+  projectId: string | null;
+  openDialog: (options?: { projectId?: string | null }) => void;
   closeDialog: () => void;
   handleNextStep: () => void;
   handlePrevStep: () => void;
@@ -26,13 +27,24 @@ export function MultiStepDialogProvider({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [projectId, setProjectId] = useState<string | null>(null);
 
-  const openDialog = useCallback(() => {
+  const openDialog = useCallback((options?: { projectId?: string | null }) => {
     setCurrentStepIndex(0);
+    const providedProjectId = options?.projectId ?? null;
+    const normalizedProjectId =
+      typeof providedProjectId === "string"
+        ? providedProjectId.trim() || null
+        : null;
+    setProjectId(normalizedProjectId);
     setIsOpen(true);
   }, []);
 
-  const closeDialog = useCallback(() => setIsOpen(false), []);
+  const closeDialog = useCallback(() => {
+    setIsOpen(false);
+    setCurrentStepIndex(0);
+    setProjectId(null);
+  }, []);
 
   const handleNextStep = useCallback(
     () => setCurrentStepIndex((prev) => prev + 1),
@@ -47,6 +59,7 @@ export function MultiStepDialogProvider({
     () => ({
       isOpen,
       currentStepIndex,
+      projectId,
       openDialog,
       closeDialog,
       handleNextStep,
@@ -55,6 +68,7 @@ export function MultiStepDialogProvider({
     [
       isOpen,
       currentStepIndex,
+      projectId,
       openDialog,
       closeDialog,
       handleNextStep,

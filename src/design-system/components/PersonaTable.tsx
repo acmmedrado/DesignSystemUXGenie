@@ -50,7 +50,7 @@ export type PersonaRow = {
 type ColMeta = { headerClassName?: string; cellClassName?: string };
 
 // props
-type Props = { data: PersonaRow[]; query?: string };
+type Props = { data: PersonaRow[]; query?: string; projectId?: string };
 
 /* Botão de ícone local (consome qualquer ícone TSX do DS) */
 type IconCmp = React.ComponentType<
@@ -212,7 +212,7 @@ function MobileList({
 }
 
 /* --------- DESKTOP (md+): tabela + paginação --------- */
-export default function PersonaTable({ data, query = "" }: Props) {
+export default function PersonaTable({ data, query = "", projectId }: Props) {
   const navigate = useNavigate();
   const { openDialog } = useMultiStepDialog();
   const queryClient = useQueryClient();
@@ -432,8 +432,18 @@ export default function PersonaTable({ data, query = "" }: Props) {
     getRowId: (row) => row.id,
   });
 
-  if (!filteredData || filteredData.length === 0)
-    return <EmptyState onActionClick={openDialog} />;
+  if (!filteredData || filteredData.length === 0) {
+    const handleOpenDialog = () => {
+      if (projectId) {
+        openDialog({ projectId });
+        return;
+      }
+
+      openDialog();
+    };
+
+    return <EmptyState onActionClick={handleOpenDialog} />;
+  }
 
   return (
     <div className="w-full">

@@ -141,7 +141,11 @@ export function Project() {
             <InfoCardList className="min-w-0 w-full lg:w-auto flex-shrink-0" />
           </div>
 
-          <PersonasSection personas={personas} className="min-w-0" />
+          <PersonasSection
+            personas={personas}
+            className="min-w-0"
+            projectId={projectId}
+          />
         </div>
 
         <aside className="flex min-w-0 w-full flex-col gap-6 lg:max-w-[320px] flex-shrink-0">

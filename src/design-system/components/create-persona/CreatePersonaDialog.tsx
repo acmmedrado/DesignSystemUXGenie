@@ -56,6 +56,7 @@ interface CreatePersonaParams {
   frustration: string;
   objective: string;
   files: File[];
+  projectId: string;
 }
 
 const DRAFT_KEY = "uxg.createPersonaDialog.draft.v1";
@@ -70,6 +71,7 @@ export function CreatePersonaDialog() {
     currentStepIndex,
     handleNextStep,
     handlePrevStep,
+    projectId,
   } = useMultiStepDialog();
 
   const navigate = useNavigate();
@@ -285,10 +287,13 @@ export function CreatePersonaDialog() {
       fd.append("frustration", params.frustration);
       fd.append("objective", params.objective);
       params.files.forEach((file) => fd.append("files", file));
+      fd.append("projectId", params.projectId);
+      fd.append("project_id", params.projectId);
 
       const { data } = await httpClient.post("/persona", fd, {
         headers: { "Content-Type": "multipart/form-data" },
         signal: requestAbortRef.current.signal,
+        params: { projectId: params.projectId },
       });
       return data;
     },
@@ -314,6 +319,12 @@ export function CreatePersonaDialog() {
   });
 
   const handleSubmit = form.handleSubmit(async (formData) => {
+    const dialogProjectId = projectId?.trim();
+    if (!dialogProjectId) {
+      toast.error("Selecione um projeto para criar a persona.");
+      return;
+    }
+
     // Fechar sem confirmação (ação afirmativa)
     suppressOnOpenChangeRef.current = true;
     closeDialog();
@@ -329,6 +340,7 @@ export function CreatePersonaDialog() {
       frustration: formData.frustration,
       objective: formData.objective,
       files,
+      projectId: dialogProjectId,
     });
   });
 

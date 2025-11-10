@@ -5,13 +5,22 @@ import { Badge } from "@/design-system/atoms/badge";
 import TextFieldSearch from "@/design-system/atoms/TextFieldSearch";
 import { useMultiStepDialog } from "@/contexts/MultiStepDialogContext";
 
-type Props = { personas: PersonaRow[]; className?: string };
+type Props = {
+  personas: PersonaRow[];
+  className?: string;
+  projectId?: string;
+};
 
-function PersonasSection({ personas, className = "" }: Props) {
+function PersonasSection({ personas, className = "", projectId }: Props) {
   const [query, setQuery] = useState("");
   const { openDialog } = useMultiStepDialog();
 
   const handleStartStudy = () => {
+    if (projectId) {
+      openDialog({ projectId });
+      return;
+    }
+
     openDialog();
   };
 
@@ -43,7 +52,7 @@ function PersonasSection({ personas, className = "" }: Props) {
         </div>
       </div>
 
-      <PersonaTable data={personas} query={query} />
+      <PersonaTable data={personas} query={query} projectId={projectId} />
     </section>
   );
 }
