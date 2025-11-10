@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { Button } from "@/design-system/atoms/button";
 import { Input } from "@/design-system/atoms/input";
 import LogoHome from "@/design-system/brand/LogoGenieUXColor";
+import { requestPasswordReset } from "@/services/auth";
+import { parseApiError } from "@/lib/parse-api-error";
 
 interface ForgotPasswordFormState {
   institutionalEmail: string;
@@ -35,17 +37,31 @@ export function ForgotPasswordHeroSection() {
 
     try {
       setIsSubmitting(true);
-      // TODO: integrar com endpoint real quando disponível
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      toast.success(
-        "Enviamos instruções de redefinição de senha para o seu e-mail."
-      );
+      const response = await requestPasswordReset({
+        institutionalEmail: trimmedEmail,
+      });
+
+      const message =
+        response?.message?.trim() ??
+        "Se o e-mail estiver cadastrado, enviaremos instruções em instantes.";
+
+      const description =
+        response?.emailDispatched === false
+          ? "Não conseguimos enviar o e-mail automaticamente. Procure o suporte para concluir a recuperação."
+          : undefined;
+
+      toast.success(message, description ? { description } : undefined);
       setFormData({ institutionalEmail: "" });
     } catch (error) {
       console.error("Failed to request password reset.", error);
-      toast.error(
-        "Não foi possível enviar as instruções agora. Tente novamente em instantes."
-      );
+
+      const { title, description } = parseApiError(error, {
+        fallbackMessage:
+          "Não foi possível enviar as instruções agora. Tente novamente em instantes.",
+        unexpectedMessage: "Erro inesperado ao solicitar recuperação de senha.",
+      });
+
+      toast.error(title, description ? { description } : undefined);
     } finally {
       setIsSubmitting(false);
     }

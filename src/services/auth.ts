@@ -40,6 +40,31 @@ export interface LoginResponse {
   [key: string]: unknown;
 }
 
+export interface ForgotPasswordPayload {
+  institutionalEmail: string;
+}
+
+export interface ForgotPasswordResponse {
+  message?: string;
+  emailDispatched?: boolean;
+  [key: string]: unknown;
+}
+
+export interface ResetPasswordPayload {
+  token: string;
+  newPassword: string;
+}
+
+export interface ResetPasswordResponse {
+  message?: string;
+  [key: string]: unknown;
+}
+
+export interface VerifyEmailResponse {
+  message?: string;
+  [key: string]: unknown;
+}
+
 function sanitizeEmail(email: string) {
   return email.trim().toLowerCase();
 }
@@ -76,6 +101,57 @@ export async function loginUser(payload: LoginPayload) {
     "/auth/login",
     normalizedPayload,
     {
+      headers: JSON_HEADERS,
+    }
+  );
+
+  return data;
+}
+
+export async function requestPasswordReset(
+  payload: ForgotPasswordPayload
+) {
+  const normalizedPayload: ForgotPasswordPayload = {
+    institutionalEmail: sanitizeEmail(payload.institutionalEmail),
+  };
+
+  const { data } = await httpClient.post<ForgotPasswordResponse>(
+    "/auth/forgot-password",
+    normalizedPayload,
+    {
+      headers: JSON_HEADERS,
+    }
+  );
+
+  return data;
+}
+
+export async function resetPassword(payload: ResetPasswordPayload) {
+  const normalizedPayload: ResetPasswordPayload = {
+    token: payload.token.trim(),
+    newPassword: payload.newPassword,
+  };
+
+  const { data } = await httpClient.post<ResetPasswordResponse>(
+    "/auth/reset-password",
+    normalizedPayload,
+    {
+      headers: JSON_HEADERS,
+    }
+  );
+
+  return data;
+}
+
+export async function verifyEmail(token: string) {
+  const sanitizedToken = token.trim();
+
+  const { data } = await httpClient.get<VerifyEmailResponse>(
+    "/auth/verify-email",
+    {
+      params: {
+        token: sanitizedToken,
+      },
       headers: JSON_HEADERS,
     }
   );
