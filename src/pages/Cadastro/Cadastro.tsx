@@ -3,6 +3,7 @@ import { LandingSection } from "@/pages/Home/components/landingSection";
 import { REGISTRATION_SECTIONS } from "./sections";
 import { RegistrationHeroSection } from "./components/RegistrationHeroSection";
 import { HowItWorksSection } from "../Home/components/howItWorksSection";
+import { HowItWorksSectionMobile } from "../Home/components/howItWorksSectionMobile";
 
 export function Cadastro() {
   return (
@@ -21,7 +22,20 @@ export function Cadastro() {
               className="bg-transparent"
             >
               {isHero && <RegistrationHeroSection />}
-              {isBenefits && <HowItWorksSection />}
+
+              {isBenefits && (
+                <>
+                  {/* Mobile */}
+                  <div className="block lg:hidden">
+                    <HowItWorksSectionMobile />
+                  </div>
+
+                  {/* Desktop */}
+                  <div className="hidden lg:block">
+                    <HowItWorksSection />
+                  </div>
+                </>
+              )}
             </LandingSection>
           );
         })}
