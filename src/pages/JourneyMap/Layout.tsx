@@ -47,7 +47,7 @@ export function Layout({ children, header, backHref, backLabel = "Voltar" }: Lay
       {/* === CONTEÚDO PRINCIPAL === */}
       <div className="flex flex-row flex-1 min-h-0">
         {/* === SIDEMENU (DESKTOP) === */}
-        <nav className="hidden lg:flex flex-shrink-0 items-center !py-6">
+        <nav className="hidden lg:flex flex-shrink-0 items-start !py-6">
           <SideMenu />
         </nav>
 
@@ -67,7 +67,7 @@ export function Layout({ children, header, backHref, backLabel = "Voltar" }: Lay
             <div className="flex justify-start">
               <button
                 type="button"
-                className="btn btn--square btn--outline btn--icon-left"
+                className="btn btn--square btn--degrade btn--outline btn--icon-left"
                 onClick={handleBack}
               >
                 <span className="btn__icon">

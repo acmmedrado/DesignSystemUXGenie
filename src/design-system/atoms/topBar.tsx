@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useMultiStepDialog } from "@/contexts/MultiStepDialogContext";
+import { useProjectDialog } from "@/contexts/ProjectDialogContext";
 
 // Ícones (cada arquivo direto no DS, sem barrel)
 import IcoArrowDown from "@/design-system/icons/IcoArrowDown";
@@ -39,7 +39,7 @@ function useMediaQuery(query: string) {
 
 export function TopBar() {
   const navigate = useNavigate();
-  const { openDialog } = useMultiStepDialog();
+  const { openDialog: openProjectDialog } = useProjectDialog();
   const { user, logout } = useAuth();
   const isMobile = useMediaQuery("(max-width: 767px)");
 
@@ -82,7 +82,7 @@ export function TopBar() {
   }, [userMenuOpen]);
 
   const handleStartStudy = () => {
-    openDialog();
+    openProjectDialog();
   };
 
   useEffect(() => {
@@ -129,6 +129,11 @@ export function TopBar() {
     setUserMenuOpen(false);
     logout();
     navigate("/acessar", { replace: true });
+  };
+
+  const handleOpenProfile = () => {
+    setUserMenuOpen(false);
+    navigate("/perfil");
   };
 
   const logoDestination = user ? "/projetos" : "/";
@@ -193,6 +198,15 @@ export function TopBar() {
                   <p className={styles.dropdownHeaderSubtitle}>{user.email}</p>
                 )}
               </div>
+
+              <button
+                type="button"
+                role="menuitem"
+                className={styles.dropdownItem}
+                onClick={handleOpenProfile}
+              >
+                Perfil
+              </button>
 
               <button
                 type="button"

@@ -21,6 +21,7 @@ import { VerifyEmail } from "./pages/VerifyEmail/VerifyEmail";
 import { Terms } from "./pages/Terms/Terms";
 import { PrivacyPolicy } from "./pages/PrivacyPolicy/PrivacyPolicy";
 import { HelpCenter } from "./pages/HelpCenter/HelpCenter";
+import { Profile } from "@/pages/Profile/Profile";
 
 function App() {
   const [queryClient] = useState(() => new QueryClient());
@@ -54,6 +55,7 @@ function App() {
                       element={<JourneyMap />}
                     />
                     <Route path="central-de-ajuda" element={<HelpCenter />} />
+                    <Route path="perfil" element={<Profile />} />
                   </Route>
                 </Routes>
               </MultiStepDialogProvider>

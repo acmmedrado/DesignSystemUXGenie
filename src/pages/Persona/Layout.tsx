@@ -78,7 +78,7 @@ export function Layout({ children, personaId, backHref, backLabel = "Voltar" }: 
       {/* Conteúdo principal */}
       <div className="flex flex-row overflow-hidden">
         {/* SideMenu apenas no desktop */}
-        <nav className="hidden lg:flex flex-shrink-0 items-center !py-6">
+        <nav className="hidden lg:flex flex-shrink-0 items-start !py-6">
           <SideMenu />
         </nav>
 
@@ -108,7 +108,7 @@ export function Layout({ children, personaId, backHref, backLabel = "Voltar" }: 
             <div className="flex w-full items-center justify-start sm:w-auto">
               <button
                 type="button"
-                className="btn btn--square btn--outline btn--icon-left"
+                className="btn btn--square btn--degrade btn--outline btn--icon-left"
                 onClick={() => {
                   if (backHref) {
                     navigate(backHref);

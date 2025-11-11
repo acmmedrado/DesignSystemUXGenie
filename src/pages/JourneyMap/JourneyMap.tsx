@@ -44,9 +44,8 @@ export function JourneyMap() {
     [persona]
   );
 
-  const backHref = personaProject.id
-    ? `/projetos/${personaProject.id}`
-    : "/projetos";
+  const personaBackHref = personaId ? `/persona/${personaId}` : null;
+  const backHref = personaBackHref ?? "/projetos";
 
   const { data: linkedProject } = useQuery<ProjectRecord | null>({
     queryKey: ["project", personaProject.id],
@@ -83,7 +82,7 @@ export function JourneyMap() {
 
   if (!personaId) {
     return (
-      <Layout backHref={backHref} backLabel="Voltar para personas">
+      <Layout backHref={backHref} backLabel="Voltar para persona">
         <LoadingOverlay text="Persona não encontrada." />
         <Toaster richColors position="bottom-right" />
       </Layout>
@@ -92,7 +91,7 @@ export function JourneyMap() {
 
   if (isLoadingPersona || isLoadingJourney) {
     return (
-      <Layout backHref={backHref} backLabel="Voltar para personas">
+      <Layout backHref={backHref} backLabel="Voltar para persona">
         <LoadingOverlay text="Carregando mapa de jornada..." />
         <Toaster richColors position="bottom-right" />
       </Layout>
@@ -101,7 +100,7 @@ export function JourneyMap() {
 
   if (isPersonaError || isJourneyError || !persona) {
     return (
-      <Layout backHref={backHref} backLabel="Voltar para personas">
+      <Layout backHref={backHref} backLabel="Voltar para persona">
         <LoadingOverlay text="Erro ao carregar os dados da persona." />
         <Toaster richColors position="bottom-right" />
       </Layout>
@@ -112,7 +111,7 @@ export function JourneyMap() {
     return (
       <Layout
         backHref={backHref}
-        backLabel="Voltar para personas"
+        backLabel="Voltar para persona"
         header={
           <JourneyHeader
             persona={persona}
@@ -134,7 +133,7 @@ export function JourneyMap() {
   return (
       <Layout
         backHref={backHref}
-        backLabel="Voltar para personas"
+        backLabel="Voltar para persona"
         header={
           <JourneyHeader
             persona={persona}

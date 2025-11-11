@@ -8,7 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { httpClient } from "@/services/httpClient";
 import { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import type { PersonaResponse } from "@/design-system/components/CreatePersonaMultiStepDialog";
 import { fetchPersonaById } from "@/services/persona";
 import { ChatInput } from "@/design-system/atoms/ChatInput";
@@ -17,6 +17,7 @@ import { ChatList } from "@/design-system/components/chat/ChatList";
 import type { ChatMessageType } from "@/design-system/components/chat/ChatMessage";
 import { toast } from "sonner";
 import { parseApiError } from "@/lib/parse-api-error";
+import IcoArrowLeft from "@/design-system/icons/IcoArrowLeft";
 
 type Interaction = {
   id?: string;
@@ -34,6 +35,7 @@ export const ChatInputSchema = z.object({
 
 export function Chat() {
   const { personaId } = useParams<{ personaId: string }>();
+  const navigate = useNavigate();
   const [interactions, setInteractions] = useState<Interaction[]>([]);
 
   const form = useForm({
@@ -99,6 +101,15 @@ export function Chat() {
     setValue("prompt", text, { shouldValidate: true });
   const handleClearChat = () => setInteractions([]);
 
+  const handleBackToPersona = () => {
+    if (personaId) {
+      navigate(`/persona/${personaId}`);
+      return;
+    }
+
+    navigate("/projetos");
+  };
+
   if (isLoadingPersona || isLoadingInteractions) {
     return (
       <Layout>
@@ -138,6 +149,19 @@ export function Chat() {
     <Layout>
       <div className="flex flex-col h-full w-full items-center">
         <div className="flex flex-col flex-1 w-full max-w-[801px] overflow-hidden">
+          <div className="flex justify-start pb-3">
+            <button
+              type="button"
+              className="btn btn--square btn--degrade btn--outline btn--icon-left"
+              onClick={handleBackToPersona}
+            >
+              <span className="btn__icon">
+                <IcoArrowLeft size={20} color="currentColor" />
+              </span>
+              <span className="btn__label">Voltar para persona</span>
+            </button>
+          </div>
+
           {/* área rolável com o header da persona fixo */}
           <div className="flex-1 overflow-y-auto custom-scrollbar px-2">
             <div className="w-full max-w-[801px] mx-auto pb-4">

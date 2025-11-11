@@ -4,6 +4,7 @@ import { Button } from "@/design-system/atoms/button";
 import { Badge } from "@/design-system/atoms/badge";
 import TextFieldSearch from "@/design-system/atoms/TextFieldSearch";
 import { useMultiStepDialog } from "@/contexts/MultiStepDialogContext";
+import { useProjectDialog } from "@/contexts/ProjectDialogContext";
 
 type Props = {
   personas: PersonaRow[];
@@ -14,6 +15,7 @@ type Props = {
 function PersonasSection({ personas, className = "", projectId }: Props) {
   const [query, setQuery] = useState("");
   const { openDialog } = useMultiStepDialog();
+  const { openDialog: openProjectDialog } = useProjectDialog();
 
   const handleStartStudy = () => {
     if (projectId) {
@@ -21,7 +23,7 @@ function PersonasSection({ personas, className = "", projectId }: Props) {
       return;
     }
 
-    openDialog();
+    openProjectDialog();
   };
 
   return (

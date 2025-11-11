@@ -32,6 +32,7 @@ import { httpClient } from "@/services/httpClient";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { useMultiStepDialog } from "@/contexts/MultiStepDialogContext";
+import { useProjectDialog } from "@/contexts/ProjectDialogContext";
 
 import { Pagination } from "@/design-system/atoms/pagination";
 
@@ -214,7 +215,8 @@ function MobileList({
 /* --------- DESKTOP (md+): tabela + paginação --------- */
 export default function PersonaTable({ data, query = "", projectId }: Props) {
   const navigate = useNavigate();
-  const { openDialog } = useMultiStepDialog();
+  const { openDialog: openPersonaDialog } = useMultiStepDialog();
+  const { openDialog: openProjectDialog } = useProjectDialog();
   const queryClient = useQueryClient();
 
   // alvo da exclusão (abre modal quando != null)
@@ -439,11 +441,11 @@ export default function PersonaTable({ data, query = "", projectId }: Props) {
   if (!filteredData || filteredData.length === 0) {
     const handleOpenDialog = () => {
       if (projectId) {
-        openDialog({ projectId });
+        openPersonaDialog({ projectId });
         return;
       }
 
-      openDialog();
+      openProjectDialog();
     };
 
     return <EmptyState onActionClick={handleOpenDialog} />;
