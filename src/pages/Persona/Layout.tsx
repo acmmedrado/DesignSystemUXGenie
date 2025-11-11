@@ -2,8 +2,9 @@ import { SideMenu } from "@/design-system/atoms/sideMenu";
 import { BottomMenu } from "@/design-system/atoms/bottomMenu";
 import { TopBar } from "@/design-system/atoms/topBar";
 import IcoMagicpen from "@/design-system/icons/IcoMagicpen";
+import IcoArrowLeft from "@/design-system/icons/IcoArrowLeft";
 import { type ReactNode } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createJourney, fetchJourney, type JourneyRecord } from "@/services/journey";
 import { toast, Toaster } from "sonner";
@@ -12,9 +13,11 @@ import { parseApiError } from "@/lib/parse-api-error";
 type LayoutProps = {
   children: ReactNode;
   personaId: string;
+  backHref?: string;
+  backLabel?: string;
 };
 
-export function Layout({ children, personaId }: LayoutProps) {
+export function Layout({ children, personaId, backHref, backLabel = "Voltar" }: LayoutProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -94,13 +97,33 @@ export function Layout({ children, personaId }: LayoutProps) {
           <div
             className="
               flex flex-wrap
-              justify-end sm:justify-between md:justify-end
+              items-center
+              justify-between
               gap-3
               sticky top-0 z-20
               bg-[var(--ghost-white)]
               py-2
             "
           >
+            <div className="flex w-full items-center justify-start sm:w-auto">
+              <button
+                type="button"
+                className="btn btn--square btn--outline btn--icon-left"
+                onClick={() => {
+                  if (backHref) {
+                    navigate(backHref);
+                  } else {
+                    navigate(-1);
+                  }
+                }}
+              >
+                <span className="btn__icon">
+                  <IcoArrowLeft size={20} color="currentColor" />
+                </span>
+                <span className="btn__label">{backLabel}</span>
+              </button>
+            </div>
+
             <div className="flex flex-wrap gap-3 justify-end w-full sm:w-auto">
               <button
                 type="button"

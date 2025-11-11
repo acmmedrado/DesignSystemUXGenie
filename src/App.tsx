@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 import { AuthProvider } from "./contexts/AuthContext";
 import { MultiStepDialogProvider } from "./contexts/MultiStepDialogContext";
@@ -20,6 +20,7 @@ import { ResetPassword } from "./pages/ResetPassword/ResetPassword";
 import { VerifyEmail } from "./pages/VerifyEmail/VerifyEmail";
 import { Terms } from "./pages/Terms/Terms";
 import { PrivacyPolicy } from "./pages/PrivacyPolicy/PrivacyPolicy";
+import { HelpCenter } from "./pages/HelpCenter/HelpCenter";
 
 function App() {
   const [queryClient] = useState(() => new QueryClient());
@@ -52,6 +53,7 @@ function App() {
                       path="persona/:personaId/journey"
                       element={<JourneyMap />}
                     />
+                    <Route path="central-de-ajuda" element={<HelpCenter />} />
                   </Route>
                 </Routes>
               </MultiStepDialogProvider>

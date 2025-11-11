@@ -1,6 +1,7 @@
 import { useId, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
+import { Eye, EyeOff } from "lucide-react";
 
 import { Button } from "@/design-system/atoms/button";
 import { Input } from "@/design-system/atoms/input";
@@ -32,6 +33,16 @@ export function ResetPasswordHeroSection() {
     confirmPassword: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isNewPasswordVisible, setIsNewPasswordVisible] = useState(false);
+  const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] = useState(false);
+
+  const toggleNewPasswordVisibility = () => {
+    setIsNewPasswordVisible((previous) => !previous);
+  };
+
+  const toggleConfirmPasswordVisibility = () => {
+    setIsConfirmPasswordVisible((previous) => !previous);
+  };
 
   const formBaseId = useId();
   const passwordId = `${formBaseId}-password`;
@@ -125,21 +136,36 @@ export function ResetPasswordHeroSection() {
             >
               Nova senha
             </label>
-            <Input
-              id={passwordId}
-              type="password"
-              placeholder="Crie uma nova senha"
-              value={formData.newPassword}
-              onChange={(event) =>
-                setFormData((prev) => ({
-                  ...prev,
-                  newPassword: event.target.value,
-                }))
-              }
-              required
-              disabled={!hasToken || isSubmitting}
-              className="h-12 w-full rounded-[18px] border border-[#D8DCE1] bg-[#F8F8F8] px-4 text-[15px] text-[#1F2733]"
-            />
+            <div className="relative">
+              <Input
+                id={passwordId}
+                type={isNewPasswordVisible ? "text" : "password"}
+                placeholder="Crie uma nova senha"
+                value={formData.newPassword}
+                onChange={(event) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    newPassword: event.target.value,
+                  }))
+                }
+                required
+                disabled={!hasToken || isSubmitting}
+                className="h-12 w-full rounded-[18px] border border-[#D8DCE1] bg-[#F8F8F8] pr-12 pl-4 text-[15px] text-[#1F2733]"
+              />
+              <button
+                type="button"
+                onClick={toggleNewPasswordVisibility}
+                className="absolute inset-y-0 right-4 flex items-center text-[#4F5B69]"
+                aria-label={
+                  isNewPasswordVisible
+                    ? "Ocultar nova senha"
+                    : "Mostrar nova senha"
+                }
+                disabled={!hasToken || isSubmitting}
+              >
+                {isNewPasswordVisible ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
           </div>
 
           <div>
@@ -149,21 +175,36 @@ export function ResetPasswordHeroSection() {
             >
               Confirmar nova senha
             </label>
-            <Input
-              id={confirmPasswordId}
-              type="password"
-              placeholder="Repita a nova senha"
-              value={formData.confirmPassword}
-              onChange={(event) =>
-                setFormData((prev) => ({
-                  ...prev,
-                  confirmPassword: event.target.value,
-                }))
-              }
-              required
-              disabled={!hasToken || isSubmitting}
-              className="h-12 w-full rounded-[18px] border border-[#D8DCE1] bg-[#F8F8F8] px-4 text-[15px] text-[#1F2733]"
-            />
+            <div className="relative">
+              <Input
+                id={confirmPasswordId}
+                type={isConfirmPasswordVisible ? "text" : "password"}
+                placeholder="Repita a nova senha"
+                value={formData.confirmPassword}
+                onChange={(event) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    confirmPassword: event.target.value,
+                  }))
+                }
+                required
+                disabled={!hasToken || isSubmitting}
+                className="h-12 w-full rounded-[18px] border border-[#D8DCE1] bg-[#F8F8F8] pr-12 pl-4 text-[15px] text-[#1F2733]"
+              />
+              <button
+                type="button"
+                onClick={toggleConfirmPasswordVisibility}
+                className="absolute inset-y-0 right-4 flex items-center text-[#4F5B69]"
+                aria-label={
+                  isConfirmPasswordVisible
+                    ? "Ocultar confirmação de senha"
+                    : "Mostrar confirmação de senha"
+                }
+                disabled={!hasToken || isSubmitting}
+              >
+                {isConfirmPasswordVisible ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
           </div>
 
           <Button

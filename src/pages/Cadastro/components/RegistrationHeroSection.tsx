@@ -1,6 +1,6 @@
 import { FormEvent, useId, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Check } from "lucide-react";
+import { Check, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/design-system/atoms/button";
@@ -33,7 +33,6 @@ const EXPERIENCE_OPTIONS = [
   "Júnior",
   "Pleno",
   "Sênior",
-  "Liderança / Estratégico",
 ];
 
 // ✅ Valores compatíveis com o backend
@@ -156,6 +155,11 @@ function RegistrationForm() {
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+
+  const togglePasswordVisibility = () => {
+    setIsPasswordVisible((previous) => !previous);
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -372,19 +376,34 @@ function RegistrationForm() {
         >
           Senha de acesso
         </label>
-        <Input
-          id={passwordId}
-          type="password"
-          placeholder="Crie uma senha segura"
-          value={formData.password}
-          onChange={(event) =>
-            setFormData((prev) => ({
-              ...prev,
-              password: event.target.value,
-            }))
-          }
-          required
-        />
+        <div className="relative">
+          <Input
+            id={passwordId}
+            type={isPasswordVisible ? "text" : "password"}
+            placeholder="Crie uma senha segura"
+            value={formData.password}
+            onChange={(event) =>
+              setFormData((prev) => ({
+                ...prev,
+                password: event.target.value,
+              }))
+            }
+            required
+            className="w-full pr-12"
+          />
+          <button
+            type="button"
+            onClick={togglePasswordVisibility}
+            className="absolute inset-y-0 right-4 flex items-center text-[#4F5B69]"
+            aria-label={
+              isPasswordVisible
+                ? "Ocultar senha digitada"
+                : "Mostrar senha digitada"
+            }
+          >
+            {isPasswordVisible ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
+        </div>
       </div>
 
       {/* Termos e Política */}

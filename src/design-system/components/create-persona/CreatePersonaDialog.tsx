@@ -24,7 +24,7 @@ import { useMultiStepDialog } from "@/contexts/MultiStepDialogContext";
 import { useMutation } from "@tanstack/react-query";
 import { httpClient } from "@/services/httpClient";
 import { useFilesContext } from "@/contexts/FileContext";
-import { useNavigate } from "react-router";
+import { useNavigate } from "react-router-dom";
 import { LoadingOverlay } from "@/design-system/atoms/loadingOverlay";
 import { z } from "zod";
 import { toast } from "sonner";

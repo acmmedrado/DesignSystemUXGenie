@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="refresh" content="0; url=/" />
+    <title>Redirecionando…</title>
+    <script>
+      (function () {
+        var redirect = sessionStorage.getItem("redirect");
+        if (!redirect) {
+          sessionStorage.setItem(
+            "redirect",
+            JSON.stringify({ pathname: location.pathname, search: location.search })
+          );
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <p>Redirecionando…</p>
+  </body>
+</html>

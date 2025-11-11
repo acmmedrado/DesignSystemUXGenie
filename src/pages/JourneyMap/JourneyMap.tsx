@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useParams } from "react-router";
+import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 
 import { Layout } from "@/pages/JourneyMap/Layout";
@@ -12,64 +12,7 @@ import { fetchPersonaById } from "@/services/persona";
 import { fetchProjectById, type ProjectRecord } from "@/services/projects";
 import type { JourneyRecord } from "@/services/journey";
 import type { PersonaResponse } from "@/design-system/components/CreatePersonaMultiStepDialog";
-
-type UnknownRecord = Record<string, unknown>;
-
-function isObject(value: unknown): value is UnknownRecord {
-  return typeof value === "object" && value !== null;
-}
-
-function getString(value: unknown): string | undefined {
-  if (typeof value !== "string") {
-    return undefined;
-  }
-
-  const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : undefined;
-}
-
-function extractPersonaProject(persona?: PersonaResponse | null) {
-  if (!persona) {
-    return { id: undefined, name: undefined, description: undefined };
-  }
-
-  const base = persona as PersonaResponse & UnknownRecord;
-
-  const directId =
-    getString(base["projectId"]) ?? getString(base["project_id"]);
-
-  let nestedId: string | undefined;
-  let nestedName: string | undefined;
-  let nestedDescription: string | undefined;
-
-  const project = base["project"];
-  if (isObject(project)) {
-    nestedId = getString(project["id"]) ?? getString(project["_id"]);
-
-    const basicInfo = isObject(project["basic_info"])
-      ? (project["basic_info"] as UnknownRecord)
-      : undefined;
-
-    nestedName =
-      getString(project["name"]) ??
-      getString(project["title"]) ??
-      (basicInfo ? getString(basicInfo["name"]) : undefined);
-
-    nestedDescription =
-      getString(project["description"]) ??
-      (basicInfo ? getString(basicInfo["description"]) : undefined);
-  }
-
-  const fallbackName = getString(base["projectName"]) ?? nestedName;
-  const fallbackDescription =
-    getString(base["projectDescription"]) ?? nestedDescription;
-
-  return {
-    id: nestedId ?? directId,
-    name: fallbackName,
-    description: fallbackDescription,
-  };
-}
+import { extractPersonaProject } from "@/lib/persona-project";
 
 function getLatestJourney(journeys: JourneyRecord[]): JourneyRecord | null {
   if (!journeys.length) {
@@ -100,6 +43,10 @@ export function JourneyMap() {
     () => extractPersonaProject(persona),
     [persona]
   );
+
+  const backHref = personaProject.id
+    ? `/projetos/${personaProject.id}`
+    : "/projetos";
 
   const { data: linkedProject } = useQuery<ProjectRecord | null>({
     queryKey: ["project", personaProject.id],
@@ -136,7 +83,7 @@ export function JourneyMap() {
 
   if (!personaId) {
     return (
-      <Layout>
+      <Layout backHref={backHref} backLabel="Voltar para personas">
         <LoadingOverlay text="Persona não encontrada." />
         <Toaster richColors position="bottom-right" />
       </Layout>
@@ -145,7 +92,7 @@ export function JourneyMap() {
 
   if (isLoadingPersona || isLoadingJourney) {
     return (
-      <Layout>
+      <Layout backHref={backHref} backLabel="Voltar para personas">
         <LoadingOverlay text="Carregando mapa de jornada..." />
         <Toaster richColors position="bottom-right" />
       </Layout>
@@ -154,7 +101,7 @@ export function JourneyMap() {
 
   if (isPersonaError || isJourneyError || !persona) {
     return (
-      <Layout>
+      <Layout backHref={backHref} backLabel="Voltar para personas">
         <LoadingOverlay text="Erro ao carregar os dados da persona." />
         <Toaster richColors position="bottom-right" />
       </Layout>
@@ -164,6 +111,8 @@ export function JourneyMap() {
   if (!latestJourney) {
     return (
       <Layout
+        backHref={backHref}
+        backLabel="Voltar para personas"
         header={
           <JourneyHeader
             persona={persona}
@@ -183,10 +132,12 @@ export function JourneyMap() {
   }
 
   return (
-    <Layout
-      header={
-        <JourneyHeader
-          persona={persona}
+      <Layout
+        backHref={backHref}
+        backLabel="Voltar para personas"
+        header={
+          <JourneyHeader
+            persona={persona}
           context={latestJourney.context ?? null}
           projectName={resolvedProjectName}
           projectDescription={resolvedProjectDescription}

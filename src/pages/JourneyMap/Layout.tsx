@@ -2,11 +2,15 @@ import { SideMenu } from "@/design-system/atoms/sideMenu";
 import { BottomMenu } from "@/design-system/atoms/bottomMenu";
 import { TopBar } from "@/design-system/atoms/topBar";
 import { JourneyHeader } from "@/pages/JourneyMap/components/JourneyHeader";
+import IcoArrowLeft from "@/design-system/icons/IcoArrowLeft";
 import { type ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
 
 type LayoutProps = {
   children: ReactNode;
   header?: ReactNode;
+  backHref?: string;
+  backLabel?: string;
 };
 
 /**
@@ -14,7 +18,17 @@ type LayoutProps = {
  * - Mantém espaçamento e estrutura
  * - Remove qualquer cor de fundo das divisões internas
  */
-export function Layout({ children, header }: LayoutProps) {
+export function Layout({ children, header, backHref, backLabel = "Voltar" }: LayoutProps) {
+  const navigate = useNavigate();
+
+  const handleBack = () => {
+    if (backHref) {
+      navigate(backHref);
+    } else {
+      navigate(-1);
+    }
+  };
+
   return (
     <div
       className="
@@ -49,8 +63,23 @@ export function Layout({ children, header }: LayoutProps) {
             pb-24 md:pb-20 lg:pb-16
           "
         >
-          {/* === CABEÇALHO (SEM FUNDO) === */}
-          <div className="flex-shrink-0">{header ?? <JourneyHeader />}</div>
+          <div className="flex flex-col gap-4 flex-shrink-0">
+            <div className="flex justify-start">
+              <button
+                type="button"
+                className="btn btn--square btn--outline btn--icon-left"
+                onClick={handleBack}
+              >
+                <span className="btn__icon">
+                  <IcoArrowLeft size={20} color="currentColor" />
+                </span>
+                <span className="btn__label">{backLabel}</span>
+              </button>
+            </div>
+
+            {/* === CABEÇALHO (SEM FUNDO) === */}
+            <div>{header ?? <JourneyHeader />}</div>
+          </div>
 
           {/* === ÁREA DE CONTEÚDO (SEM FUNDO) === */}
           <main className="flex-1 min-h-0 overflow-hidden">{children}</main>

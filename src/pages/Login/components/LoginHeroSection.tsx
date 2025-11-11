@@ -1,4 +1,5 @@
 import { useId, useState, type FormEvent } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
@@ -130,6 +131,12 @@ function LoginForm({
   rememberId: string;
   isSubmitting: boolean;
 }) {
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+
+  const togglePasswordVisibility = () => {
+    setIsPasswordVisible((previous) => !previous);
+  };
+
   return (
     <form
       className="flex w-full flex-col gap-6 rounded-[12px] border border-[#E2E6EB] bg-white p-6 shadow-[0_24px_64px_rgba(31,39,51,0.06)] sm:p-8"
@@ -209,17 +216,31 @@ function LoginForm({
         >
           Senha
         </label>
-        <Input
-          id={passwordId}
-          type="password"
-          placeholder="Digite sua senha"
-          value={formData.password}
-          onChange={(e) =>
-            setFormData((prev) => ({ ...prev, password: e.target.value }))
-          }
-          className="h-12 w-full rounded-[18px] border border-[#D8DCE1] bg-[#F8F8F8] px-4 text-[15px] text-[#1F2733]"
-          required
-        />
+        <div className="relative">
+          <Input
+            id={passwordId}
+            type={isPasswordVisible ? "text" : "password"}
+            placeholder="Digite sua senha"
+            value={formData.password}
+            onChange={(e) =>
+              setFormData((prev) => ({ ...prev, password: e.target.value }))
+            }
+            className="h-12 w-full rounded-[18px] border border-[#D8DCE1] bg-[#F8F8F8] pr-12 pl-4 text-[15px] text-[#1F2733]"
+            required
+          />
+          <button
+            type="button"
+            onClick={togglePasswordVisibility}
+            className="absolute inset-y-0 right-4 flex items-center text-[#4F5B69]"
+            aria-label={
+              isPasswordVisible
+                ? "Ocultar senha digitada"
+                : "Mostrar senha digitada"
+            }
+          >
+            {isPasswordVisible ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
+        </div>
       </div>
 
       {/* Checkbox + Recuperar senha */}

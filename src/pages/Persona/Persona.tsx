@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type MouseEvent } from "react";
 
 import { Layout } from "../Persona/Layout";
 import PersonaImage from "@/assets/persona-image.svg";
@@ -11,7 +11,8 @@ import { Badge } from "@/design-system/atoms/badge";
 import { fetchPersonaById } from "@/services/persona";
 import { useQuery } from "@tanstack/react-query";
 import { CloseSquare } from "iconsax-reactjs";
-import { useParams } from "react-router";
+import { useParams } from "react-router-dom";
+import { extractPersonaProject } from "@/lib/persona-project";
 
 import {
   PersonaFieldEditDialog,
@@ -113,6 +114,11 @@ export function Persona() {
 
   const personaData = editablePersona ?? persona;
 
+  const personaProject = useMemo(
+    () => extractPersonaProject(personaData),
+    [personaData]
+  );
+
   const handleDialogClose = useCallback(() => {
     setFieldSelection(null);
   }, []);
@@ -176,8 +182,12 @@ export function Persona() {
     return null;
   }
 
+  const backHref = personaProject.id
+    ? `/projetos/${personaProject.id}`
+    : "/projetos";
+
   return (
-    <Layout personaId={personaData.id}>
+    <Layout personaId={personaData.id} backHref={backHref} backLabel="Voltar para personas">
       <div className="w-full overflow-x-hidden">
         <div
           className="
