@@ -8,6 +8,7 @@ import BrandHome from "@/design-system/brand/BrandHome";
 import { ProjectsListSection } from "./components/ProjectsListSection";
 import { fetchProjects, type ProjectRecord } from "@/services/projects";
 import { type ProjectRow } from "@/design-system/components/ProjectTable";
+import { getProjectCategoryStyle } from "@/lib/tagStyles";
 
 function ProjectsHero({ onCreateProject }: { onCreateProject: () => void }) {
   return (
@@ -48,7 +49,8 @@ export function Projects() {
       name: project.name ?? project.basicInfo?.name ?? "Projeto sem nome",
       description:
         project.description ?? project.basicInfo?.description ?? "Adicione uma descrição ao projeto",
-      categoryLabel: project.category?.type ?? undefined,
+      categoryType: project.category?.type ?? null,
+      categoryLabel: getProjectCategoryStyle(project.category?.type).label,
       updatedAt: project.updatedAt ?? null,
       createdAt: project.createdAt ?? null,
       personasCount:

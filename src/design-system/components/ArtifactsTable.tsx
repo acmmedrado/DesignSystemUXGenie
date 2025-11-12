@@ -25,8 +25,7 @@ import {
 import { Checkbox } from "@/design-system/atoms/checkbox";
 import { Pagination } from "@/design-system/atoms/pagination";
 import IcoArrowCircleRight from "@/design-system/icons/IcoArrowCircleRight";
-import IcoUserOctagon from "@/design-system/icons/IcoUserOctagon";
-import IcoDocument from "@/design-system/icons/IcoDocument";
+import { getArtifactTypeStyle } from "@/lib/tagStyles";
 
 type ColMeta = { headerClassName?: string; cellClassName?: string };
 
@@ -64,7 +63,7 @@ function IconButton({
 export type ArtifactRow = {
   id: string;
   name: string;
-  type: "persona" | "chat" | "journey";
+  type: string;
   description?: string | null;
   updatedAt?: Date | string | null;
   path: string;
@@ -93,30 +92,12 @@ function formatDateLabel(value?: Date | string | null): string | null {
 }
 
 function TypeChip({ type }: { type: ArtifactRow["type"] }) {
-  const iconProps = { className: "!size-[18px] mr-2" } as const;
-
-  if (type === "persona") {
-    return (
-      <span className="tbl-chip">
-        <IcoUserOctagon {...iconProps} />
-        Persona
-      </span>
-    );
-  }
-
-  if (type === "journey") {
-    return (
-      <span className="tbl-chip">
-        <IcoDocument {...iconProps} />
-        Jornada
-      </span>
-    );
-  }
+  const { Icon, label, background, color } = getArtifactTypeStyle(type);
 
   return (
-    <span className="tbl-chip">
-      <IcoDocument {...iconProps} />
-      Chat
+    <span className="tbl-chip" style={{ background, color }}>
+      <Icon className="!size-[18px] mr-2" />
+      {label}
     </span>
   );
 }

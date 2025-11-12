@@ -22,7 +22,6 @@ import { Checkbox } from "@/design-system/atoms/checkbox";
 import { Button } from "@/design-system/atoms/button";
 import { Pagination } from "@/design-system/atoms/pagination";
 import IcoArrowRight from "@/design-system/icons/IcoArrowCircleRight";
-import IcoMagicpen from "@/design-system/icons/IcoMagicpen";
 import IcoTrash from "@/design-system/icons/IcoTrash";
 import IcoSetting from "@/design-system/icons/IcoSetting";
 
@@ -34,6 +33,7 @@ import {
   type ProjectRecord,
 } from "@/services/projects";
 import { parseApiError } from "@/lib/parse-api-error";
+import { getProjectCategoryStyle } from "@/lib/tagStyles";
 
 type ColMeta = { headerClassName?: string; cellClassName?: string };
 
@@ -41,6 +41,7 @@ type ProjectRow = {
   id: string;
   name: string;
   description?: string;
+  categoryType?: string | null;
   categoryLabel?: string;
   updatedAt?: Date | string | null;
   createdAt?: Date | string | null;
@@ -155,6 +156,15 @@ function MobileList({
         const updatedAt = formatDateLabel(project.updatedAt);
         const createdAt = formatDateLabel(project.createdAt);
         const personasCount = getProjectPersonaCount(project);
+        const categoryStyle = getProjectCategoryStyle(
+          project.categoryType ?? project.categoryLabel
+        );
+        const {
+          Icon: CategoryIcon,
+          label: categoryLabel,
+          background: categoryBackground,
+          color: categoryColor,
+        } = categoryStyle;
 
         return (
           <div key={project.id} className="rounded-[8px] bg-white p-3">
@@ -176,9 +186,9 @@ function MobileList({
                   sizePx={18}
                   radiusPx={7}
                 />
-                <span className="tbl-chip shrink-0">
-                  <IcoMagicpen className="!size-[18px] mr-2" />
-                  {project.categoryLabel ?? "Projeto"}
+                <span className="tbl-chip shrink-0" style={{ background: categoryBackground, color: categoryColor }}>
+                  <CategoryIcon className="!size-[18px] mr-2" />
+                  {categoryLabel}
                 </span>
                 <div className="typo-subtitle-1 ml-2 break-words clamp-name" title={project.name}>
                   {project.name}
@@ -395,12 +405,18 @@ export function ProjectTable({ data, query = "", onCreateProject }: Props) {
       },
       {
         header: "Categoria",
-        cell: ({ row }) => (
-          <span className="tbl-chip">
-            <IcoMagicpen className="!size-[18px] mr-2" />
-            {row.original.categoryLabel ?? "Projeto"}
-          </span>
-        ),
+        cell: ({ row }) => {
+          const { Icon, label, background, color } = getProjectCategoryStyle(
+            row.original.categoryType ?? row.original.categoryLabel
+          );
+
+          return (
+            <span className="tbl-chip" style={{ background, color }}>
+              <Icon className="!size-[18px] mr-2" />
+              {label}
+            </span>
+          );
+        },
         meta: {
           headerClassName: "hidden xl:table-cell xl:w-[20%]",
           cellClassName: "hidden xl:table-cell xl:w-[20%]",
