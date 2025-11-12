@@ -22,6 +22,7 @@ import { Terms } from "./pages/Terms/Terms";
 import { PrivacyPolicy } from "./pages/PrivacyPolicy/PrivacyPolicy";
 import { HelpCenter } from "./pages/HelpCenter/HelpCenter";
 import { Profile } from "@/pages/Profile/Profile";
+import { Artifacts } from "@/pages/Artifacts/Artifacts";
 
 function App() {
   const [queryClient] = useState(() => new QueryClient());
@@ -48,6 +49,7 @@ function App() {
                   <Route element={<ProtectedLayout />}>
                     <Route path="projetos" element={<Projects />} />
                     <Route path="projetos/:projectId" element={<Project />} />
+                    <Route path="artefatos" element={<Artifacts />} />
                     <Route path="persona/:personaId" element={<Persona />} />
                     <Route path="persona/chat/:personaId" element={<Chat />} />
                     <Route

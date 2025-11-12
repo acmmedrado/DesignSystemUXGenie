@@ -11,7 +11,7 @@ type MenuItem = {
 
 const menuItems: MenuItem[] = [
   { id: 1, name: "Projetos", Icon: Folder2, path: "/projetos" },
-  { id: 2, name: "Artefatos", Icon: Category2 },
+  { id: 2, name: "Artefatos", Icon: Category2, path: "/artefatos" },
   { id: 3, name: "Documentos", Icon: Document },
   { id: 4, name: "Configurações", Icon: Setting3 },
 ];
@@ -27,6 +27,14 @@ export function BottomMenu() {
     );
     if (current) {
       setActiveItem(current.name);
+      return;
+    }
+
+    if (
+      location.pathname.startsWith("/persona") ||
+      location.pathname.startsWith("/artefatos")
+    ) {
+      setActiveItem("Artefatos");
     }
   }, [location.pathname]);
 
