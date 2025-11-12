@@ -1,4 +1,11 @@
-import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import {
+  useMemo,
+  useState,
+  type ComponentType,
+  type Dispatch,
+  type SetStateAction,
+  type SVGProps,
+} from "react";
 import {
   type ColumnDef,
   type RowSelectionState,
@@ -16,13 +23,43 @@ import {
   TableRow,
 } from "@/design-system/atoms/table";
 import { Checkbox } from "@/design-system/atoms/checkbox";
-import { Button } from "@/design-system/atoms/button";
 import { Pagination } from "@/design-system/atoms/pagination";
 import IcoArrowCircleRight from "@/design-system/icons/IcoArrowCircleRight";
 import IcoUserOctagon from "@/design-system/icons/IcoUserOctagon";
 import IcoDocument from "@/design-system/icons/IcoDocument";
 
-import { cn } from "@/lib/utils";
+type ColMeta = { headerClassName?: string; cellClassName?: string };
+
+type IconCmp = ComponentType<
+  SVGProps<SVGSVGElement> & {
+    className?: string;
+    size?: number | string;
+    color?: string;
+    strokeWidth?: number;
+  }
+>;
+
+function IconButton({
+  Icon,
+  title,
+  onClick,
+}: {
+  Icon: IconCmp;
+  title: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="btn btn--teal btn--square btn--icon-only"
+      onClick={onClick}
+      title={title}
+      aria-label={title}
+    >
+      <Icon className="!size-5 text-white" />
+    </button>
+  );
+}
 
 export type ArtifactRow = {
   id: string;
@@ -58,11 +95,11 @@ function formatDateLabel(value?: Date | string | null): string | null {
 function TypeChip({ type }: { type: ArtifactRow["type"] }) {
   const iconProps = { className: "!size-[18px] mr-2" } as const;
 
-  if (type === "chat") {
+  if (type === "persona") {
     return (
       <span className="tbl-chip">
-        <IcoDocument {...iconProps} />
-        Chat
+        <IcoUserOctagon {...iconProps} />
+        Persona
       </span>
     );
   }
@@ -78,8 +115,8 @@ function TypeChip({ type }: { type: ArtifactRow["type"] }) {
 
   return (
     <span className="tbl-chip">
-      <IcoUserOctagon {...iconProps} />
-      Persona
+      <IcoDocument {...iconProps} />
+      Chat
     </span>
   );
 }
@@ -99,7 +136,8 @@ function MobileList({
     <div className="flex flex-col gap-3 tbl--persona is-mobile">
       {rows.map((artifact) => {
         const checked = !!rowSelection[artifact.id];
-        const description = artifact.description ?? "Sem descrição disponível";
+        const description =
+          artifact.description ?? "Sem descrição disponível";
         const updatedAt = formatDateLabel(artifact.updatedAt);
 
         return (
@@ -158,12 +196,11 @@ function MobileList({
             </div>
 
             <div className="mt-3 flex justify-end">
-              <Button
-                className="btn btn--teal btn--square"
+              <IconButton
+                Icon={IcoArrowCircleRight}
+                title="Abrir artefato"
                 onClick={() => onOpen(artifact.path)}
-              >
-                <span className="btn__label">Abrir</span>
-              </Button>
+              />
             </div>
           </div>
         );
@@ -177,149 +214,144 @@ export function ArtifactsTable({ data, onOpen }: ArtifactTableProps) {
   const [page, setPage] = useState(1);
   const pageSize = 10;
 
+  const totalItems = data.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  const clampedPage = Math.min(page, totalPages);
+
+  const pageData = useMemo(() => {
+    const startIndex = (clampedPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return data.slice(startIndex, endIndex);
+  }, [clampedPage, data]);
+
   const columns = useMemo<ColumnDef<ArtifactRow>[]>(
     () => [
       {
         id: "select",
-        header: ({ table }) => (
-          <Checkbox
-            className="check"
-            checked={
-              table.getIsAllPageRowsSelected()
-                ? true
-                : table.getIsSomePageRowsSelected()
-                ? "indeterminate"
-                : false
-            }
-            onCheckedChange={(value) =>
-              table.toggleAllPageRowsSelected(!!value)
-            }
-            aria-label="Selecionar todos"
-            sizePx={18}
-            radiusPx={7}
-          />
-        ),
+        header: ({ table }) => {
+          const headerState = table.getIsAllRowsSelected()
+            ? true
+            : table.getIsSomeRowsSelected()
+            ? "indeterminate"
+            : false;
+
+          return (
+            <Checkbox
+              className="check"
+              checked={headerState}
+              onCheckedChange={(value) =>
+                table.toggleAllRowsSelected(value === true)
+              }
+              aria-label="Selecionar artefatos visíveis"
+              sizePx={18}
+              radiusPx={7}
+            />
+          );
+        },
         cell: ({ row }) => (
           <Checkbox
             className="check"
             checked={row.getIsSelected()}
-            onCheckedChange={(value) => row.toggleSelected(!!value)}
+            onCheckedChange={(value) => row.toggleSelected(value === true)}
             aria-label={`Selecionar ${row.original.name}`}
             sizePx={18}
             radiusPx={7}
           />
         ),
         enableSorting: false,
-        enableHiding: false,
         meta: {
-          headerClassName: "w-[72px]", // align with other tables
-          cellClassName: "w-[72px]",
-        },
+          headerClassName: "w-[44px]",
+          cellClassName: "w-[44px]",
+        } as ColMeta,
       },
       {
-        accessorKey: "name",
-        header: "Nome",
-        cell: ({ getValue }) => (
-          <span className="typo-label text-[var(--ink-900,#1c1c1c)]">
-            {getValue<string>()}
-          </span>
-        ),
-        meta: {
-          headerClassName: "text-left",
-          cellClassName: "align-top",
-        },
-      },
-      {
-        accessorKey: "type",
         header: "Tipo",
         cell: ({ row }) => <TypeChip type={row.original.type} />,
         meta: {
-          headerClassName: "w-[160px]",
-          cellClassName: "w-[160px] align-top",
-        },
+          headerClassName: "hidden xl:table-cell xl:w-[20%]",
+          cellClassName: "hidden xl:table-cell xl:w-[20%]",
+        } as ColMeta,
+      },
+      {
+        accessorKey: "name",
+        header: "Nome do artefato",
+        cell: ({ row }) => (
+          <div
+            className="typo-subtitle-1 break-words clamp-name"
+            title={row.original.name}
+          >
+            {row.original.name}
+          </div>
+        ),
+        meta: {
+          headerClassName: "w-[25%]",
+          cellClassName: "w-[25%] pr-3",
+        } as ColMeta,
       },
       {
         accessorKey: "description",
         header: "Descrição",
-        cell: ({ getValue }) => {
-          const description = getValue<string | null | undefined>();
+        cell: ({ row }) => {
+          const description =
+            row.original.description ?? "Sem descrição disponível";
           return (
-            <span className="typo-body-2 text-[var(--manatee,#8A8A9E)]">
-              {description && description.trim().length > 0
-                ? description
-                : "Sem descrição disponível"}
-            </span>
+            <p className="typo-label break-words clamp-info" title={description}>
+              {description}
+            </p>
           );
         },
         meta: {
-          headerClassName: "min-w-[240px]",
-          cellClassName: "align-top",
-        },
+          headerClassName: "w-[35%]",
+          cellClassName: "w-[35%] pr-3",
+        } as ColMeta,
       },
       {
-        accessorKey: "updatedAt",
+        id: "updatedAt",
         header: "Atualizado em",
-        cell: ({ getValue }) => {
-          const label = formatDateLabel(getValue<Date | string | null | undefined>());
-          return <span className="typo-body-2">{label ?? "--"}</span>;
+        cell: ({ row }) => {
+          const label = formatDateLabel(row.original.updatedAt);
+          return (
+            <p className="typo-label opacity-80" title={label ?? "Sem registro"}>
+              {label ?? "--"}
+            </p>
+          );
         },
         meta: {
-          headerClassName: "w-[160px] text-left",
-          cellClassName: "w-[160px] align-top",
-        },
+          headerClassName: "w-[15%]",
+          cellClassName: "w-[15%]",
+        } as ColMeta,
       },
       {
         id: "actions",
-        header: "",
+        header: "Ações",
         cell: ({ row }) => (
-          <div className="flex justify-end">
-            <button
-              type="button"
-              className={cn(
-                "btn btn--teal btn--square btn--icon-only",
-                "ml-auto"
-              )}
+          <div className="flex items-center gap-2 justify-end">
+            <IconButton
+              Icon={IcoArrowCircleRight}
+              title="Abrir artefato"
               onClick={() => onOpen(row.original.path)}
-              aria-label={`Abrir ${row.original.name}`}
-            >
-              <IcoArrowCircleRight className="!size-5 text-white" />
-            </button>
+            />
           </div>
         ),
-        enableSorting: false,
         meta: {
-          headerClassName: "w-[96px]",
-          cellClassName: "w-[96px] align-top",
-        },
+          headerClassName: "text-right w-[180px]",
+          cellClassName: "text-right w-[180px]",
+        } as ColMeta,
       },
     ],
     [onOpen]
   );
 
   const table = useReactTable({
-    data,
+    data: pageData,
     columns,
-    state: {
-      rowSelection,
-    },
-    onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
+    state: { rowSelection },
+    onRowSelectionChange: setRowSelection,
+    enableRowSelection: true,
+    enableMultiRowSelection: true,
+    getRowId: (row) => row.id,
   });
-
-  const totalItems = data.length;
-  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
-  const clampedPage = Math.min(page, totalPages);
-  const startIndex = (clampedPage - 1) * pageSize;
-  const endIndex = startIndex + pageSize;
-  const allRows = table.getRowModel().rows;
-  const pageRows = allRows.slice(startIndex, endIndex);
-  const pageData = pageRows.map((row) => row.original);
-
-  const handlePageChange = (nextPage: number) => {
-    const safePage = Math.max(1, Math.min(nextPage, totalPages));
-    setRowSelection({});
-    setPage(safePage);
-  };
 
   return (
     <div className="w-full">
@@ -337,7 +369,10 @@ export function ArtifactsTable({ data, onOpen }: ArtifactTableProps) {
             currentPage={clampedPage}
             totalItems={totalItems}
             pageSize={pageSize}
-            onPageChange={handlePageChange}
+            onPageChange={(nextPage) => {
+              setRowSelection({});
+              setPage(nextPage);
+            }}
             maxButtons={3}
             size="sm"
           />
@@ -353,9 +388,8 @@ export function ArtifactsTable({ data, onOpen }: ArtifactTableProps) {
                   <TableHead
                     key={header.id}
                     className={
-                      (header.column.columnDef.meta as
-                        | { headerClassName?: string }
-                        | undefined)?.headerClassName
+                      (header.column.columnDef.meta as ColMeta | undefined)
+                        ?.headerClassName
                     }
                   >
                     {header.isPlaceholder
@@ -370,16 +404,15 @@ export function ArtifactsTable({ data, onOpen }: ArtifactTableProps) {
             ))}
           </TableHeader>
           <TableBody>
-            {pageRows.length ? (
-              pageRows.map((row) => (
+            {table.getRowModel().rows.length ? (
+              table.getRowModel().rows.map((row) => (
                 <TableRow key={row.id} className="tbl-row tbl-row--zebra">
                   {row.getVisibleCells().map((cell) => (
                     <TableCell
                       key={cell.id}
                       className={
-                        (cell.column.columnDef.meta as
-                          | { cellClassName?: string }
-                          | undefined)?.cellClassName
+                        (cell.column.columnDef.meta as ColMeta | undefined)
+                          ?.cellClassName
                       }
                     >
                       <div className="whitespace-normal break-words">
@@ -393,21 +426,28 @@ export function ArtifactsTable({ data, onOpen }: ArtifactTableProps) {
                 </TableRow>
               ))
             ) : (
-              <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center">
-                  Nenhum artefato encontrado.
+              <TableRow className="tbl-row">
+                <TableCell
+                  colSpan={table.getAllColumns().length}
+                  className="h-24 text-center text-[var(--ink-700,#435565)]"
+                >
+                  Nenhum resultado encontrado.
                 </TableCell>
               </TableRow>
             )}
           </TableBody>
         </Table>
-        <div className="flex items-center justify-end px-4 py-4 bg-[var(--tbl-head-bg,#F7F7F8)]">
+        <div className="flex items-center justify-end px-4 py-3 bg-[var(--tbl-head-bg,#F7F7F8)]">
           <Pagination
             currentPage={clampedPage}
             totalItems={totalItems}
             pageSize={pageSize}
-            onPageChange={handlePageChange}
+            onPageChange={(nextPage) => {
+              setRowSelection({});
+              setPage(nextPage);
+            }}
             maxButtons={5}
+            size="md"
           />
         </div>
       </div>

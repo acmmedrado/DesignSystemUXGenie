@@ -40,7 +40,7 @@ export function SideMenu() {
   };
 
   return (
-    <div className="flex overflow-y-auto flex-col items-center justify-start py-[42px] bg-white min-w-[104px] rounded-r-[20px] gap-6 border-r border-transparent [@media_(max-height:768px)]:border-[var(--light-silver)] [@media_(max-height:768px)]:rounded-none">
+    <div className="flex overflow-y-auto flex-col items-center justify-center py-[42px] bg-white min-w-[104px] rounded-r-[20px] gap-6 border-r border-transparent [@media_(max-height:768px)]:border-[var(--light-silver)] [@media_(max-height:768px)]:rounded-none">
       {menuItems.map((item) => {
         const isActive = item.name === activeItem;
         const color = isActive ? "var(--verdigris)" : "var(--independence)";
