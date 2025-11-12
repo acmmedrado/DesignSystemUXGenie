@@ -53,11 +53,35 @@ function buildChipMap(definitions: ChipDefinition[]): Map<string, ChipStyle> {
   }, new Map());
 }
 
+function hexToRgba(hexColor: string, alpha: number): string {
+  const sanitized = hexColor.replace(/^#/, "").trim();
+
+  if (sanitized.length !== 6 && sanitized.length !== 3) {
+    return hexColor;
+  }
+
+  const normalized =
+    sanitized.length === 3
+      ? sanitized
+          .split("")
+          .map((char) => char + char)
+          .join("")
+      : sanitized;
+
+  const [r, g, b] = [
+    parseInt(normalized.slice(0, 2), 16),
+    parseInt(normalized.slice(2, 4), 16),
+    parseInt(normalized.slice(4, 6), 16),
+  ];
+
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
 const DEFAULT_PROJECT_CATEGORY_STYLE: ChipStyle = {
   label: "Projeto",
   Icon: IcoPenTool,
-  background: "linear-gradient(90deg, rgba(145,36,255,0.18) 0%, rgba(255,102,130,0.18) 100%)",
-  color: "#3F1F7C",
+  color: "#0969CA",
+  background: hexToRgba("#0969CA", 0.1),
 };
 
 const PROJECT_CATEGORY_MAP = buildChipMap([
@@ -66,8 +90,8 @@ const PROJECT_CATEGORY_MAP = buildChipMap([
     style: {
       label: "Persona",
       Icon: IcoTaskSquare,
-      background: "linear-gradient(90deg, #FF6682 0%, #F25F4C 100%)",
-      color: "#FFFFFF",
+      color: "#9124FF",
+      background: hexToRgba("#9124FF", 0.1),
     },
   },
   {
@@ -75,17 +99,17 @@ const PROJECT_CATEGORY_MAP = buildChipMap([
     style: {
       label: "Mapa de Empatia",
       Icon: IcoMap,
-      background: "linear-gradient(90deg, #9124FF 0%, #FF6682 100%)",
-      color: "#FFFFFF",
+      color: "#E154A4",
+      background: hexToRgba("#E154A4", 0.1),
     },
   },
   {
     keys: ["pesquisa qualitativa", "pesq qualitativa", "pesq. qualitativa"],
     style: {
-      label: "Pesq. Qualitativa",
+      label: "Pesquisa Qualitativa",
       Icon: IconInsights,
-      background: "linear-gradient(90deg, #F48700 0%, #F2E461 100%)",
-      color: "#2B2B2B",
+      color: "#00B6C3",
+      background: hexToRgba("#00B6C3", 0.1),
     },
   },
   {
@@ -93,8 +117,8 @@ const PROJECT_CATEGORY_MAP = buildChipMap([
     style: {
       label: "Jornada",
       Icon: IconJourney,
-      background: "linear-gradient(90deg, #0B69CA 0%, #12B4FF 100%)",
-      color: "#FFFFFF",
+      color: "#FD6583",
+      background: hexToRgba("#FD6583", 0.1),
     },
   },
   {
@@ -102,8 +126,8 @@ const PROJECT_CATEGORY_MAP = buildChipMap([
     style: {
       label: "Insights",
       Icon: IconInsights,
-      background: "linear-gradient(90deg, #A4A2F5 0%, #DDB2F1 100%)",
-      color: "#2B2B2B",
+      color: "#E3AD45",
+      background: hexToRgba("#E3AD45", 0.1),
     },
   },
   {
@@ -111,8 +135,8 @@ const PROJECT_CATEGORY_MAP = buildChipMap([
     style: {
       label: "Discovery",
       Icon: IconInsights,
-      background: "linear-gradient(90deg, #E5A444 0%, #F2E461 100%)",
-      color: "#2B2B2B",
+      color: "#C3005B",
+      background: hexToRgba("#C3005B", 0.1),
     },
   },
   {
@@ -120,8 +144,8 @@ const PROJECT_CATEGORY_MAP = buildChipMap([
     style: {
       label: "Prototipação",
       Icon: IcoPenTool,
-      background: "linear-gradient(90deg, #FF9A62 0%, #FF6682 100%)",
-      color: "#FFFFFF",
+      color: "#F48700",
+      background: hexToRgba("#F48700", 0.1),
     },
   },
   {
@@ -129,8 +153,8 @@ const PROJECT_CATEGORY_MAP = buildChipMap([
     style: {
       label: "Validação",
       Icon: IcoAward,
-      background: "linear-gradient(90deg, #0EE2C0 0%, #0B69CA 100%)",
-      color: "#05335E",
+      color: "#4CAE00",
+      background: hexToRgba("#4CAE00", 0.1),
     },
   },
   {
@@ -138,8 +162,8 @@ const PROJECT_CATEGORY_MAP = buildChipMap([
     style: {
       label: "Acompanhamento",
       Icon: IcoData,
-      background: "linear-gradient(90deg, #DDB2F1 0%, #A4A2F5 100%)",
-      color: "#2B2B2B",
+      color: "#0969CA",
+      background: hexToRgba("#0969CA", 0.1),
     },
   },
 ]);
@@ -147,8 +171,8 @@ const PROJECT_CATEGORY_MAP = buildChipMap([
 const DEFAULT_ARTIFACT_STYLE: ChipStyle = {
   label: "Artefato",
   Icon: IcoMap,
-  background: "linear-gradient(90deg, rgba(11,105,202,0.18) 0%, rgba(145,36,255,0.18) 100%)",
-  color: "#0B3F92",
+  color: "#0969CA",
+  background: hexToRgba("#0969CA", 0.1),
 };
 
 const ARTIFACT_TYPE_MAP = buildChipMap([
@@ -157,8 +181,8 @@ const ARTIFACT_TYPE_MAP = buildChipMap([
     style: {
       label: "Persona",
       Icon: IcoTaskSquare,
-      background: "linear-gradient(90deg, #FF6682 0%, #F25F4C 100%)",
-      color: "#FFFFFF",
+      color: "#9124FF",
+      background: hexToRgba("#9124FF", 0.1),
     },
   },
   {
@@ -166,8 +190,8 @@ const ARTIFACT_TYPE_MAP = buildChipMap([
     style: {
       label: "Chat",
       Icon: IconInsights,
-      background: "linear-gradient(90deg, #F48700 0%, #F2E461 100%)",
-      color: "#2B2B2B",
+      color: "#00B6C3",
+      background: hexToRgba("#00B6C3", 0.1),
     },
   },
   {
@@ -175,8 +199,8 @@ const ARTIFACT_TYPE_MAP = buildChipMap([
     style: {
       label: "Jornada",
       Icon: IconJourney,
-      background: "linear-gradient(90deg, #0B69CA 0%, #12B4FF 100%)",
-      color: "#FFFFFF",
+      color: "#FD6583",
+      background: hexToRgba("#FD6583", 0.1),
     },
   },
   {
@@ -184,8 +208,8 @@ const ARTIFACT_TYPE_MAP = buildChipMap([
     style: {
       label: "Roadmap",
       Icon: IcoMap,
-      background: "linear-gradient(90deg, #9124FF 0%, #FF6682 100%)",
-      color: "#FFFFFF",
+      color: "#E154A4",
+      background: hexToRgba("#E154A4", 0.1),
     },
   },
   {
@@ -193,8 +217,8 @@ const ARTIFACT_TYPE_MAP = buildChipMap([
     style: {
       label: "Tarefas",
       Icon: IcoTaskSquare,
-      background: "linear-gradient(90deg, #FF9A62 0%, #FF6682 100%)",
-      color: "#FFFFFF",
+      color: "#F48700",
+      background: hexToRgba("#F48700", 0.1),
     },
   },
   {
@@ -202,8 +226,8 @@ const ARTIFACT_TYPE_MAP = buildChipMap([
     style: {
       label: "Design",
       Icon: IcoPenTool,
-      background: "linear-gradient(90deg, #A4A2F5 0%, #DDB2F1 100%)",
-      color: "#2B2B2B",
+      color: "#F48700",
+      background: hexToRgba("#F48700", 0.1),
     },
   },
   {
@@ -211,8 +235,8 @@ const ARTIFACT_TYPE_MAP = buildChipMap([
     style: {
       label: "Conquista",
       Icon: IcoAward,
-      background: "linear-gradient(90deg, #0EE2C0 0%, #0B69CA 100%)",
-      color: "#05335E",
+      color: "#4CAE00",
+      background: hexToRgba("#4CAE00", 0.1),
     },
   },
   {
@@ -220,8 +244,8 @@ const ARTIFACT_TYPE_MAP = buildChipMap([
     style: {
       label: "Analytics",
       Icon: IcoData,
-      background: "linear-gradient(90deg, #DDB2F1 0%, #A4A2F5 100%)",
-      color: "#2B2B2B",
+      color: "#0969CA",
+      background: hexToRgba("#0969CA", 0.1),
     },
   },
 ]);
