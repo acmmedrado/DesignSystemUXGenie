@@ -27,14 +27,6 @@ export function BottomMenu() {
     );
     if (current) {
       setActiveItem(current.name);
-      return;
-    }
-
-    if (
-      location.pathname.startsWith("/persona") ||
-      location.pathname.startsWith("/artefatos")
-    ) {
-      setActiveItem("Artefatos");
     }
   }, [location.pathname]);
 

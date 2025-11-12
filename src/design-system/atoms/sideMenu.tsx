@@ -25,18 +25,12 @@ export function SideMenu() {
     const current = menuItems.find((item) =>
       item.path ? location.pathname.startsWith(item.path) : false
     );
-
     if (current) {
       setActiveItem(current.name);
-      return;
-    }
-
-    if (location.pathname.startsWith("/persona") || location.pathname.startsWith("/artefatos")) {
-      setActiveItem("Artefatos");
     }
   }, [location.pathname]);
 
-  const handleItemClick = (item: MenuItem) => {
+  const handleItemClick = (item: (typeof menuItems)[number]) => {
     if (item.path) {
       navigate(item.path);
       return;
@@ -46,30 +40,30 @@ export function SideMenu() {
   };
 
   return (
-    <div className="flex h-full w-[300px] flex-col bg-white border-r border-[var(--light-silver)]">
-      <div className="flex flex-col items-center justify-start gap-6 py-10">
-        {menuItems.map((item) => {
-          const isActive = item.name === activeItem;
-          const color = isActive ? "var(--verdigris)" : "var(--independence)";
+    <div className="flex overflow-y-auto flex-col items-center justify-start py-[42px] bg-white min-w-[104px] rounded-r-[20px] gap-6 border-r border-transparent [@media_(max-height:768px)]:border-[var(--light-silver)] [@media_(max-height:768px)]:rounded-none">
+      {menuItems.map((item) => {
+        const isActive = item.name === activeItem;
+        const color = isActive ? "var(--verdigris)" : "var(--independence)";
 
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => handleItemClick(item)}
-              className="relative flex flex-col items-center gap-2"
-            >
-              {isActive && (
-                <span className="absolute -left-4 top-1/2 h-[64px] w-1 -translate-y-1/2 rounded-r-full bg-[var(--verdigris)]" />
-              )}
-              <item.Icon size="24" color={color} variant="Linear" />
-              <span style={{ color }} className="typo-body-2">
+        return (
+          <div
+            key={item.id}
+            onClick={() => handleItemClick(item)}
+            className="relative flex flex-row items-center justify-center px-3 py-3 cursor-pointer"
+          >
+            {isActive && (
+              <div className="fixed left-0 bg-[var(--verdigris)] h-[73px] w-1 rounded-r-[50px]"></div>
+            )}
+
+            <div className="flex flex-col gap-[8px] items-center">
+              <item.Icon size="24" color={color} variant={"Linear"} />
+              <p style={{ color: color }} className="typo-body-2">
                 {item.name}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+              </p>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

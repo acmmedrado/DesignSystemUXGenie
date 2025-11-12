@@ -4,7 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 
 import { AppLayout } from "@/layouts/AppLayout";
 import { Input } from "@/design-system/atoms/input";
-import { cn } from "@/lib/utils";
+import {
+  ArtifactsTable,
+  type ArtifactRow,
+} from "@/design-system/components/ArtifactsTable";
 import {
   fetchAllPersonas,
   type PersonaListRecord,
@@ -16,29 +19,48 @@ const normalize = (value: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 
-function buildPersonaEntries(persona: PersonaListRecord) {
-  const name = persona.name || "Persona sem nome";
+type ArtifactRowWithSearch = ArtifactRow & { searchText: string };
+
+function buildPersonaEntries(persona: PersonaListRecord): ArtifactRowWithSearch[] {
+  const name = persona.name?.trim() || "Persona sem nome";
+  const updatedAt = persona.updatedAt ?? persona.createdAt ?? null;
+  const personaDescription =
+    persona.info?.trim() || persona.characteristic?.trim() || null;
   const baseSearch = normalize(
     `${name} ${persona.characteristic ?? ""} ${persona.info ?? ""}`
   );
 
-  const toEntry = (
-    suffix: "persona" | "chat" | "journey",
-    subtitle: string,
-    path: string
-  ) => ({
-    id: `${persona.id}-${suffix}`,
-    title: name,
-    subtitle,
-    path,
-    searchText: `${baseSearch} ${suffix}`,
-  });
-
-  return [
-    toEntry("persona", "Persona", `/persona/${persona.id}`),
-    toEntry("chat", "Chat", `/persona/chat/${persona.id}`),
-    toEntry("journey", "Jornada", `/persona/${persona.id}/journey`),
+  const entries: ArtifactRowWithSearch[] = [
+    {
+      id: `${persona.id}-persona`,
+      name,
+      type: "persona",
+      description: personaDescription,
+      updatedAt,
+      path: `/persona/${persona.id}`,
+      searchText: `${baseSearch} persona perfil`,
+    },
+    {
+      id: `${persona.id}-chat`,
+      name,
+      type: "chat",
+      description: `Converse com ${name} e registre insights.`,
+      updatedAt,
+      path: `/persona/chat/${persona.id}`,
+      searchText: `${baseSearch} chat conversa entrevista`,
+    },
+    {
+      id: `${persona.id}-journey`,
+      name,
+      type: "journey",
+      description: `Visualize o mapa de jornada de ${name}.`,
+      updatedAt,
+      path: `/persona/${persona.id}/journey`,
+      searchText: `${baseSearch} journey jornada mapa experiencia`,
+    },
   ];
+
+  return entries;
 }
 
 export function Artifacts() {
@@ -70,6 +92,10 @@ export function Artifacts() {
       entry.searchText.includes(normalizedQuery)
     );
   }, [personaEntries, search]);
+
+  const tableRows = useMemo(() => {
+    return filteredEntries.map(({ searchText, ...row }) => row);
+  }, [filteredEntries]);
 
   const handleNavigate = (path: string) => {
     navigate(path);
@@ -121,27 +147,7 @@ export function Artifacts() {
                 Nenhum resultado encontrado.
               </div>
             ) : (
-              <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                {filteredEntries.map((entry) => (
-                  <li key={entry.id}>
-                    <button
-                      type="button"
-                      onClick={() => handleNavigate(entry.path)}
-                      className={cn(
-                        "flex w-full flex-col gap-2 rounded-xl border border-transparent bg-white px-4 py-3 text-left transition",
-                        "hover:border-[var(--light-silver)] hover:bg-[var(--ghost-white)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--verdigris)]"
-                      )}
-                    >
-                      <span className="typo-overline text-[var(--manatee)]">
-                        {entry.subtitle}
-                      </span>
-                      <span className="typo-body-2 text-[var(--dark-charcoal)] line-clamp-2">
-                        {entry.title}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <ArtifactsTable data={tableRows} onOpen={handleNavigate} />
             )}
           </div>
         </section>
