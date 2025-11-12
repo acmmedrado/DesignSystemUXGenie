@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 
 import { AppLayout } from "@/layouts/AppLayout";
-import { Input } from "@/design-system/atoms/input";
+import TextFieldSearch from "@/design-system/atoms/TextFieldSearch";
 import {
   ArtifactsTable,
   type ArtifactRow,
@@ -119,37 +119,34 @@ export function Artifacts() {
           </p>
         </header>
 
-        <section className="flex flex-col gap-6">
-          <label className="flex flex-col gap-2 text-left" htmlFor="artifacts-search">
-            <span className="typo-overline text-[var(--manatee)] uppercase tracking-[0.1em]">
-              Explorar personas
-            </span>
-            <Input
-              id="artifacts-search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Buscar persona, chat ou jornada"
-              aria-label="Buscar persona, chat ou jornada"
-            />
-          </label>
+        <section className="bg-white flex flex-col rounded-[8px] p-3 gap-3 min-w-0">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between w-full min-w-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="typo-h6 text-[var(--dark-charcoal)]">Artefatos</span>
+            </div>
 
-          <div className="flex flex-col gap-4">
-            {isLoading ? (
-              <div className="rounded-xl border border-dashed border-[var(--light-silver)] bg-white px-4 py-6 text-sm text-[var(--manatee)]">
-                Carregando personas...
-              </div>
-            ) : isError ? (
-              <div className="rounded-xl border border-[var(--poppy, #f25f4c)] bg-white px-4 py-6 text-sm text-[var(--poppy, #f25f4c)]">
-                Não foi possível carregar as personas. Tente novamente mais tarde.
-              </div>
-            ) : filteredEntries.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[var(--light-silver)] bg-white px-4 py-6 text-sm text-[var(--manatee)]">
-                Nenhum resultado encontrado.
-              </div>
-            ) : (
-              <ArtifactsTable data={tableRows} onOpen={handleNavigate} />
-            )}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto min-w-0">
+              <TextFieldSearch
+                value={search}
+                onValueChange={setSearch}
+                onEnter={(value) => setSearch(value.trim())}
+                placeholder="Buscar persona, chat ou jornada"
+                className="flex-1 min-w-0"
+              />
+            </div>
           </div>
+
+          {isLoading ? (
+            <div className="flex h-full min-h-[200px] items-center justify-center text-center text-sm text-[var(--manatee)]">
+              Carregando personas...
+            </div>
+          ) : isError ? (
+            <div className="flex h-full min-h-[200px] items-center justify-center text-center text-sm text-[var(--poppy, #f25f4c)]">
+              Não foi possível carregar as personas. Tente novamente mais tarde.
+            </div>
+          ) : (
+            <ArtifactsTable data={tableRows} onOpen={handleNavigate} />
+          )}
         </section>
       </div>
     </AppLayout>

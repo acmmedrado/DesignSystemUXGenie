@@ -52,7 +52,7 @@ export function SideMenu() {
             className="relative flex flex-row items-center justify-center px-3 py-3 cursor-pointer"
           >
             {isActive && (
-              <div className="fixed left-0 bg-[var(--verdigris)] h-[73px] w-1 rounded-r-[50px]"></div>
+              <div className="absolute left-0 top-1/2 -translate-y-1/2 bg-[var(--verdigris)] h-[73px] w-1 rounded-r-[50px]"></div>
             )}
 
             <div className="flex flex-col gap-[8px] items-center">
