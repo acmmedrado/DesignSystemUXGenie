@@ -29,7 +29,7 @@ export function Layout({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const { data: journeys = [], isFetching: isFetchingJourneys } = useQuery({
+  const { data: journeys = [] } = useQuery({
     queryKey: ["journey", personaId],
     queryFn: () => fetchJourney(personaId),
     enabled: !!personaId,
@@ -39,6 +39,8 @@ export function Layout({
   const { mutateAsync: applyJourneyStudy, isPending } = useMutation({
     mutationFn: () => createJourney(personaId),
   });
+
+  const isCreatingJourney = isPending;
 
   async function handleApplyStudy() {
     if (journeys.length > 0) {
@@ -139,8 +141,12 @@ export function Layout({
 
               <button
                 type="button"
-                className="btn btn--square btn--degrade btn--icon-right"
+                className={`btn btn--square btn--degrade btn--icon-right${
+                  isCreatingJourney ? " is-loading" : ""
+                }`}
                 onClick={handleApplyStudy}
+                disabled={isCreatingJourney}
+                aria-busy={isCreatingJourney}
               >
                 <span className="btn__label">Criar artefatos de UX</span>
                 <span className="btn__icon">
