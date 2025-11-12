@@ -104,7 +104,7 @@ export function Artifacts() {
   return (
     <AppLayout>
       <div className="flex flex-col gap-8 pb-6">
-        <header className="flex flex-col gap-4">
+        {/* <header className="flex flex-col gap-4">
           <div>
             <span className="typo-overline text-[var(--verdigris)] uppercase tracking-[0.1em]">
               Artefatos
@@ -117,7 +117,7 @@ export function Artifacts() {
             Utilize a busca para acessar rapidamente as personas cadastradas,
             seus chats dedicados e os mapas de jornada correspondentes.
           </p>
-        </header>
+        </header> */}
 
         <section className="bg-white flex flex-col rounded-[8px] p-3 gap-3 min-w-0">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between w-full min-w-0">

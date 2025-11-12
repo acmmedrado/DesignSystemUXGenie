@@ -354,7 +354,7 @@ export function ArtifactsTable({ data, onOpen }: ArtifactTableProps) {
   });
 
   return (
-    <div className="w-full rounded-[12px] bg-[var(--tbl-wrapper-bg,#F3F4F6)] p-2 md:p-3">
+    <div className="w-full">
       <div className="md:hidden rounded-[12px] bg-white overflow-hidden">
         <div className="p-3">
           <MobileList

@@ -14,7 +14,7 @@ export function AppLayout({ children }: LayoutProps) {
 
       <div className="flex flex-row overflow-hidden">
         {/* SideMenu só no desktop */}
-        <nav className="hidden lg:flex flex-shrink-0 items-start !py-6">
+        <nav className="hidden lg:flex flex-shrink-0 items-center !py-6">
           <SideMenu />
         </nav>
 
