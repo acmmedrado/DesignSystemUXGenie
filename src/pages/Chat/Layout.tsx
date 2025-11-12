@@ -18,10 +18,6 @@ export function Layout({ children, noBottomPadding }: LayoutProps) {
       </header>
 
       <div className="flex flex-1 overflow-hidden">
-        {/* SideMenu apenas em desktop */}
-        <aside className="hidden lg:flex flex-shrink-0 items-start">
-          <SideMenu />
-        </aside>
 
         {/* Conteúdo principal com scroll interno */}
         <main

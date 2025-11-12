@@ -6,6 +6,8 @@ import { useProjectDialog } from "@/contexts/ProjectDialogContext";
 
 // Ícones (cada arquivo direto no DS, sem barrel)
 import IcoArrowDown from "@/design-system/icons/IcoArrowDown";
+import IcoFilter from "@/design-system/icons/IcoFilter";
+import IcoSetting from "@/design-system/icons/IcoSetting";
 
 // Logo de marca
 import LogoGenieUXColor from "@/design-system/brand/LogoGenieUXColor";
@@ -148,12 +150,38 @@ export function TopBar() {
       <div className={styles.right}>
         {!isMobile && (
           <div className={styles.actionsInline} aria-label="Ações principais">
+
+             <button
+              type="button"
+              className="btn btn--square btn--degrade-teal"
+              onClick={handleStartStudy}
+            >
+              <span className="btn__label">Criar projeto</span>
+            </button>
+
+            
             <button
               type="button"
               className="btn btn--square btn--degrade"
               onClick={handleStartStudy}
             >
-              <span className="btn__label">Começar novo estudo</span>
+              <span className="btn__label">Explorar templates</span>
+            </button>
+
+            <button
+              type="button"
+              className="iconBtn"
+              aria-label="Filtros"
+            >
+              <IcoFilter size="20" color="var(--dark-charcoal)" />
+            </button>
+
+            <button
+              type="button"
+              className="iconBtn"
+              aria-label="Configurações"
+            >
+              <IcoSetting size="20" color="var(--dark-charcoal)" />
             </button>
           </div>
         )}

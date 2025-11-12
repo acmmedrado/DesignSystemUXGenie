@@ -7,7 +7,16 @@ type Props = React.SVGProps<SVGSVGElement> & {
 };
 
 const IconInsights = React.forwardRef<SVGSVGElement, Props>(
-  ({ size = 18, color = "currentColor", strokeWidth = 1.5, className, ...rest }, ref) => (
+  (
+    {
+      size = 18,
+      color = "currentColor",
+      strokeWidth = 1.5,
+      className,
+      ...rest
+    },
+    ref
+  ) => (
     <svg
       ref={ref}
       width={size}

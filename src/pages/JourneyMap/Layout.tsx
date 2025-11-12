@@ -1,4 +1,4 @@
-import { SideMenu } from "@/design-system/atoms/sideMenu";
+import IcoMagicpen from "@/design-system/icons/IcoMagicpen";
 import { BottomMenu } from "@/design-system/atoms/bottomMenu";
 import { TopBar } from "@/design-system/atoms/topBar";
 import { JourneyHeader } from "@/pages/JourneyMap/components/JourneyHeader";
@@ -18,7 +18,12 @@ type LayoutProps = {
  * - Mantém espaçamento e estrutura
  * - Remove qualquer cor de fundo das divisões internas
  */
-export function Layout({ children, header, backHref, backLabel = "Voltar" }: LayoutProps) {
+export function Layout({
+  children,
+  header,
+  backHref,
+  backLabel = "Voltar",
+}: LayoutProps) {
   const navigate = useNavigate();
 
   const handleBack = () => {
@@ -46,11 +51,6 @@ export function Layout({ children, header, backHref, backLabel = "Voltar" }: Lay
       </header>
       {/* === CONTEÚDO PRINCIPAL === */}
       <div className="flex flex-row flex-1 min-h-0">
-        {/* === SIDEMENU (DESKTOP) === */}
-        <nav className="hidden lg:flex flex-shrink-0 items-start !py-6">
-          <SideMenu />
-        </nav>
-
         {/* === ÁREA CENTRAL === */}
         <div
           className="
@@ -64,17 +64,46 @@ export function Layout({ children, header, backHref, backLabel = "Voltar" }: Lay
           "
         >
           <div className="flex flex-col gap-4 flex-shrink-0">
-            <div className="flex justify-start">
-              <button
-                type="button"
-                className="btn btn--square btn--degrade btn--outline btn--icon-left"
-                onClick={handleBack}
-              >
-                <span className="btn__icon">
+            {/* === BARRA DE BOTÕES === */}
+            <div
+              className="
+                          flex flex-wrap
+                          items-center
+                          justify-between
+                          gap-3
+                          sticky top-0 z-20
+                          bg-[var(--ghost-white)]
+                          py-2
+                        "
+            >
+              <div className="flex w-full items-center justify-start sm:w-auto">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (backHref) {
+                      navigate(backHref);
+                    } else {
+                      navigate(-1);
+                    }
+                  }}
+                  className="iconBtn"
+                  aria-label="Filtros"
+                >
                   <IcoArrowLeft size={20} color="currentColor" />
-                </span>
-                <span className="btn__label">{backLabel}</span>
-              </button>
+                </button>
+              </div>
+
+              <div className="flex flex-wrap gap-3 justify-end w-full sm:w-auto">
+                <button
+                  type="button"
+                  className="btn btn--square btn--degrade btn--icon-right"
+                >
+                  <span className="btn__label">Entrevistar Persona</span>
+                  <span className="btn__icon">
+                    <IcoMagicpen size={20} color="currentColor" />
+                  </span>
+                </button>
+              </div>
             </div>
 
             {/* === CABEÇALHO (SEM FUNDO) === */}

@@ -32,42 +32,6 @@
     --topbar-bg: var(--ghost-white, #f9f9f9);
 }
 
-/* Botões de ícone */
-.iconBtn {
-    height: var(--topbar-item-h);
-    width: var(--topbar-item-h);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--topbar-bg);
-    border: 1px solid var(--topbar-border);
-    border-radius: var(--topbar-radius);
-    cursor: pointer;
-    transition: background-color .2s ease, box-shadow .2s ease, border-color .2s ease, transform .05s ease;
-    -webkit-tap-highlight-color: transparent;
-}
-
-.iconBtn:hover {
-    background-color: #fff;
-    box-shadow: 0 6px 10px rgba(0, 0, 0, .06);
-    border-color: var(--light-silver);
-}
-
-.iconBtn:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--purple) 30%, transparent);
-}
-
-.iconBtn:active {
-    transform: translateY(.5px);
-}
-
-/* dá um respiro visual entre degradê e os ícones (evita “risquinho”) */
-.actionsInline> :global(.btn)+.iconBtn,
-.actionsInline .iconBtn+.iconBtn {
-    margin-left: 2px;
-}
-
 /* Cápsula do usuário */
 .user {
     height: var(--topbar-item-h);

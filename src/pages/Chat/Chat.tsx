@@ -87,7 +87,8 @@ export function Chat() {
       console.error("Failed to send chat prompt.", error);
       const { title, description } = parseApiError(error, {
         fallbackMessage: "Não foi possível enviar sua mensagem.",
-        unexpectedMessage: "Não foi possível enviar sua mensagem. Tente novamente.",
+        unexpectedMessage:
+          "Não foi possível enviar sua mensagem. Tente novamente.",
       });
 
       toast.error(title, description ? { description } : undefined);
@@ -101,12 +102,12 @@ export function Chat() {
     setValue("prompt", text, { shouldValidate: true });
   const handleClearChat = () => setInteractions([]);
 
+  // função corrigida de voltar
   const handleBackToPersona = () => {
     if (personaId) {
       navigate(`/persona/${personaId}`);
       return;
     }
-
     navigate("/projetos");
   };
 
@@ -149,23 +150,21 @@ export function Chat() {
     <Layout>
       <div className="flex flex-col h-full w-full items-center">
         <div className="flex flex-col flex-1 w-full max-w-[801px] overflow-hidden">
+          {/* botão de voltar corrigido */}
           <div className="flex justify-start pb-3">
             <button
               type="button"
-              className="btn btn--square btn--degrade btn--outline btn--icon-left"
               onClick={handleBackToPersona}
+              className="iconBtn"
+              aria-label="Voltar"
             >
-              <span className="btn__icon">
-                <IcoArrowLeft size={20} color="currentColor" />
-              </span>
-              <span className="btn__label">Voltar para persona</span>
+              <IcoArrowLeft size={20} color="currentColor" />
             </button>
           </div>
 
           {/* área rolável com o header da persona fixo */}
           <div className="flex-1 overflow-y-auto custom-scrollbar px-2">
             <div className="w-full max-w-[801px] mx-auto pb-4">
-              {/* cabeçalho fixo dentro do scroll */}
               <div className="personaHeader flex flex-col items-center text-center bg-[var(--ghost-white)] pt-4 pb-4">
                 <span className="typo-h4 text-[var(--dark-charcoal)]">
                   {persona.name}

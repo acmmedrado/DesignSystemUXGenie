@@ -2,6 +2,7 @@ import type { ComponentType, SVGProps } from "react";
 
 import IcoMap from "@/design-system/icons/IcoMap";
 import IcoTaskSquare from "@/design-system/icons/IcoTaskSquare";
+import IcoUserOctagon from "@/design-system/icons/IcoUserOctagon";
 import IconJourney from "@/design-system/icons/IconJourney";
 import IconInsights from "@/design-system/icons/IconInsights";
 import IcoPenTool from "@/design-system/icons/IcoPenTool";
@@ -89,9 +90,9 @@ const PROJECT_CATEGORY_MAP = buildChipMap([
     keys: ["persona", "personas"],
     style: {
       label: "Persona",
-      Icon: IcoTaskSquare,
-      color: "#9124FF",
-      background: hexToRgba("#9124FF", 0.1),
+      Icon: IcoUserOctagon,
+      color: "#5D00BB",
+      background: hexToRgba("#5D00BB", 0.1),
     },
   },
   {
@@ -180,18 +181,18 @@ const ARTIFACT_TYPE_MAP = buildChipMap([
     keys: ["persona"],
     style: {
       label: "Persona",
-      Icon: IcoTaskSquare,
-      color: "#9124FF",
-      background: hexToRgba("#9124FF", 0.1),
+      Icon: IcoUserOctagon,
+      color: "#5D00BB",
+      background: hexToRgba("#5D00BB", 0.1),
     },
   },
   {
     keys: ["chat", "conversa", "entrevista"],
     style: {
-      label: "Chat",
+      label: "Insights",
       Icon: IconInsights,
-      color: "#00B6C3",
-      background: hexToRgba("#00B6C3", 0.1),
+      color: "#E3AD45",
+      background: hexToRgba("#E3AD45", 0.1),
     },
   },
   {

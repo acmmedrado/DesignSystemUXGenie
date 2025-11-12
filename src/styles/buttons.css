@@ -442,3 +442,143 @@
     cursor: not-allowed;
   }
 }
+
+/* ==========================================================
+   Variação – Degradê Teal (#00B6C3)
+   ========================================================== */
+
+/* ---------- Preenchido ---------- */
+.btn--degrade-teal {
+  background: #00B6C3;
+  color: var(--btn-text-on-fill);
+  border: 1px solid #00B6C3;
+}
+
+.btn--degrade-teal:hover:not(:disabled):not([aria-disabled="true"]):not(.is-loading) {
+  background: #fff;
+  border: 1px solid #00B6C3;
+  color: #00B6C3;
+  box-shadow: var(--btn-shadow-hover);
+}
+
+.btn--degrade-teal:active:not(:disabled):not([aria-disabled="true"]):not(.is-loading) {
+  filter: brightness(0.95);
+  transform: translateY(1px);
+}
+
+/* ---------- Outline ---------- */
+.btn--degrade-teal.btn--outline {
+  background: #fff;
+  border: 1px solid #00B6C3;
+  color: #00B6C3;
+}
+
+.btn--degrade-teal.btn--outline:hover:not(:disabled):not([aria-disabled="true"]):not(.is-loading) {
+  background: linear-gradient(90deg, #00B6C3 0%, #00D1A3 100%);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: var(--btn-shadow-hover);
+}
+
+/* ---------- Ícone ---------- */
+.btn--degrade-teal .btn__icon svg {
+  stroke: currentColor;
+  width: 18px;
+  height: 18px;
+  transition: transform 0.2s ease, stroke 0.2s ease;
+}
+
+.btn--degrade-teal:hover .btn__icon svg {
+  transform: translateX(2px);
+}
+
+/* ---------- Formatos ---------- */
+.btn--degrade-teal.btn--round {
+  border-radius: var(--btn-radius-round);
+  padding: calc(var(--btn-pad-round-y) + var(--btn-descender-fix)) var(--btn-pad-round-x);
+}
+
+.btn--degrade-teal.btn--square {
+  border-radius: var(--btn-radius-square);
+  padding: calc(var(--btn-pad-square-y) + var(--btn-descender-fix)) var(--btn-pad-square-x);
+}
+
+/* ---------- Ícone-only ---------- */
+.btn--degrade-teal.btn--icon-only {
+  width: var(--btn-height);
+  height: var(--btn-height);
+  padding: 0;
+  border-radius: var(--btn-radius-round);
+  background: linear-gradient(90deg, #00B6C3 0%, #00D1A3 100%);
+  color: #fff;
+}
+
+.btn--degrade-teal.btn--icon-only:hover {
+  filter: brightness(1.05);
+  box-shadow: var(--btn-shadow-hover);
+}
+
+/* ---------- Estados ---------- */
+.btn--degrade-teal:disabled,
+.btn--degrade-teal[aria-disabled="true"],
+.btn--degrade-teal.is-disabled {
+  background: var(--btn-disabled-bg);
+  color: var(--btn-disabled-text);
+  border-color: var(--btn-disabled-bg);
+}
+
+.btn--degrade-teal.btn--outline:disabled,
+.btn--degrade-teal.btn--outline[aria-disabled="true"],
+.btn--degrade-teal.btn--outline.is-disabled {
+  background: var(--btn-white);
+  color: var(--btn-text-muted);
+  border-color: var(--btn-disabled-bg);
+}
+
+/* ---------- Loading ---------- */
+.btn--degrade-teal.is-loading::after,
+.btn--degrade-teal[aria-busy="true"]::after {
+  color: var(--btn-text-on-fill);
+}
+
+
+/* ==========================================================
+   Botão de icone
+   ========================================================== */
+
+
+/* Botões de ícone */
+.iconBtn {
+    height: var(--topbar-item-h);
+    width: var(--topbar-item-h);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--topbar-bg);
+    border: 1px solid var(--topbar-border);
+    border-radius: var(--topbar-radius);
+    cursor: pointer;
+    transition: background-color .2s ease, box-shadow .2s ease, border-color .2s ease, transform .05s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.iconBtn:hover {
+    background-color: #fff;
+    box-shadow: 0 6px 10px rgba(0, 0, 0, .06);
+    border-color: var(--light-silver);
+}
+
+.iconBtn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--purple) 30%, transparent);
+}
+
+.iconBtn:active {
+    transform: translateY(.5px);
+}
+
+/* dá um respiro visual entre degradê e os ícones (evita “risquinho”) */
+.actionsInline> :global(.btn)+.iconBtn,
+.actionsInline .iconBtn+.iconBtn {
+    margin-left: 2px;
+}

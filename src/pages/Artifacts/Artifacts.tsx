@@ -23,9 +23,11 @@ type ArtifactRowWithSearch = ArtifactRow & { searchText: string };
 
 function buildPersonaEntries(persona: PersonaListRecord): ArtifactRowWithSearch[] {
   const name = persona.name?.trim() || "Persona sem nome";
-  const updatedAt = persona.updatedAt ?? persona.createdAt ?? null;
+  // Ajustado: remove o acesso a persona.createdAt, que não existe no tipo
+  const updatedAt = persona.updatedAt ?? null;
   const personaDescription =
     persona.info?.trim() || persona.characteristic?.trim() || null;
+
   const baseSearch = normalize(
     `${name} ${persona.characteristic ?? ""} ${persona.info ?? ""}`
   );
@@ -101,24 +103,9 @@ export function Artifacts() {
     navigate(path);
   };
 
-  return (
+  return ( 
     <AppLayout>
       <div className="flex flex-col gap-8 pb-6">
-        {/* <header className="flex flex-col gap-4">
-          <div>
-            <span className="typo-overline text-[var(--verdigris)] uppercase tracking-[0.1em]">
-              Artefatos
-            </span>
-            <h1 className="typo-h5 text-[var(--independence)]">
-              Explore todas as personas e jornadas criadas
-            </h1>
-          </div>
-          <p className="max-w-3xl text-sm text-[var(--manatee)]">
-            Utilize a busca para acessar rapidamente as personas cadastradas,
-            seus chats dedicados e os mapas de jornada correspondentes.
-          </p>
-        </header> */}
-
         <section className="bg-white flex flex-col rounded-[8px] p-3 gap-3 min-w-0">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between w-full min-w-0">
             <div className="flex items-center gap-3 min-w-0">
@@ -130,7 +117,7 @@ export function Artifacts() {
                 value={search}
                 onValueChange={setSearch}
                 onEnter={(value) => setSearch(value.trim())}
-                placeholder="Buscar persona, chat ou jornada"
+                placeholder="Pesquisar"
                 className="flex-1 min-w-0"
               />
             </div>

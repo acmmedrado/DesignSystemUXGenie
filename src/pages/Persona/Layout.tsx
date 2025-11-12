@@ -1,4 +1,3 @@
-import { SideMenu } from "@/design-system/atoms/sideMenu";
 import { BottomMenu } from "@/design-system/atoms/bottomMenu";
 import { TopBar } from "@/design-system/atoms/topBar";
 import IcoMagicpen from "@/design-system/icons/IcoMagicpen";
@@ -6,7 +5,11 @@ import IcoArrowLeft from "@/design-system/icons/IcoArrowLeft";
 import { type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createJourney, fetchJourney, type JourneyRecord } from "@/services/journey";
+import {
+  createJourney,
+  fetchJourney,
+  type JourneyRecord,
+} from "@/services/journey";
 import { toast, Toaster } from "sonner";
 import { parseApiError } from "@/lib/parse-api-error";
 
@@ -17,7 +20,12 @@ type LayoutProps = {
   backLabel?: string;
 };
 
-export function Layout({ children, personaId, backHref, backLabel = "Voltar" }: LayoutProps) {
+export function Layout({
+  children,
+  personaId,
+  backHref,
+  backLabel = "Voltar",
+}: LayoutProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -44,7 +52,9 @@ export function Layout({ children, personaId, backHref, backLabel = "Voltar" }: 
       queryClient.setQueryData<JourneyRecord[]>(
         ["journey", personaId],
         (previous = []) => {
-          const withoutDuplicate = previous.filter((item) => item.id !== journey.id);
+          const withoutDuplicate = previous.filter(
+            (item) => item.id !== journey.id
+          );
           return [journey, ...withoutDuplicate];
         }
       );
@@ -54,7 +64,8 @@ export function Layout({ children, personaId, backHref, backLabel = "Voltar" }: 
       console.error("Failed to apply journey study.", error);
       const { title, description } = parseApiError(error, {
         fallbackMessage: "Não foi possível aplicar o estudo.",
-        unexpectedMessage: "Não foi possível aplicar o estudo. Tente novamente.",
+        unexpectedMessage:
+          "Não foi possível aplicar o estudo. Tente novamente.",
       });
 
       toast.error(title, description ? { description } : undefined);
@@ -77,11 +88,6 @@ export function Layout({ children, personaId, backHref, backLabel = "Voltar" }: 
 
       {/* Conteúdo principal */}
       <div className="flex flex-row overflow-hidden">
-        {/* SideMenu apenas no desktop */}
-        <nav className="hidden lg:flex flex-shrink-0 items-start !py-6">
-          <SideMenu />
-        </nav>
-
         {/* Área central responsiva */}
         <div
           className="
@@ -96,19 +102,18 @@ export function Layout({ children, personaId, backHref, backLabel = "Voltar" }: 
           {/* === BARRA DE BOTÕES === */}
           <div
             className="
-              flex flex-wrap
-              items-center
-              justify-between
-              gap-3
-              sticky top-0 z-20
-              bg-[var(--ghost-white)]
-              py-2
+             flex flex-wrap
+                          items-center
+                          justify-between
+                          gap-3
+                          sticky top-0 z-20
+                          bg-[var(--ghost-white)]
+                          py-2
             "
           >
             <div className="flex w-full items-center justify-start sm:w-auto">
               <button
                 type="button"
-                className="btn btn--square btn--degrade btn--outline btn--icon-left"
                 onClick={() => {
                   if (backHref) {
                     navigate(backHref);
@@ -116,39 +121,30 @@ export function Layout({ children, personaId, backHref, backLabel = "Voltar" }: 
                     navigate(-1);
                   }
                 }}
+                className="iconBtn"
+                aria-label="Filtros"
               >
-                <span className="btn__icon">
-                  <IcoArrowLeft size={20} color="currentColor" />
-                </span>
-                <span className="btn__label">{backLabel}</span>
+                <IcoArrowLeft size={20} color="currentColor" />
               </button>
             </div>
 
             <div className="flex flex-wrap gap-3 justify-end w-full sm:w-auto">
               <button
                 type="button"
-                className="btn btn--square btn--degrade btn--icon-right"
+                className="btn btn--square btn--degrade btn--outline"
                 onClick={() => navigate(`/persona/chat/${personaId}`)}
               >
                 <span className="btn__label">Entrevistar Persona</span>
-                <span className="btn__icon">
-                  <IcoMagicpen size={20} color="currentColor" />
-                </span>
               </button>
 
               <button
                 type="button"
-                className="btn btn--square btn--degrade btn--outline"
+                className="btn btn--square btn--degrade btn--icon-right"
                 onClick={handleApplyStudy}
-                disabled={isPending || isFetchingJourneys}
-                aria-busy={isPending || isFetchingJourneys}
               >
-                <span className="btn__label">
-                  {isPending
-                    ? "Aplicando estudo..."
-                    : isFetchingJourneys
-                      ? "Verificando estudo..."
-                      : "Aplicar estudo"}
+                <span className="btn__label">Criar artefatos de UX</span>
+                <span className="btn__icon">
+                  <IcoMagicpen size={20} color="currentColor" />
                 </span>
               </button>
             </div>
