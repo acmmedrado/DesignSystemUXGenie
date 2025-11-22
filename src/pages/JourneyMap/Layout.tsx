@@ -4,7 +4,7 @@ import { TopBar } from "@/design-system/atoms/topBar";
 import { JourneyHeader } from "@/pages/JourneyMap/components/JourneyHeader";
 import IcoArrowLeft from "@/design-system/icons/IcoArrowLeft";
 import { type ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 type LayoutProps = {
   children: ReactNode;
@@ -25,6 +25,7 @@ export function Layout({
   backLabel = "Voltar",
 }: LayoutProps) {
   const navigate = useNavigate();
+  const { personaId } = useParams<{ personaId: string }>();
 
   const handleBack = () => {
     if (backHref) {
@@ -97,6 +98,7 @@ export function Layout({
                 <button
                   type="button"
                   className="btn btn--square btn--degrade btn--icon-right"
+                  onClick={() => personaId && navigate(`/persona/chat/${personaId}`)}
                 >
                   <span className="btn__label">Entrevistar Persona</span>
                   <span className="btn__icon">
