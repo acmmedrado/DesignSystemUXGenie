@@ -23,6 +23,7 @@ import { PrivacyPolicy } from "./pages/PrivacyPolicy/PrivacyPolicy";
 import { HelpCenter } from "./pages/HelpCenter/HelpCenter";
 import { Profile } from "@/pages/Profile/Profile";
 import { Artifacts } from "@/pages/Artifacts/Artifacts";
+import { PlatformEvaluation } from "@/pages/PlatformEvaluation/PlatformEvaluation";
 
 function App() {
   const [queryClient] = useState(() => new QueryClient());
@@ -58,6 +59,10 @@ function App() {
                     />
                     <Route path="central-de-ajuda" element={<HelpCenter />} />
                     <Route path="perfil" element={<Profile />} />
+                    <Route
+                      path="avaliar-plataforma"
+                      element={<PlatformEvaluation />}
+                    />
                   </Route>
                 </Routes>
               </MultiStepDialogProvider>

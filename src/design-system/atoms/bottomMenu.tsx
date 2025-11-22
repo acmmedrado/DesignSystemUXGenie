@@ -1,4 +1,4 @@
-import { Category2, Document, Folder2, Setting3 } from "iconsax-reactjs";
+import { Category2, Document, Folder2, Setting3, Star1 } from "iconsax-reactjs";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -12,8 +12,9 @@ type MenuItem = {
 const menuItems: MenuItem[] = [
   { id: 1, name: "Projetos", Icon: Folder2, path: "/projetos" },
   { id: 2, name: "Artefatos", Icon: Category2, path: "/artefatos" },
-  { id: 3, name: "Documentos", Icon: Document },
-  { id: 4, name: "Configurações", Icon: Setting3 },
+  { id: 3, name: "Avaliação", Icon: Star1, path: "/avaliar-plataforma" },
+  { id: 4, name: "Documentos", Icon: Document },
+  { id: 5, name: "Configurações", Icon: Setting3 },
 ];
 
 export function BottomMenu() {
