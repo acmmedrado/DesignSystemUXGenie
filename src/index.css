@@ -17,7 +17,13 @@
 }
 
 .sparkle-star__icon {
+  color: var(--spark-color, #f6d14f);
   filter: drop-shadow(0 4px 12px rgba(246, 209, 79, 0.35));
+}
+
+.sparkle-star__icon path {
+  fill: var(--spark-color, #f6d14f);
+  stroke: var(--spark-color, #f6d14f);
 }
 
 .sparkle-star__glow {
@@ -57,11 +63,12 @@
 
 .sparkle-star .spark {
   position: absolute;
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
+  width: 10px;
+  height: 10px;
   opacity: 0;
-  background: radial-gradient(circle, rgba(255, 243, 200, 0.95) 0%, rgba(246, 209, 79, 0.8) 60%, rgba(246, 209, 79, 0.1) 100%);
+  background: linear-gradient(145deg, rgba(255, 243, 200, 0.98), rgba(246, 209, 79, 0.72));
+  clip-path: polygon(50% 0%, 64% 35%, 100% 38%, 72% 60%, 82% 95%, 50% 75%, 18% 95%, 28% 60%, 0% 38%, 36% 35%);
+  filter: drop-shadow(0 0 6px rgba(246, 209, 79, 0.75));
   animation: sparkle 1.9s ease-in-out infinite;
 }
 
