@@ -72,6 +72,40 @@
   animation: sparkle 1.9s ease-in-out infinite;
 }
 
+.sparkle-star--hoverable .sparkle-star__glow,
+.sparkle-star--hoverable .sparkle-star__halo,
+.sparkle-star--hoverable .sparkle-star__orbit,
+.sparkle-star--hoverable .spark {
+  opacity: 0;
+  animation-play-state: paused;
+}
+
+.sparkle-star--hoverable .sparkle-star__icon {
+  filter: none;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.sparkle-star--hoverable .sparkle-star__icon.sparkle-star__pulse {
+  animation-play-state: paused;
+}
+
+.sparkle-star--hoverable:hover .sparkle-star__glow,
+.sparkle-star--hoverable:hover .sparkle-star__halo,
+.sparkle-star--hoverable:hover .sparkle-star__orbit,
+.sparkle-star--hoverable:hover .spark {
+  opacity: 1;
+  animation-play-state: running;
+}
+
+.sparkle-star--hoverable:hover .sparkle-star__icon {
+  filter: drop-shadow(0 4px 12px rgba(246, 209, 79, 0.35));
+  transform: scale(1.05);
+}
+
+.sparkle-star--hoverable:hover .sparkle-star__icon.sparkle-star__pulse {
+  animation-play-state: running;
+}
+
 .sparkle-1 {
   top: -10px;
   right: -12px;

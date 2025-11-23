@@ -77,7 +77,12 @@ export function BottomMenu() {
             className="flex flex-col items-center justify-center gap-1 px-2 py-1"
           >
             {item.name === "Avaliação" ? (
-              <AnimatedStarIcon size={24} color={starColor} active={isActive} />
+              <AnimatedStarIcon
+                size={24}
+                color={starColor}
+                active={isActive}
+                hoverOnly
+              />
             ) : (
               <item.Icon size="24" color={color} variant="Linear" />
             )}

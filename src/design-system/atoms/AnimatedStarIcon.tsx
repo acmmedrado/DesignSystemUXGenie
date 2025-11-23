@@ -6,12 +6,14 @@ interface AnimatedStarIconProps {
   size?: number;
   color?: string;
   active?: boolean;
+  hoverOnly?: boolean;
 }
 
 export function AnimatedStarIcon({
   size = 24,
   color = "#f6d14f",
   active = false,
+  hoverOnly = false,
 }: AnimatedStarIconProps) {
   const accentStyle: CSSProperties = {
     // allow callers to keep their own stroke color while we drive the glow
@@ -20,7 +22,14 @@ export function AnimatedStarIcon({
   };
 
   return (
-    <div className="sparkle-star" aria-hidden style={accentStyle}>
+    <div
+      className={clsx("sparkle-star", {
+        "sparkle-star--hoverable": hoverOnly,
+        "sparkle-star--active": active,
+      })}
+      aria-hidden
+      style={accentStyle}
+    >
       <span className="sparkle-star__glow" />
       <span className="sparkle-star__halo" />
       <span className="sparkle-star__orbit sparkle-star__orbit--1" />

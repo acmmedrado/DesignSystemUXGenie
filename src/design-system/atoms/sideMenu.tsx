@@ -82,7 +82,12 @@ export function SideMenu() {
 
             <div className="flex flex-col gap-[8px] items-center">
               {item.name === "Avaliação" ? (
-                <AnimatedStarIcon size={24} color={starColor} active={isActive} />
+                <AnimatedStarIcon
+                  size={24}
+                  color={starColor}
+                  active={isActive}
+                  hoverOnly
+                />
               ) : (
                 <item.Icon size="24" color={color} variant={"Linear"} />
               )}
