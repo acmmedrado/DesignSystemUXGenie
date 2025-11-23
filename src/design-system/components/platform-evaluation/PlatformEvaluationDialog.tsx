@@ -11,6 +11,7 @@ import { Textarea } from "@/design-system/atoms/textarea";
 import { Button } from "@/design-system/atoms/button";
 import { Progress } from "@/design-system/atoms/progress";
 import { useAuth } from "@/contexts/AuthContext";
+import { type CurrentUserResponse } from "@/services/user";
 import { usePlatformEvaluationDialog } from "@/contexts/PlatformEvaluationDialogContext";
 import { submitJourneyEvaluation } from "@/services/journey-evaluations";
 import { parseApiError } from "@/lib/parse-api-error";
@@ -206,6 +207,19 @@ function generateSessionId() {
   }
 
   return `sessao-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function resolveUserId(user: CurrentUserResponse | null) {
+  if (!user) return null;
+
+  const idCandidates = [
+    user.id,
+    (user as { user_id?: string }).user_id,
+    (user as { userId?: string }).userId,
+    (user as { user?: { id?: string } }).user?.id,
+  ];
+
+  return idCandidates.find((candidate) => candidate && candidate.length > 0) ?? null;
 }
 
 export function PlatformEvaluationDialog() {
@@ -622,13 +636,15 @@ export function PlatformEvaluationDialog() {
   };
 
   const onSubmit = form.handleSubmit(async (values) => {
-    if (!user?.id) {
+    const userId = resolveUserId(user);
+
+    if (!userId) {
       toast.error("Não foi possível identificar o usuário logado.");
       return;
     }
 
     await sendEvaluation({
-      user_id: user.id,
+      user_id: userId,
       form_version: "v1",
       participant_profile: {
         area_atuacao: values.participant_profile.area_atuacao || "nao-informado",
