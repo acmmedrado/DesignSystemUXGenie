@@ -330,7 +330,7 @@ export function PlatformEvaluationDialog() {
                   <p className="typo-body-1 text-[var(--dark-charcoal)]">Área de atuação</p>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Selecione sua área (opcional)" />
+                      <SelectValue placeholder="Selecione sua área" />
                     </SelectTrigger>
                     <SelectContent className="w-full">
                       <SelectItem value="ux-design">UX Design</SelectItem>
@@ -357,7 +357,7 @@ export function PlatformEvaluationDialog() {
                   <p className="typo-body-1 text-[var(--dark-charcoal)]">Tempo de experiência</p>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Selecione seu tempo (opcional)" />
+                      <SelectValue placeholder="Selecione seu tempo" />
                     </SelectTrigger>
                     <SelectContent className="w-full">
                       <SelectItem value="menos-1-ano">Menos de 1 ano</SelectItem>
