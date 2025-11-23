@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Controller, FormProvider, useForm } from "react-hook-form";
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { Controller, FormProvider, type FieldPath, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
@@ -106,6 +106,8 @@ const scaleQuestions = [
   },
 ] as const;
 
+type ScaleQuestion = (typeof scaleQuestions)[number];
+
 const openQuestions = [
   {
     question_key: "AB1_gostou_mais",
@@ -177,12 +179,8 @@ type StepDefinition = {
   id: string;
   title: string;
   subtitle: string;
-  fields: (
-    | keyof EvaluationFormData["participant_profile"]
-    | keyof EvaluationFormData["scale_answers"]
-    | keyof EvaluationFormData["open_answers"]
-  )[];
-  render: () => JSX.Element;
+  fields: FieldPath<EvaluationFormData>[];
+  render: () => ReactNode;
 };
 
 const likertLabels = [
@@ -193,10 +191,11 @@ const likertLabels = [
   "Concordo totalmente",
 ];
 
-function chunkScaleQuestions(size: number) {
-  const chunks: typeof scaleQuestions[][] = [];
+function chunkScaleQuestions(size: number): ScaleQuestion[][] {
+  const chunks: ScaleQuestion[][] = [];
   for (let i = 0; i < scaleQuestions.length; i += size) {
-    chunks.push(scaleQuestions.slice(i, i + size));
+    const chunk = scaleQuestions.slice(i, i + size);
+    chunks.push([...chunk]);
   }
   return chunks;
 }
@@ -314,11 +313,11 @@ export function PlatformEvaluationDialog() {
         title: "Contexto de quem respondeu",
         subtitle: "Conte como você usa a plataforma para alinharmos o feedback com o seu momento de uso.",
         fields: [
-          "area_atuacao",
-          "tempo_experiencia",
-          "frequencia_jornadas",
-          "tempo_tarefa",
-          "num_interacoes",
+          "participant_profile.area_atuacao",
+          "participant_profile.tempo_experiencia",
+          "participant_profile.frequencia_jornadas",
+          "participant_profile.tempo_tarefa",
+          "participant_profile.num_interacoes",
         ],
         render: () => (
           <div className="flex flex-col gap-4">
@@ -330,7 +329,7 @@ export function PlatformEvaluationDialog() {
                   <p className="typo-body-1 text-[var(--dark-charcoal)]">Área de atuação</p>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Selecione sua área" />
+                      <SelectValue placeholder="Selecione sua área (opcional)" />
                     </SelectTrigger>
                     <SelectContent className="w-full">
                       <SelectItem value="ux-design">UX Design</SelectItem>
@@ -357,7 +356,7 @@ export function PlatformEvaluationDialog() {
                   <p className="typo-body-1 text-[var(--dark-charcoal)]">Tempo de experiência</p>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Selecione seu tempo" />
+                      <SelectValue placeholder="Selecione seu tempo (opcional)" />
                     </SelectTrigger>
                     <SelectContent className="w-full">
                       <SelectItem value="menos-1-ano">Menos de 1 ano</SelectItem>
@@ -460,7 +459,10 @@ export function PlatformEvaluationDialog() {
         id: "escala-1",
         title: "Avaliação rápida (1 a 5)",
         subtitle: "Use a escala de concordância para avaliarmos a qualidade da jornada e o apoio da IA.",
-        fields: scaleQuestionChunks[0]?.map((question) => question.question_key) ?? [],
+        fields:
+          (scaleQuestionChunks[0]?.map(
+            (question) => `scale_answers.${question.question_key}` as const
+          ) ?? []) satisfies FieldPath<EvaluationFormData>[],
         render: () => (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {scaleQuestionChunks[0]?.map((question) => (
@@ -517,7 +519,8 @@ export function PlatformEvaluationDialog() {
         id: `escala-${index + 2}`,
         title: "Avaliação rápida (1 a 5)",
         subtitle: "Use a escala de concordância para avaliarmos a qualidade da jornada e o apoio da IA.",
-        fields: chunk.map((question) => question.question_key),
+        fields:
+          chunk.map((question) => `scale_answers.${question.question_key}` as const) satisfies FieldPath<EvaluationFormData>[],
         render: () => (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {chunk.map((question) => (
@@ -574,7 +577,8 @@ export function PlatformEvaluationDialog() {
         id: "abertas",
         title: "Feedback qualitativo",
         subtitle: "Compartilhe percepções para seguirmos evoluindo a experiência de criação de jornadas.",
-        fields: openQuestions.map((question) => question.question_key),
+        fields:
+          openQuestions.map((question) => `open_answers.${question.question_key}` as const) satisfies FieldPath<EvaluationFormData>[],
         render: () => (
           <div className="flex flex-col gap-4">
             {openQuestions.map((question) => (
@@ -613,18 +617,8 @@ export function PlatformEvaluationDialog() {
   const progress = ((currentStepIndex + 1) / steps.length) * 100;
 
   const handleNext = async () => {
-    const fieldPaths = currentStep.fields.map((field) => {
-      if (currentStep.id === "perfil") {
-        return `participant_profile.${field}`;
-      }
-      if (currentStep.id.startsWith("escala")) {
-        return `scale_answers.${field}`;
-      }
-      return `open_answers.${field}`;
-    });
-
-    if (fieldPaths.length > 0) {
-      const isValid = await form.trigger(fieldPaths, { shouldFocus: true });
+    if (currentStep.fields.length > 0) {
+      const isValid = await form.trigger(currentStep.fields, { shouldFocus: true });
       if (!isValid) return;
     }
 
@@ -652,8 +646,8 @@ export function PlatformEvaluationDialog() {
         frequencia_jornadas: values.participant_profile.frequencia_jornadas,
         tempo_tarefa: values.participant_profile.tempo_tarefa,
         num_interacoes: values.participant_profile.num_interacoes,
-        session_hash: values.participant_profile.session_hash,
-        locale: values.participant_profile.locale,
+        session_hash: values.participant_profile.session_hash ?? generateSessionId(),
+        locale: values.participant_profile.locale ?? "pt-BR",
         metadata: {
           canal: values.participant_profile.canal,
           coorte: values.participant_profile.coorte,
