@@ -295,12 +295,6 @@ export function PlatformEvaluationDialog() {
               Queremos melhorar continuamente a criação de jornadas e personas. Responda a avaliação inspirada nas telas de
               criação para ajustar a experiência às suas necessidades.
             </p>
-            <div className="rounded-[12px] border border-[var(--light-silver)] bg-[var(--ghost-white)] px-4 py-3 text-[var(--dark-charcoal)]">
-              <p className="font-semibold uppercase tracking-[0.08em] text-xs text-[var(--independence)]">Programa beta</p>
-              <p className="typo-subtitle-2 text-[var(--dark-charcoal)]">
-                Sua opinião direciona nossas próximas melhorias. Obrigado por dedicar alguns minutos!
-              </p>
-            </div>
           </div>
         ),
       },
