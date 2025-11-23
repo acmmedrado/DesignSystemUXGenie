@@ -68,6 +68,7 @@ export function BottomMenu() {
       {menuItems.map((item) => {
         const isActive = item.name === activeItem;
         const color = isActive ? "var(--verdigris)" : "var(--independence)";
+        const starColor = "var(--spark-color, #f6d14f)";
 
         return (
           <button
@@ -76,7 +77,7 @@ export function BottomMenu() {
             className="flex flex-col items-center justify-center gap-1 px-2 py-1"
           >
             {item.name === "Avaliação" ? (
-              <AnimatedStarIcon size={24} color={color} active={isActive} />
+              <AnimatedStarIcon size={24} color={starColor} active={isActive} />
             ) : (
               <item.Icon size="24" color={color} variant="Linear" />
             )}
