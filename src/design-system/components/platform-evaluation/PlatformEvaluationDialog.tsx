@@ -192,6 +192,14 @@ const likertLabels = [
   "Concordo totalmente",
 ];
 
+function chunkScaleQuestions(size: number) {
+  const chunks: typeof scaleQuestions[][] = [];
+  for (let i = 0; i < scaleQuestions.length; i += size) {
+    chunks.push(scaleQuestions.slice(i, i + size));
+  }
+  return chunks;
+}
+
 function generateSessionId() {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
     return crypto.randomUUID();
@@ -261,6 +269,8 @@ export function PlatformEvaluationDialog() {
       toast.error(title, description ? { description } : undefined);
     },
   });
+
+  const scaleQuestionChunks = useMemo(() => chunkScaleQuestions(4), []);
 
   const steps = useMemo<StepDefinition[]>(
     () => [
@@ -373,64 +383,119 @@ export function PlatformEvaluationDialog() {
         ),
       },
       {
-        id: "escala",
+        id: "escala-1",
         title: "Avaliação rápida (1 a 5)",
         subtitle: "Use a escala de concordância para avaliarmos a qualidade da jornada e o apoio da IA.",
-        fields: scaleQuestions.map((question) => question.question_key),
+        fields: scaleQuestionChunks[0]?.map((question) => question.question_key) ?? [],
         render: () => (
-          <div className="flex flex-col gap-4">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {scaleQuestions.map((question) => (
-                <Controller
-                  key={question.question_key}
-                  control={form.control}
-                  name={`scale_answers.${question.question_key}`}
-                  render={({ field, fieldState }) => (
-                    <div className="flex flex-col gap-3 rounded-[12px] border border-[var(--light-silver)] bg-white px-4 py-3 shadow-sm">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex flex-col">
-                          <p className="typo-subtitle-2 text-[var(--dark-charcoal)]">{question.question_label}</p>
-                        </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {scaleQuestionChunks[0]?.map((question) => (
+              <Controller
+                key={question.question_key}
+                control={form.control}
+                name={`scale_answers.${question.question_key}`}
+                render={({ field, fieldState }) => (
+                  <div className="flex flex-col gap-3 rounded-[12px] border border-[var(--light-silver)] bg-white px-4 py-3 shadow-sm">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-col">
+                        <p className="typo-subtitle-2 text-[var(--dark-charcoal)]">{question.question_label}</p>
                       </div>
-
-                      <div className="flex flex-wrap gap-2">
-                        {likertLabels.map((label, index) => {
-                          const value = index + 1;
-                          const isSelected = field.value === value;
-
-                          return (
-                            <button
-                              key={label}
-                              type="button"
-                              onClick={() => field.onChange(value)}
-                              className={`flex flex-1 min-w-[120px] items-center justify-center gap-2 rounded-[10px] border px-3 py-2 text-center transition ${
-                                isSelected
-                                  ? "border-[var(--verdigris)] bg-[var(--ghost-white)] text-[var(--verdigris)]"
-                                  : "border-[var(--light-silver)] bg-white text-[var(--dark-charcoal)]"
-                              }`}
-                              aria-pressed={isSelected}
-                              aria-label={`${label} (nota ${value})`}
-                            >
-                              <span className="text-sm font-semibold">{value}</span>
-                              <span className="text-xs text-left">{label}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      {fieldState.error && (
-                        <span className="field-error" role="alert">
-                          {fieldState.error.message}
-                        </span>
-                      )}
                     </div>
-                  )}
-                />
-              ))}
-            </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {likertLabels.map((label, index) => {
+                        const value = index + 1;
+                        const isSelected = field.value === value;
+
+                        return (
+                          <button
+                            key={label}
+                            type="button"
+                            onClick={() => field.onChange(value)}
+                            className={`flex flex-1 min-w-[120px] items-center justify-center gap-2 rounded-[10px] border px-3 py-2 text-center transition ${
+                              isSelected
+                                ? "border-[var(--verdigris)] bg-[var(--ghost-white)] text-[var(--verdigris)]"
+                                : "border-[var(--light-silver)] bg-white text-[var(--dark-charcoal)]"
+                            }`}
+                            aria-pressed={isSelected}
+                            aria-label={`${label} (nota ${value})`}
+                          >
+                            <span className="text-sm font-semibold">{value}</span>
+                            <span className="text-xs text-left">{label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {fieldState.error && (
+                      <span className="field-error" role="alert">
+                        {fieldState.error.message}
+                      </span>
+                    )}
+                  </div>
+                )}
+              />
+            ))}
           </div>
         ),
       },
+      ...scaleQuestionChunks.slice(1).map((chunk, index) => ({
+        id: `escala-${index + 2}`,
+        title: "Avaliação rápida (1 a 5)",
+        subtitle: "Use a escala de concordância para avaliarmos a qualidade da jornada e o apoio da IA.",
+        fields: chunk.map((question) => question.question_key),
+        render: () => (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {chunk.map((question) => (
+              <Controller
+                key={question.question_key}
+                control={form.control}
+                name={`scale_answers.${question.question_key}`}
+                render={({ field, fieldState }) => (
+                  <div className="flex flex-col gap-3 rounded-[12px] border border-[var(--light-silver)] bg-white px-4 py-3 shadow-sm">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-col">
+                        <p className="typo-subtitle-2 text-[var(--dark-charcoal)]">{question.question_label}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {likertLabels.map((label, i) => {
+                        const value = i + 1;
+                        const isSelected = field.value === value;
+
+                        return (
+                          <button
+                            key={label}
+                            type="button"
+                            onClick={() => field.onChange(value)}
+                            className={`flex flex-1 min-w-[120px] items-center justify-center gap-2 rounded-[10px] border px-3 py-2 text-center transition ${
+                              isSelected
+                                ? "border-[var(--verdigris)] bg-[var(--ghost-white)] text-[var(--verdigris)]"
+                                : "border-[var(--light-silver)] bg-white text-[var(--dark-charcoal)]"
+                            }`}
+                            aria-pressed={isSelected}
+                            aria-label={`${label} (nota ${value})`}
+                          >
+                            <span className="text-sm font-semibold">{value}</span>
+                            <span className="text-xs text-left">{label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {fieldState.error && (
+                      <span className="field-error" role="alert">
+                        {fieldState.error.message}
+                      </span>
+                    )}
+                  </div>
+                )}
+              />
+            ))}
+          </div>
+        ),
+      })),
       {
         id: "abertas",
         title: "Feedback qualitativo",
@@ -478,7 +543,7 @@ export function PlatformEvaluationDialog() {
       if (currentStep.id === "perfil") {
         return `participant_profile.${field}`;
       }
-      if (currentStep.id === "escala") {
+      if (currentStep.id.startsWith("escala")) {
         return `scale_answers.${field}`;
       }
       return `open_answers.${field}`;
