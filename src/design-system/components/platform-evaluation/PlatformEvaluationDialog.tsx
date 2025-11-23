@@ -1,16 +1,17 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Controller, FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
-import { toast, Toaster } from "sonner";
+import { toast } from "sonner";
 
-import { AppLayout } from "@/layouts/AppLayout";
+import { Dialog, DialogContent } from "@/design-system/atoms/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/design-system/atoms/select";
 import { Textarea } from "@/design-system/atoms/textarea";
 import { Button } from "@/design-system/atoms/button";
 import { Progress } from "@/design-system/atoms/progress";
 import { useAuth } from "@/contexts/AuthContext";
+import { usePlatformEvaluationDialog } from "@/contexts/PlatformEvaluationDialogContext";
 import { submitJourneyEvaluation } from "@/services/journey-evaluations";
 import { parseApiError } from "@/lib/parse-api-error";
 
@@ -123,10 +124,8 @@ const openQuestions = [
 ] as const;
 
 const participantProfileSchema = z.object({
-  area_atuacao: z.string({ required_error: "Selecione sua área." }).min(1, "Selecione sua área."),
-  tempo_experiencia: z
-    .string({ required_error: "Selecione o tempo de experiência." })
-    .min(1, "Selecione o tempo de experiência."),
+  area_atuacao: z.string().optional(),
+  tempo_experiencia: z.string().optional(),
   frequencia_jornadas: z
     .string({ required_error: "Conte com que frequência cria jornadas." })
     .min(1, "Conte com que frequência cria jornadas."),
@@ -136,10 +135,8 @@ const participantProfileSchema = z.object({
   num_interacoes: z
     .string({ required_error: "Informe quantas interações fez." })
     .min(1, "Informe quantas interações fez."),
-  session_hash: z
-    .string({ required_error: "Informe ou gere um identificador da sessão." })
-    .min(3, "Informe ou gere um identificador da sessão."),
-  locale: z.string({ required_error: "Selecione o idioma." }).min(1, "Selecione o idioma."),
+  session_hash: z.string().optional(),
+  locale: z.string().optional(),
   canal: z.string().optional(),
   coorte: z.string().optional(),
 });
@@ -179,7 +176,11 @@ type StepDefinition = {
   id: string;
   title: string;
   subtitle: string;
-  fields: (keyof EvaluationFormData["participant_profile"] | keyof EvaluationFormData["scale_answers"] | keyof EvaluationFormData["open_answers"])[];
+  fields: (
+    | keyof EvaluationFormData["participant_profile"]
+    | keyof EvaluationFormData["scale_answers"]
+    | keyof EvaluationFormData["open_answers"]
+  )[];
   render: () => JSX.Element;
 };
 
@@ -199,14 +200,15 @@ function generateSessionId() {
   return `sessao-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-export function PlatformEvaluation() {
+export function PlatformEvaluationDialog() {
   const { user } = useAuth();
+  const { isOpen, closeDialog } = usePlatformEvaluationDialog();
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
 
   const buildDefaultValues = useCallback((): EvaluationFormData => ({
     participant_profile: {
-      area_atuacao: "",
-      tempo_experiencia: "",
+      area_atuacao: "nao-informado",
+      tempo_experiencia: "nao-informado",
       frequencia_jornadas: "",
       tempo_tarefa: "",
       num_interacoes: "",
@@ -230,8 +232,15 @@ export function PlatformEvaluation() {
   const form = useForm<EvaluationFormData>({
     resolver: zodResolver(evaluationSchema),
     defaultValues,
-    mode: "onTouched",
+    mode: "onSubmit",
   });
+
+  useEffect(() => {
+    if (!isOpen) {
+      setCurrentStepIndex(0);
+      form.reset(buildDefaultValues());
+    }
+  }, [isOpen, form, buildDefaultValues]);
 
   const { mutateAsync: sendEvaluation, isPending } = useMutation({
     mutationFn: submitJourneyEvaluation,
@@ -240,6 +249,7 @@ export function PlatformEvaluation() {
       const nextDefaults = buildDefaultValues();
       form.reset(nextDefaults);
       setCurrentStepIndex(0);
+      closeDialog();
     },
     onError: (error) => {
       console.error("Erro ao enviar avaliação", error);
@@ -255,89 +265,40 @@ export function PlatformEvaluation() {
   const steps = useMemo<StepDefinition[]>(
     () => [
       {
+        id: "intro",
+        title: "Programa Beta",
+        subtitle: "Avaliação da plataforma",
+        fields: [],
+        render: () => (
+          <div className="flex flex-col gap-3 text-[var(--dark-charcoal)]">
+            <p className="typo-h6 leading-tight text-[var(--dark-charcoal)]">Avaliação da plataforma</p>
+            <p className="text-[15px] leading-relaxed text-[var(--independence)]">
+              Queremos melhorar continuamente a criação de jornadas e personas. Responda a avaliação inspirada nas telas de
+              criação para ajustar a experiência às suas necessidades.
+            </p>
+            <div className="rounded-[12px] border border-[var(--light-silver)] bg-[var(--ghost-white)] px-4 py-3 text-[var(--dark-charcoal)]">
+              <p className="font-semibold uppercase tracking-[0.08em] text-xs text-[var(--independence)]">Programa beta</p>
+              <p className="typo-subtitle-2 text-[var(--dark-charcoal)]">
+                Sua opinião direciona nossas próximas melhorias. Obrigado por dedicar alguns minutos!
+              </p>
+            </div>
+          </div>
+        ),
+      },
+      {
         id: "perfil",
         title: "Contexto de quem respondeu",
-        subtitle:
-          "Conte como você usa a plataforma para alinharmos o feedback com o seu momento de uso.",
-        fields: [
-          "area_atuacao",
-          "tempo_experiencia",
-          "frequencia_jornadas",
-          "tempo_tarefa",
-          "num_interacoes",
-        ],
+        subtitle: "Conte como você usa a plataforma para alinharmos o feedback com o seu momento de uso.",
+        fields: ["frequencia_jornadas", "tempo_tarefa", "num_interacoes"],
         render: () => (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <Controller
-              control={form.control}
-              name="participant_profile.area_atuacao"
-              render={({ field, fieldState }) => (
-                <div className="flex flex-col gap-2">
-                  <p className="typo-body-1 text-[var(--dark-charcoal)]">Área de atuação</p>
-                  <Select
-                    onValueChange={field.onChange}
-                    value={field.value}
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Selecione sua área" />
-                    </SelectTrigger>
-                    <SelectContent className="w-full">
-                      <SelectItem value="ux-design">UX Design</SelectItem>
-                      <SelectItem value="product-management">Product Management</SelectItem>
-                      <SelectItem value="ux-research">Pesquisa</SelectItem>
-                      <SelectItem value="development">Desenvolvimento</SelectItem>
-                      <SelectItem value="outro">Outra</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  {fieldState.error && (
-                    <span className="field-error" role="alert">
-                      {fieldState.error.message}
-                    </span>
-                  )}
-                </div>
-              )}
-            />
-
-            <Controller
-              control={form.control}
-              name="participant_profile.tempo_experiencia"
-              render={({ field, fieldState }) => (
-                <div className="flex flex-col gap-2">
-                  <p className="typo-body-1 text-[var(--dark-charcoal)]">Tempo de experiência</p>
-                  <Select
-                    onValueChange={field.onChange}
-                    value={field.value}
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Selecione o tempo" />
-                    </SelectTrigger>
-                    <SelectContent className="w-full">
-                      <SelectItem value="menos-de-1-ano">Menos de 1 ano</SelectItem>
-                      <SelectItem value="1-2-anos">1-2 anos</SelectItem>
-                      <SelectItem value="3-5-anos">3-5 anos</SelectItem>
-                      <SelectItem value="6-10-anos">6-10 anos</SelectItem>
-                      <SelectItem value="10+-anos">10+ anos</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  {fieldState.error && (
-                    <span className="field-error" role="alert">
-                      {fieldState.error.message}
-                    </span>
-                  )}
-                </div>
-              )}
-            />
-
             <Controller
               control={form.control}
               name="participant_profile.frequencia_jornadas"
               render={({ field, fieldState }) => (
                 <div className="flex flex-col gap-2">
                   <p className="typo-body-1 text-[var(--dark-charcoal)]">Frequência de criação de jornadas</p>
-                  <Select
-                    onValueChange={field.onChange}
-                    value={field.value}
-                  >
+                  <Select onValueChange={field.onChange} value={field.value}>
                     <SelectTrigger className="w-full">
                       <SelectValue placeholder="Selecione a frequência" />
                     </SelectTrigger>
@@ -363,10 +324,7 @@ export function PlatformEvaluation() {
               render={({ field, fieldState }) => (
                 <div className="flex flex-col gap-2">
                   <p className="typo-body-1 text-[var(--dark-charcoal)]">Tempo investido nesta jornada</p>
-                  <Select
-                    onValueChange={field.onChange}
-                    value={field.value}
-                  >
+                  <Select onValueChange={field.onChange} value={field.value}>
                     <SelectTrigger className="w-full">
                       <SelectValue placeholder="Selecione o tempo" />
                     </SelectTrigger>
@@ -392,10 +350,7 @@ export function PlatformEvaluation() {
               render={({ field, fieldState }) => (
                 <div className="flex flex-col gap-2">
                   <p className="typo-body-1 text-[var(--dark-charcoal)]">Número de interações com a IA</p>
-                  <Select
-                    onValueChange={field.onChange}
-                    value={field.value}
-                  >
+                  <Select onValueChange={field.onChange} value={field.value}>
                     <SelectTrigger className="w-full">
                       <SelectValue placeholder="Selecione a quantidade" />
                     </SelectTrigger>
@@ -420,8 +375,7 @@ export function PlatformEvaluation() {
       {
         id: "escala",
         title: "Avaliação rápida (1 a 5)",
-        subtitle:
-          "Use a escala de concordância para avaliarmos a qualidade da jornada e o apoio da IA.",
+        subtitle: "Use a escala de concordância para avaliarmos a qualidade da jornada e o apoio da IA.",
         fields: scaleQuestions.map((question) => question.question_key),
         render: () => (
           <div className="flex flex-col gap-4">
@@ -435,9 +389,7 @@ export function PlatformEvaluation() {
                     <div className="flex flex-col gap-3 rounded-[12px] border border-[var(--light-silver)] bg-white px-4 py-3 shadow-sm">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex flex-col">
-                          <p className="typo-subtitle-2 text-[var(--dark-charcoal)]">
-                            {question.question_label}
-                          </p>
+                          <p className="typo-subtitle-2 text-[var(--dark-charcoal)]">{question.question_label}</p>
                         </div>
                       </div>
 
@@ -482,8 +434,7 @@ export function PlatformEvaluation() {
       {
         id: "abertas",
         title: "Feedback qualitativo",
-        subtitle:
-          "Compartilhe percepções para seguirmos evoluindo a experiência de criação de jornadas.",
+        subtitle: "Compartilhe percepções para seguirmos evoluindo a experiência de criação de jornadas.",
         fields: openQuestions.map((question) => question.question_key),
         render: () => (
           <div className="flex flex-col gap-4">
@@ -494,9 +445,7 @@ export function PlatformEvaluation() {
                 name={`open_answers.${question.question_key}`}
                 render={({ field, fieldState }) => (
                   <div className="flex flex-col gap-2">
-                    <p className="typo-subtitle-2 text-[var(--dark-charcoal)]">
-                      {question.question_label}
-                    </p>
+                    <p className="typo-subtitle-2 text-[var(--dark-charcoal)]">{question.question_label}</p>
                     <Textarea
                       value={field.value}
                       onChange={field.onChange}
@@ -525,20 +474,20 @@ export function PlatformEvaluation() {
   const progress = ((currentStepIndex + 1) / steps.length) * 100;
 
   const handleNext = async () => {
-    const isValid = await form.trigger(
-      currentStep.fields.map((field) => {
-        if (currentStep.id === "perfil") {
-          return `participant_profile.${field}`;
-        }
-        if (currentStep.id === "escala") {
-          return `scale_answers.${field}`;
-        }
-        return `open_answers.${field}`;
-      }),
-      { shouldFocus: true }
-    );
+    const fieldPaths = currentStep.fields.map((field) => {
+      if (currentStep.id === "perfil") {
+        return `participant_profile.${field}`;
+      }
+      if (currentStep.id === "escala") {
+        return `scale_answers.${field}`;
+      }
+      return `open_answers.${field}`;
+    });
 
-    if (!isValid) return;
+    if (fieldPaths.length > 0) {
+      const isValid = await form.trigger(fieldPaths, { shouldFocus: true });
+      if (!isValid) return;
+    }
 
     setCurrentStepIndex((index) => Math.min(index + 1, steps.length - 1));
   };
@@ -557,8 +506,8 @@ export function PlatformEvaluation() {
       user_id: user.id,
       form_version: "v1",
       participant_profile: {
-        area_atuacao: values.participant_profile.area_atuacao,
-        tempo_experiencia: values.participant_profile.tempo_experiencia,
+        area_atuacao: values.participant_profile.area_atuacao || "nao-informado",
+        tempo_experiencia: values.participant_profile.tempo_experiencia || "nao-informado",
         frequencia_jornadas: values.participant_profile.frequencia_jornadas,
         tempo_tarefa: values.participant_profile.tempo_tarefa,
         num_interacoes: values.participant_profile.num_interacoes,
@@ -585,32 +534,21 @@ export function PlatformEvaluation() {
   });
 
   return (
-    <AppLayout>
-      <FormProvider {...form}>
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 pb-6">
-          <header className="flex flex-col gap-2">
-            <p className="text-sm font-semibold uppercase tracking-[0.08em] text-[var(--independence)]">
-              Programa Beta
-            </p>
-            <h1 className="typo-h5 text-[var(--dark-charcoal)]">Avaliação da plataforma</h1>
-            <p className="max-w-3xl text-[15px] leading-relaxed text-[var(--independence)]">
-              Queremos melhorar continuamente a criação de jornadas e personas. Responda a avaliação inspirada nas telas de criação
-              para ajustar a experiência às suas necessidades.
-            </p>
-          </header>
-
-          <form onSubmit={onSubmit} className="flex flex-col gap-4">
-            <div className="rounded-[12px] bg-[linear-gradient(90deg,_#9124FF_4.27%,_#FF6682_63.34%,_#F2E461_113.12%)] p-[1px]">
-              <div className="flex flex-col gap-6 rounded-[12px] bg-[var(--basic-ffffff,#FFF)] px-6 py-8 shadow-[0px_16px_34px_-16px_rgba(7,18,40,0.15)]">
-                <div className="flex flex-col gap-2">
-                  <p className="typo-overline text-[var(--independence)]">Etapa {currentStepIndex + 1} de {steps.length}</p>
+    <Dialog open={isOpen} onOpenChange={(open) => (!open ? closeDialog() : undefined)}>
+      <DialogContent className="p-0 border-0 bg-transparent [&_button.absolute.right-4.top-4]:hidden w-[min(1120px,_calc(100vw-24px))]">
+        <div className="rounded-[16px] bg-[linear-gradient(90deg,_#9124FF_4.27%,_#FF6682_63.34%,_#F2E461_113.12%)] p-[1px] shadow-[0px_16px_34px_-16px_rgba(7,18,40,0.25)]">
+          <div className="flex flex-col gap-6 rounded-[16px] bg-[var(--basic-ffffff,#FFF)] px-6 py-7 md:px-8">
+            <FormProvider {...form}>
+              <form onSubmit={onSubmit} className="flex flex-col gap-6">
+                <header className="flex flex-col gap-2">
+                  <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[var(--light-silver)] bg-[var(--ghost-white)] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--independence)]">
+                    Etapa {currentStepIndex + 1} de {steps.length}
+                  </span>
                   <h2 className="typo-h6 text-[var(--dark-charcoal)]">{currentStep.title}</h2>
                   <p className="typo-body-2 text-[var(--independence)]">{currentStep.subtitle}</p>
-                </div>
+                </header>
 
-                <div className="flex flex-col gap-6">
-                  {currentStep.render()}
-                </div>
+                <div className="flex flex-col gap-6">{currentStep.render()}</div>
 
                 <div className="flex flex-col gap-4">
                   <Progress value={progress} segments={steps.length} size="md" color="teal" />
@@ -623,6 +561,7 @@ export function PlatformEvaluation() {
                           type="button"
                           onClick={handlePrev}
                           className="btn btn--round btn--md btn--white btn--hover-teal-border"
+                          disabled={isPending}
                         >
                           Voltar
                         </Button>
@@ -644,19 +583,18 @@ export function PlatformEvaluation() {
                         type="button"
                         onClick={handleNext}
                         className="btn btn--round btn--md btn--degrade"
+                        disabled={isPending}
                       >
                         Continuar
                       </Button>
                     )}
                   </div>
                 </div>
-              </div>
-            </div>
-          </form>
+              </form>
+            </FormProvider>
+          </div>
         </div>
-      </FormProvider>
-
-      <Toaster richColors position="bottom-right" />
-    </AppLayout>
+      </DialogContent>
+    </Dialog>
   );
 }

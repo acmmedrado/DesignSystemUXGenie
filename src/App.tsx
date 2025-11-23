@@ -5,6 +5,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
 import { MultiStepDialogProvider } from "./contexts/MultiStepDialogContext";
 import { ProjectDialogProvider } from "./contexts/ProjectDialogContext";
+import { PlatformEvaluationDialogProvider } from "./contexts/PlatformEvaluationDialogContext";
 import { FileProvider } from "./contexts/FileContext";
 import { ProtectedLayout } from "./layouts/ProtectedLayout";
 import { Chat } from "./pages/Chat/Chat";
@@ -23,7 +24,6 @@ import { PrivacyPolicy } from "./pages/PrivacyPolicy/PrivacyPolicy";
 import { HelpCenter } from "./pages/HelpCenter/HelpCenter";
 import { Profile } from "@/pages/Profile/Profile";
 import { Artifacts } from "@/pages/Artifacts/Artifacts";
-import { PlatformEvaluation } from "@/pages/PlatformEvaluation/PlatformEvaluation";
 
 function App() {
   const [queryClient] = useState(() => new QueryClient());
@@ -35,36 +35,34 @@ function App() {
           <FileProvider>
             <ProjectDialogProvider>
               <MultiStepDialogProvider>
-                <Routes>
-                  <Route index element={<Home />} />
-                  <Route path="acessar" element={<Login />} />
-                  <Route path="cadastro" element={<Cadastro />} />
-                  <Route path="recuperar-senha" element={<ForgotPassword />} />
-                  <Route path="redefinir-senha" element={<ResetPassword />} />
-                  <Route path="auth/reset-password" element={<ResetPassword />} />
-                  <Route path="confirmar-email" element={<VerifyEmail />} />
-                  <Route path="auth/verify-email" element={<VerifyEmail />} />
-                  <Route path="termos" element={<Terms />} />
-                  <Route path="politica-privacidade" element={<PrivacyPolicy />} />
+                <PlatformEvaluationDialogProvider>
+                  <Routes>
+                    <Route index element={<Home />} />
+                    <Route path="acessar" element={<Login />} />
+                    <Route path="cadastro" element={<Cadastro />} />
+                    <Route path="recuperar-senha" element={<ForgotPassword />} />
+                    <Route path="redefinir-senha" element={<ResetPassword />} />
+                    <Route path="auth/reset-password" element={<ResetPassword />} />
+                    <Route path="confirmar-email" element={<VerifyEmail />} />
+                    <Route path="auth/verify-email" element={<VerifyEmail />} />
+                    <Route path="termos" element={<Terms />} />
+                    <Route path="politica-privacidade" element={<PrivacyPolicy />} />
 
-                  <Route element={<ProtectedLayout />}>
-                    <Route path="projetos" element={<Projects />} />
-                    <Route path="projetos/:projectId" element={<Project />} />
-                    <Route path="artefatos" element={<Artifacts />} />
-                    <Route path="persona/:personaId" element={<Persona />} />
-                    <Route path="persona/chat/:personaId" element={<Chat />} />
-                    <Route
-                      path="persona/:personaId/journey"
-                      element={<JourneyMap />}
-                    />
-                    <Route path="central-de-ajuda" element={<HelpCenter />} />
-                    <Route path="perfil" element={<Profile />} />
-                    <Route
-                      path="avaliar-plataforma"
-                      element={<PlatformEvaluation />}
-                    />
-                  </Route>
-                </Routes>
+                    <Route element={<ProtectedLayout />}>
+                      <Route path="projetos" element={<Projects />} />
+                      <Route path="projetos/:projectId" element={<Project />} />
+                      <Route path="artefatos" element={<Artifacts />} />
+                      <Route path="persona/:personaId" element={<Persona />} />
+                      <Route path="persona/chat/:personaId" element={<Chat />} />
+                      <Route
+                        path="persona/:personaId/journey"
+                        element={<JourneyMap />}
+                      />
+                      <Route path="central-de-ajuda" element={<HelpCenter />} />
+                      <Route path="perfil" element={<Profile />} />
+                    </Route>
+                  </Routes>
+                </PlatformEvaluationDialogProvider>
               </MultiStepDialogProvider>
             </ProjectDialogProvider>
           </FileProvider>

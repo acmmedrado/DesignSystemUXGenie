@@ -1,6 +1,8 @@
 import { Category2, Document, Folder2, Setting3, Star1 } from "iconsax-reactjs";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+
+import { usePlatformEvaluationDialog } from "@/contexts/PlatformEvaluationDialogContext";
 
 type MenuItem = {
   id: number;
@@ -12,7 +14,7 @@ type MenuItem = {
 const menuItems: MenuItem[] = [
   { id: 1, name: "Projetos", Icon: Folder2, path: "/projetos" },
   { id: 2, name: "Artefatos", Icon: Category2, path: "/artefatos" },
-  { id: 3, name: "Avaliação", Icon: Star1, path: "/avaliar-plataforma" },
+  { id: 3, name: "Avaliação", Icon: Star1 },
   { id: 4, name: "Documentos", Icon: Document },
   { id: 5, name: "Configurações", Icon: Setting3 },
 ];
@@ -20,9 +22,11 @@ const menuItems: MenuItem[] = [
 export function BottomMenu() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { isOpen: isEvaluationOpen, openDialog: openEvaluationDialog } =
+    usePlatformEvaluationDialog();
   const [activeItem, setActiveItem] = useState<string>(menuItems[0]?.name ?? "");
 
-  useEffect(() => {
+  const syncActiveWithLocation = useCallback(() => {
     const current = menuItems.find((item) =>
       item.path ? location.pathname.startsWith(item.path) : false
     );
@@ -31,7 +35,25 @@ export function BottomMenu() {
     }
   }, [location.pathname]);
 
+  useEffect(() => {
+    syncActiveWithLocation();
+  }, [location.pathname, syncActiveWithLocation]);
+
+  useEffect(() => {
+    if (isEvaluationOpen) {
+      setActiveItem("Avaliação");
+    } else {
+      syncActiveWithLocation();
+    }
+  }, [isEvaluationOpen, syncActiveWithLocation]);
+
   const handleItemClick = (item: (typeof menuItems)[number]) => {
+    if (item.name === "Avaliação") {
+      openEvaluationDialog();
+      setActiveItem(item.name);
+      return;
+    }
+
     if (item.path) {
       navigate(item.path);
       return;
