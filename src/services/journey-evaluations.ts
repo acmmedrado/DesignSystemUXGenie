@@ -1,8 +1,6 @@
 import { httpClient } from "./httpClient";
 
 export interface ParticipantProfilePayload {
-  area_atuacao: string;
-  tempo_experiencia: string;
   frequencia_jornadas: string;
   tempo_tarefa: string;
   num_interacoes: string;

@@ -127,8 +127,6 @@ const openQuestions = [
 ] as const;
 
 const participantProfileSchema = z.object({
-  area_atuacao: z.string().optional(),
-  tempo_experiencia: z.string().optional(),
   frequencia_jornadas: z
     .string({ required_error: "Conte com que frequência cria jornadas." })
     .min(1, "Conte com que frequência cria jornadas."),
@@ -228,8 +226,6 @@ export function PlatformEvaluationDialog() {
 
   const buildDefaultValues = useCallback((): EvaluationFormData => ({
     participant_profile: {
-      area_atuacao: "",
-      tempo_experiencia: "",
       frequencia_jornadas: "",
       tempo_tarefa: "",
       num_interacoes: "",
@@ -313,68 +309,12 @@ export function PlatformEvaluationDialog() {
         title: "Contexto de quem respondeu",
         subtitle: "Conte como você usa a plataforma para alinharmos o feedback com o seu momento de uso.",
         fields: [
-          "participant_profile.area_atuacao",
-          "participant_profile.tempo_experiencia",
           "participant_profile.frequencia_jornadas",
           "participant_profile.tempo_tarefa",
           "participant_profile.num_interacoes",
         ],
         render: () => (
           <div className="flex flex-col gap-4">
-            <Controller
-              control={form.control}
-              name="participant_profile.area_atuacao"
-              render={({ field, fieldState }) => (
-                <div className="flex flex-col gap-2">
-                  <p className="typo-body-1 text-[var(--dark-charcoal)]">Área de atuação</p>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Selecione sua área (opcional)" />
-                    </SelectTrigger>
-                    <SelectContent className="w-full">
-                      <SelectItem value="ux-design">UX Design</SelectItem>
-                      <SelectItem value="produto">Produto</SelectItem>
-                      <SelectItem value="pesquisa">Pesquisa</SelectItem>
-                      <SelectItem value="engenharia">Engenharia</SelectItem>
-                      <SelectItem value="outra">Outra</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  {fieldState.error && (
-                    <span className="field-error" role="alert">
-                      {fieldState.error.message}
-                    </span>
-                  )}
-                </div>
-              )}
-            />
-
-            <Controller
-              control={form.control}
-              name="participant_profile.tempo_experiencia"
-              render={({ field, fieldState }) => (
-                <div className="flex flex-col gap-2">
-                  <p className="typo-body-1 text-[var(--dark-charcoal)]">Tempo de experiência</p>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Selecione seu tempo (opcional)" />
-                    </SelectTrigger>
-                    <SelectContent className="w-full">
-                      <SelectItem value="menos-1-ano">Menos de 1 ano</SelectItem>
-                      <SelectItem value="1-3-anos">1-3 anos</SelectItem>
-                      <SelectItem value="3-5-anos">3-5 anos</SelectItem>
-                      <SelectItem value="5-10-anos">5-10 anos</SelectItem>
-                      <SelectItem value="10+-anos">10 anos ou mais</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  {fieldState.error && (
-                    <span className="field-error" role="alert">
-                      {fieldState.error.message}
-                    </span>
-                  )}
-                </div>
-              )}
-            />
-
             <Controller
               control={form.control}
               name="participant_profile.frequencia_jornadas"
@@ -641,8 +581,6 @@ export function PlatformEvaluationDialog() {
       user_id: userId,
       form_version: "v1",
       participant_profile: {
-        area_atuacao: values.participant_profile.area_atuacao || "nao-informado",
-        tempo_experiencia: values.participant_profile.tempo_experiencia || "nao-informado",
         frequencia_jornadas: values.participant_profile.frequencia_jornadas,
         tempo_tarefa: values.participant_profile.tempo_tarefa,
         num_interacoes: values.participant_profile.num_interacoes,
