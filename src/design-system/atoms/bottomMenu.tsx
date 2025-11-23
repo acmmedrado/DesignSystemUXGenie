@@ -1,6 +1,9 @@
-import { Category2, Document, Folder2, Setting3 } from "iconsax-reactjs";
-import { useEffect, useState } from "react";
+import { Category2, Document, Folder2, Setting3, Star1 } from "iconsax-reactjs";
+import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+
+import { usePlatformEvaluationDialog } from "@/contexts/PlatformEvaluationDialogContext";
+import { AnimatedStarIcon } from "./AnimatedStarIcon";
 
 type MenuItem = {
   id: number;
@@ -12,16 +15,19 @@ type MenuItem = {
 const menuItems: MenuItem[] = [
   { id: 1, name: "Projetos", Icon: Folder2, path: "/projetos" },
   { id: 2, name: "Artefatos", Icon: Category2, path: "/artefatos" },
-  { id: 3, name: "Documentos", Icon: Document },
-  { id: 4, name: "Configurações", Icon: Setting3 },
+  { id: 3, name: "Avaliação", Icon: Star1 },
+  { id: 4, name: "Documentos", Icon: Document },
+  { id: 5, name: "Configurações", Icon: Setting3 },
 ];
 
 export function BottomMenu() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { isOpen: isEvaluationOpen, openDialog: openEvaluationDialog } =
+    usePlatformEvaluationDialog();
   const [activeItem, setActiveItem] = useState<string>(menuItems[0]?.name ?? "");
 
-  useEffect(() => {
+  const syncActiveWithLocation = useCallback(() => {
     const current = menuItems.find((item) =>
       item.path ? location.pathname.startsWith(item.path) : false
     );
@@ -30,7 +36,25 @@ export function BottomMenu() {
     }
   }, [location.pathname]);
 
+  useEffect(() => {
+    syncActiveWithLocation();
+  }, [location.pathname, syncActiveWithLocation]);
+
+  useEffect(() => {
+    if (isEvaluationOpen) {
+      setActiveItem("Avaliação");
+    } else {
+      syncActiveWithLocation();
+    }
+  }, [isEvaluationOpen, syncActiveWithLocation]);
+
   const handleItemClick = (item: (typeof menuItems)[number]) => {
+    if (item.name === "Avaliação") {
+      openEvaluationDialog();
+      setActiveItem(item.name);
+      return;
+    }
+
     if (item.path) {
       navigate(item.path);
       return;
@@ -44,6 +68,7 @@ export function BottomMenu() {
       {menuItems.map((item) => {
         const isActive = item.name === activeItem;
         const color = isActive ? "var(--verdigris)" : "var(--independence)";
+        const starColor = "var(--spark-color, #f6d14f)";
 
         return (
           <button
@@ -51,7 +76,16 @@ export function BottomMenu() {
             onClick={() => handleItemClick(item)}
             className="flex flex-col items-center justify-center gap-1 px-2 py-1"
           >
-            <item.Icon size="24" color={color} variant="Linear" />
+            {item.name === "Avaliação" ? (
+              <AnimatedStarIcon
+                size={24}
+                color={starColor}
+                active={isActive}
+                hoverOnly
+              />
+            ) : (
+              <item.Icon size="24" color={color} variant="Linear" />
+            )}
             <span className="text-xs font-medium" style={{ color }}>
               {item.name}
             </span>

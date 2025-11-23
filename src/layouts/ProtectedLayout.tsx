@@ -3,6 +3,7 @@ import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { CreatePersonaDialog } from "@/design-system/components/create-persona/CreatePersonaDialog";
 import { CreateProjectDialog } from "@/design-system/components/create-project/CreateProjectDialog";
+import { PlatformEvaluationDialog } from "@/design-system/components/platform-evaluation/PlatformEvaluationDialog";
 
 export function ProtectedLayout() {
   const { user, isAuthenticating } = useAuth();
@@ -31,6 +32,7 @@ export function ProtectedLayout() {
 
       <CreatePersonaDialog />
       <CreateProjectDialog />
+      <PlatformEvaluationDialog />
     </>
   );
 }
