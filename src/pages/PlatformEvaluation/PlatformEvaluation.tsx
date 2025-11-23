@@ -6,7 +6,6 @@ import { useMutation } from "@tanstack/react-query";
 import { toast, Toaster } from "sonner";
 
 import { AppLayout } from "@/layouts/AppLayout";
-import { Input } from "@/design-system/atoms/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/design-system/atoms/select";
 import { Textarea } from "@/design-system/atoms/textarea";
 import { Button } from "@/design-system/atoms/button";
@@ -266,10 +265,6 @@ export function PlatformEvaluation() {
           "frequencia_jornadas",
           "tempo_tarefa",
           "num_interacoes",
-          "session_hash",
-          "locale",
-          "canal",
-          "coorte",
         ],
         render: () => (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -419,86 +414,6 @@ export function PlatformEvaluation() {
                 </div>
               )}
             />
-
-            <Controller
-              control={form.control}
-              name="participant_profile.locale"
-              render={({ field, fieldState }) => (
-                <div className="flex flex-col gap-2">
-                  <p className="typo-body-1 text-[var(--dark-charcoal)]">Idioma preferido</p>
-                  <Select
-                    onValueChange={field.onChange}
-                    value={field.value}
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Selecione o idioma" />
-                    </SelectTrigger>
-                    <SelectContent className="w-full">
-                      <SelectItem value="pt-BR">Português</SelectItem>
-                      <SelectItem value="en-US">Inglês</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  {fieldState.error && (
-                    <span className="field-error" role="alert">
-                      {fieldState.error.message}
-                    </span>
-                  )}
-                </div>
-              )}
-            />
-
-            <Controller
-              control={form.control}
-              name="participant_profile.session_hash"
-              render={({ field, fieldState }) => (
-                <div className="flex flex-col gap-2">
-                  <p className="typo-body-1 text-[var(--dark-charcoal)]">Identificador da sessão</p>
-                  <Input
-                    value={field.value}
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
-                    placeholder="sessao-123"
-                  />
-                  {fieldState.error && (
-                    <span className="field-error" role="alert">
-                      {fieldState.error.message}
-                    </span>
-                  )}
-                </div>
-              )}
-            />
-
-            <Controller
-              control={form.control}
-              name="participant_profile.canal"
-              render={({ field }) => (
-                <div className="flex flex-col gap-2">
-                  <p className="typo-body-1 text-[var(--dark-charcoal)]">Canal (opcional)</p>
-                  <Input
-                    value={field.value ?? ""}
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
-                    placeholder="web, mobile..."
-                  />
-                </div>
-              )}
-            />
-
-            <Controller
-              control={form.control}
-              name="participant_profile.coorte"
-              render={({ field }) => (
-                <div className="flex flex-col gap-2">
-                  <p className="typo-body-1 text-[var(--dark-charcoal)]">Coorte (opcional)</p>
-                  <Input
-                    value={field.value ?? ""}
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
-                    placeholder="beta, early adopters..."
-                  />
-                </div>
-              )}
-            />
           </div>
         ),
       },
@@ -523,9 +438,6 @@ export function PlatformEvaluation() {
                           <p className="typo-subtitle-2 text-[var(--dark-charcoal)]">
                             {question.question_label}
                           </p>
-                          <span className="text-xs font-medium text-[var(--independence)]">
-                            Código {question.item_code}
-                          </span>
                         </div>
                       </div>
 
