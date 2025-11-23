@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { usePlatformEvaluationDialog } from "@/contexts/PlatformEvaluationDialogContext";
+import { AnimatedStarIcon } from "./AnimatedStarIcon";
 
 type MenuItem = {
   id: number;
@@ -74,7 +75,11 @@ export function BottomMenu() {
             onClick={() => handleItemClick(item)}
             className="flex flex-col items-center justify-center gap-1 px-2 py-1"
           >
-            <item.Icon size="24" color={color} variant="Linear" />
+            {item.name === "Avaliação" ? (
+              <AnimatedStarIcon size={24} color={color} active={isActive} />
+            ) : (
+              <item.Icon size="24" color={color} variant="Linear" />
+            )}
             <span className="text-xs font-medium" style={{ color }}>
               {item.name}
             </span>
