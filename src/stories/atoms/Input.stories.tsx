@@ -16,3 +16,13 @@ export const Default: Story = {
     placeholder: "Digite algo",
   },
 };
+
+export const States: Story = {
+  render: () => (
+    <div className="flex w-full max-w-md flex-col gap-4">
+      <Input placeholder="Texto padrão" />
+      <Input placeholder="Com valor" defaultValue="Joana Silva" />
+      <Input placeholder="Desabilitado" disabled />
+    </div>
+  ),
+};

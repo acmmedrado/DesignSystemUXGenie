@@ -17,3 +17,18 @@ export const Default: Story = {
     text: "Concluir o cadastro rapidamente.",
   },
 };
+
+export const Clickable: Story = {
+  args: {
+    title: "Motivação",
+    text: "Aprender a usar a plataforma com confiança.",
+    onClick: () => alert("Card clicado"),
+  },
+};
+
+export const LongContent: Story = {
+  args: {
+    title: "Contexto",
+    text: "Usuária com pouco tempo disponível, precisa de um fluxo simples e direto para finalizar as tarefas diárias sem distrações.",
+  },
+};

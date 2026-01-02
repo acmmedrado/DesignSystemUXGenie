@@ -16,3 +16,13 @@ export const Default: Story = {
     placeholder: "Conte mais detalhes",
   },
 };
+
+export const States: Story = {
+  render: () => (
+    <div className="flex w-full max-w-md flex-col gap-4">
+      <Textarea placeholder="Mensagem padrão" />
+      <Textarea defaultValue="Texto preenchido para revisão." />
+      <Textarea placeholder="Desabilitado" disabled />
+    </div>
+  ),
+};
