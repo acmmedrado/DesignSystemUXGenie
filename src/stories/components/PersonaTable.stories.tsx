@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { PersonaTable } from "@/design-system/components/PersonaTable";
+import PersonaTable from "@/design-system/components/PersonaTable";
 
 const meta: Meta<typeof PersonaTable> = {
   title: "Components/PersonaTable",
